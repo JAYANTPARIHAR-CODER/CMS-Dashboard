@@ -218,7 +218,8 @@ export default function CheckoutForm() {
               
               {submitState === "unconfigured" && (
                 <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm">
-                  <b>Razorpay integration pending:</b> The payment gateway keys are not yet configured on the backend. This is a frontend demo of the checkout flow.
+                  {/* <b>Razorpay integration pending:</b> The payment gateway keys are not yet configured on the backend. This is a frontend demo of the checkout flow. */}
+                  <b>Updating payment process : </b>We are upgrading to a more secure and reliable payment gateway. Please reach out to us at <a href="mailto:info@obrive.com" className="underline">info@obrive.com</a>.
                 </div>
               )}
             </div>
