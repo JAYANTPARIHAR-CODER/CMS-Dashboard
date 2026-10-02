@@ -6,6 +6,7 @@ import FAQAccordionSection, {
   FAQItem,
 } from "@/components/pages/faq/sections/FAQAccordionSection";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
+import Translate from "@/components/shared/Translate";
 import type { SolutionFAQCategory } from "@/lib/services";
 
 interface SolutionFAQSectionProps {
@@ -48,7 +49,7 @@ export default function SolutionFAQSection({
               description ? "mb-6" : ""
             }`}
           >
-            {title}
+            <Translate text={title} />
           </h1>
 
           {description && (
@@ -70,7 +71,7 @@ export default function SolutionFAQSection({
 
           {/* Accordion Categories */}
           <div className="flex flex-col flex-1">
-            <div className="max-w-none lg:pr-8 xl:pr-16">
+            <div className="max-w-none lg:pe-8 xl:pe-16">
               {categories.map((category) => (
                 <FAQAccordionSection
                   key={category.title}

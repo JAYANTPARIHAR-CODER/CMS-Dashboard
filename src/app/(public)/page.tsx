@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { getDictionary } from "@/lib/dictionaries";
+import type { LanguageCode } from "@/config/languages";
 import FONTS from "@/assets/fonts";
 import { BACKGROUND_IMAGE, BACKGROUND_IMAGE_META } from "@/assets/images";
 import BlogCard from "@/components/pages/home/card/BlogCard";
@@ -64,65 +67,75 @@ const EffortlessControl = dynamic(
   },
 );
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://obrive.com"),
+export async function generateMetadata(): Promise<Metadata> {
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const dictionary = await getDictionary(language);
+  const t = (key: string) => (dictionary as Record<string, string>)[key] || key;
 
-  title: "AR, VR, MR & Spatial Computing Solutions | Obrive",
+  return {
+    metadataBase: new URL("https://obrive.com"),
 
-  description:
-    "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation.",
+    title: t("AR, VR, MR & Spatial Computing Solutions | Obrive"),
 
-  keywords: [
-    "AR development global",
-    "VR development enterprise",
-    "MR solutions India",
-    "spatial computing studio",
-    "3D visualization Bangalore",
-    "augmented reality services",
-    "virtual reality applications",
-    "mixed reality enterprise solutions",
-    "immersive technology company",
-  ],
+    description: t(
+      "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation."
+    ),
 
-  alternates: {
-    canonical: "https://obrive.com/",
-  },
+    keywords: [
+      "AR development global",
+      "VR development enterprise",
+      "MR solutions India",
+      "spatial computing studio",
+      "3D visualization Bangalore",
+      "augmented reality services",
+      "virtual reality applications",
+      "mixed reality enterprise solutions",
+      "immersive technology company",
+    ],
 
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    alternates: {
+      canonical: "https://obrive.com/",
+    },
+
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-  },
 
-  openGraph: {
-    type: "website",
-    url: "https://obrive.com/",
-    title: "Obrive – AR, VR, MR & Spatial Computing Solutions",
-    description:
-      "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation.",
-    siteName: "Obrive",
-    locale: "en_IN",
-  },
+    openGraph: {
+      type: "website",
+      url: "https://obrive.com/",
+      title: t("Obrive – AR, VR, MR & Spatial Computing Solutions"),
+      description: t(
+        "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation."
+      ),
+      siteName: "Obrive",
+      locale: "en_IN",
+    },
 
-  twitter: {
-    card: "summary_large_image",
-    title: "Obrive – AR, VR, MR & Spatial Computing Solutions",
-    description:
-      "Immersive technology company in Bangalore delivering AR, VR, MR and 3D visualization solutions.",
-  },
+    twitter: {
+      card: "summary_large_image",
+      title: t("Obrive – AR, VR, MR & Spatial Computing Solutions"),
+      description: t(
+        "Immersive technology company in Bangalore delivering AR, VR, MR and 3D visualization solutions."
+      ),
+    },
 
-  other: {
-    "geo.region": "IN-KA",
-    "geo.placename": "Bangalore, Karnataka, India",
-    ICBM: "12.9716, 77.5946",
-  },
-};
+    other: {
+      "geo.region": "IN-KA",
+      "geo.placename": "Bangalore, Karnataka, India",
+      ICBM: "12.9716, 77.5946",
+    },
+  };
+}
 
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -201,7 +214,7 @@ export default function Home() {
                     <Translate text="News" />
                   </Button>
                 </Link>
-                <p className="uppercase text-xs font-semibold max-sm:text-left text-primary text-center sm:text-right">
+                <p className="uppercase text-xs font-semibold max-sm:text-start text-primary text-center sm:text-end">
                   <Translate text="TURNING COMPLEX BUSINESS CHALLENGES INTO INTELLIGENT EXPERIENCES." />
                 </p>
               </div>
@@ -212,7 +225,7 @@ export default function Home() {
           <FullWidthSection backgroundColor="accent" className="pt-10">
             <FadeInOnView>
               <div className="flex relative w-full overflow-hidden gap-10 flex-col">
-                <div className="absolute top-20 left-80">
+                <div className="absolute top-20 start-80">
                   <Image
                     src={BACKGROUND_IMAGE.CURVED_BG}
                     alt={BACKGROUND_IMAGE_META.CURVED_BG.alt}
@@ -295,7 +308,7 @@ export default function Home() {
                 </FadeInOnView>
                 <div className="relative flex flex-col px-4 sm:px-8 lg:px-18 gap-6 lg:gap-10 min-h-[400px]">
                   {/* curved primary bg image */}
-                  <div className="hidden lg:block absolute inset-y-0 left-30 w-[800px] -z-10 pointer-events-none">
+                  <div className="hidden lg:block absolute inset-y-0 start-30 w-[800px] -z-10 pointer-events-none">
                     <Image
                       src={BACKGROUND_IMAGE.PRIMARY_CURVED_BG}
                       alt={BACKGROUND_IMAGE_META.PRIMARY_CURVED_BG.alt}
