@@ -5,6 +5,7 @@ const auth = require("../../../middleware/auth");
 const { authorize } = require("../../../middleware/rbac");
 const { createRateLimiter } = require("../../../middleware/rateLimit");
 const { initQueue } = require("../workers/queue");
+const ObriveSecurity = require("../utils/security");
 
 const router = express.Router();
 
@@ -167,7 +168,14 @@ router.post("/settings/pause", createRateLimiter(5, 60000), (req, res) => {
       (async () => {
         try {
           const boss = await initQueue();
-          const wpAccount = await prisma.oblink_publishing_accounts.findFirst();
+          const wpAccount = await prisma.oblink_publishing_accounts.findFirst({
+            where: {
+              authorization_status: true,
+              status: "ACTIVE",
+              domain: "dev-obrive.pantheonsite.io"
+            },
+            orderBy: { id: "asc" }
+          });
           if (wpAccount && boss) {
             const count = parseInt(batchSize) || 3;
             for (let i = 1; i <= count; i++) {
@@ -343,11 +351,12 @@ router.post("/targets/:id/credentials", async (req, res) => {
     if (!target) return res.status(404).json({ error: "Target not found" });
 
     // Minimal privilege design for WP - Expecting Application Password
-    // In production, encrypt this using a proper KMS or environment secret key
-    // For this simulation, we simulate encryption (DO NOT store plaintext!)
-    const simulatedEncrypted = Buffer.from(`enc_${password}`).toString(
-      "base64",
-    );
+    // Securely encrypt credentials before storage. Never store plaintext.
+    const credsObj = {
+      username: account_email || account_name,
+      application_password: password,
+    };
+    const encryptedCredentials = ObriveSecurity.encryptCredential(JSON.stringify(credsObj));
 
     let accountId = target.account_id;
     if (!accountId) {
@@ -359,7 +368,7 @@ router.post("/targets/:id/credentials", async (req, res) => {
           account_email,
           account_type: "APPLICATION_PASSWORD",
           authorization_status: true,
-          encrypted_credentials: simulatedEncrypted,
+          encrypted_credentials: encryptedCredentials,
         },
       });
       accountId = account.id;
@@ -374,7 +383,7 @@ router.post("/targets/:id/credentials", async (req, res) => {
         data: {
           account_name,
           account_email,
-          encrypted_credentials: simulatedEncrypted,
+          encrypted_credentials: encryptedCredentials,
           authorization_status: true,
         },
       });
@@ -386,4 +395,37 @@ router.post("/targets/:id/credentials", async (req, res) => {
   }
 });
 
+/**
+ * GET /api/oblink/events
+ * Returns recent publishing events from oblink_publishing_events.
+ * Supports ?limit= (max 100, default 50) and ?target_id= query params.
+ * Read-only. Never exposes credentials.
+ */
+router.get("/events", async (req, res) => {
+  try {
+    const limit = Math.min(parseInt(req.query.limit) || 50, 100);
+    const targetId = req.query.target_id ? parseInt(req.query.target_id) : undefined;
+
+    const where = targetId ? { target_id: targetId } : {};
+
+    const events = await prisma.oblink_publishing_events.findMany({
+      where,
+      orderBy: { created_at: "desc" },
+      take: limit,
+      select: {
+        id: true,
+        target_id: true,
+        event_type: true,
+        details: true,
+        created_at: true,
+      },
+    });
+
+    res.json({ data: events, meta: { limit, target_id: targetId ?? null } });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;
+

@@ -11,34 +11,48 @@ const michroma = Michroma({
   preload: true,
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://obrive.com"),
-  title:
-    "Obrive | Top AR & VR Services Company in India & Global – Enterprise Immersive Solutions",
-  description:
-    "Obrive Industries is a leading AR, VR, and MR company delivering enterprise immersive solutions globally and across India. From immersive 3D visualisation to bespoke XR applications, we turn ideas into interactive realities.",
-  keywords:
-    "Top AR services, best virtual reality companies, AR VR development India, augmented reality agency Bangalore, spatial computing solutions, enterprise immersive technology, AR development global, VR development global, MR solutions enterprise, spatial computing studio, 3D design services international, immersive technology company, enterprise XR applications global, mixed reality development services, 3D visualization design studio, virtual showroom solutions global, digital twin services, immersive business solutions worldwide",
+import { headers } from "next/headers";
 
-  openGraph: {
-    type: "website",
-    url: "https://obrive.com",
+export async function generateMetadata(): Promise<Metadata> {
+  // Use the cached headers call safely without breaking static generation unnecessarily.
+  // During SSG, headers() might return a mock or an empty object, falling back to global default.
+  let isIndia = false;
+  try {
+    const headerList = await headers();
+    isIndia = headerList.get("x-obrive-country") === "in";
+  } catch (e) {
+    // Ignore error if used in static context without headers
+  }
+
+  const baseDomain = isIndia ? "https://obrive.in" : "https://obrive.com";
+
+  return {
+    metadataBase: new URL(baseDomain),
     title:
       "Obrive | Top AR & VR Services Company in India & Global – Enterprise Immersive Solutions",
     description:
-      "Join Obrive in leading the immersive revolution: top-tier solutions in AR, VR, MR, spatial computing and 3D design for enterprises across India and globally in training, retail, real-estate, manufacturing and more.",
-    images: [
-      {
-        url: "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",
-        alt: "Obrive AR/VR/MR immersive technology solutions",
-      },
-    ],
-    siteName: "Obrive",
-    locale: "en_US",
-  },
-};
+      "Obrive Industries is a leading AR, VR, and MR company delivering enterprise immersive solutions globally and across India. From immersive 3D visualisation to bespoke XR applications, we turn ideas into interactive realities.",
+    keywords:
+      "Top AR services, best virtual reality companies, AR VR development India, augmented reality agency Bangalore, spatial computing solutions, enterprise immersive technology, AR development global, VR development global, MR solutions enterprise, spatial computing studio, 3D design services international, immersive technology company, enterprise XR applications global, mixed reality development services, 3D visualization design studio, virtual showroom solutions global, digital twin services, immersive business solutions worldwide",
 
-import { headers } from "next/headers";
+    openGraph: {
+      type: "website",
+      url: baseDomain,
+      title:
+        "Obrive | Top AR & VR Services Company in India & Global – Enterprise Immersive Solutions",
+      description:
+        "Join Obrive in leading the immersive revolution: top-tier solutions in AR, VR, MR, spatial computing and 3D design for enterprises across India and globally in training, retail, real-estate, manufacturing and more.",
+      images: [
+        {
+          url: "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",
+          alt: "Obrive AR/VR/MR immersive technology solutions",
+        },
+      ],
+      siteName: "Obrive",
+      locale: isIndia ? "en_IN" : "en",
+    },
+  };
+}
 
 import { Toaster } from "react-hot-toast";
 

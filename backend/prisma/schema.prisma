@@ -841,20 +841,20 @@ model oblink_publishing_accounts {
 }
 
 model oblink_links {
-  id             Int      @id @default(autoincrement())
-  target_id      Int
-  publisher_url  String   @db.Text
-  obrive_url     String   @db.Text
-  anchor         String?  @db.VarChar(255)
-  context        String?  @db.Text
-  rel_attributes String?  @db.VarChar(255)
-  status         String   @default("PUBLISHED") @db.VarChar(50)
-  external_post_id String? @db.VarChar(255)
-  idempotency_key  String? @db.VarChar(255)
-  first_seen     DateTime @default(now()) @db.Timestamp(6)
-  last_verified  DateTime @default(now()) @db.Timestamp(6)
-  created_at     DateTime @default(now()) @db.Timestamp(6)
-  updated_at     DateTime @updatedAt @db.Timestamp(6)
+  id               Int      @id @default(autoincrement())
+  target_id        Int
+  publisher_url    String   @db.Text
+  obrive_url       String   @db.Text
+  anchor           String?  @db.VarChar(255)
+  context          String?  @db.Text
+  rel_attributes   String?  @db.VarChar(255)
+  status           String   @default("PUBLISHED") @db.VarChar(50)
+  external_post_id String?  @db.VarChar(255)
+  idempotency_key  String?  @db.VarChar(255)
+  first_seen       DateTime @default(now()) @db.Timestamp(6)
+  last_verified    DateTime @default(now()) @db.Timestamp(6)
+  created_at       DateTime @default(now()) @db.Timestamp(6)
+  updated_at       DateTime @updatedAt @db.Timestamp(6)
 
   target oblink_targets       @relation(fields: [target_id], references: [id], onDelete: Cascade)
   checks oblink_link_checks[]
@@ -893,4 +893,35 @@ model oblink_publishing_events {
   created_at DateTime @default(now()) @db.Timestamp(6)
 
   target oblink_targets @relation(fields: [target_id], references: [id], onDelete: Cascade)
+}
+
+model obrive_research_assets {
+  id           Int      @id @default(autoincrement())
+  topic        String   @db.VarChar(255)
+  slug         String   @unique @db.VarChar(255)
+  title        String   @db.VarChar(255)
+  summary      String   @db.Text
+  language     String   @default("en") @db.VarChar(10)
+  status       String   @default("DRAFT") @db.VarChar(50) // DRAFT, RESEARCHING, VALIDATION_FAILED, READY, PUBLISHED, ARCHIVED
+  canonicalUrl String?  @db.Text
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+  updated_at   DateTime @updatedAt @db.Timestamp(6)
+
+  statistics obrive_statistics[]
+}
+
+model obrive_statistics {
+  id                 Int      @id @default(autoincrement())
+  asset_id           Int
+  fact               String   @db.Text
+  value              String   @db.VarChar(255)
+  unit               String?  @db.VarChar(100)
+  sourceName         String   @db.VarChar(255)
+  sourceUrl          String   @db.Text
+  sourceYear         Int?
+  section            String?  @db.VarChar(255)
+  verificationStatus String   @default("PENDING") @db.VarChar(50) // PENDING, VERIFIED, FAILED, SOURCE_UNAVAILABLE
+  verifiedAt         DateTime @default(now()) @db.Timestamp(6)
+
+  asset obrive_research_assets @relation(fields: [asset_id], references: [id], onDelete: Cascade)
 }

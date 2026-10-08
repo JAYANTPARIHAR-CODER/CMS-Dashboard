@@ -28,7 +28,8 @@ export type CountryCode =
   | "id"
   | "th"
   | "za"
-  | "ru";
+  | "ru"
+  | "in";
 
 export interface CountryConfig {
   code: CountryCode;
@@ -84,8 +85,8 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     calendlyUrl:
       "https://calendly.com/obrive-inc/talk-to-ob-experts?country=mx",
     hreflang: "es-MX",
-    defaultLanguage: "en",
-    supportedLanguages: ["en"],
+    defaultLanguage: "es",
+    supportedLanguages: ["es", "en"],
     isProductionReady: true,
   },
   br: {
@@ -113,7 +114,7 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     currencySymbol: "AED",
     calendlyUrl:
       "https://calendly.com/obrive-inc/talk-to-ob-experts?country=uae",
-    hreflang: "en-AE",
+    hreflang: "ar-AE",
     defaultLanguage: "ar",
     supportedLanguages: ["ar", "en"],
     isProductionReady: true,
@@ -228,8 +229,8 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     calendlyUrl:
       "https://calendly.com/obrive-inc/talk-to-ob-experts?country=ch",
     hreflang: "de-CH",
-    defaultLanguage: "en",
-    supportedLanguages: ["en"],
+    defaultLanguage: "de",
+    supportedLanguages: ["de", "en"],
     isProductionReady: true,
   },
   se: {
@@ -383,7 +384,7 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     currencySymbol: "RM",
     calendlyUrl:
       "https://calendly.com/obrive-inc/talk-to-ob-experts?country=my",
-    hreflang: "en-MY",
+    hreflang: "ms-MY",
     defaultLanguage: "ms",
     supportedLanguages: ["ms", "en"],
     isProductionReady: true,
@@ -428,6 +429,20 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     calendlyUrl:
       "https://calendly.com/obrive-inc/talk-to-ob-experts?country=za",
     hreflang: "en-ZA",
+    defaultLanguage: "en",
+    supportedLanguages: ["en"],
+    isProductionReady: true,
+  },
+  in: {
+    code: "in",
+    name: "India",
+    flag: "🇮🇳",
+    region: "APAC",
+    currency: "INR",
+    currencySymbol: "₹",
+    calendlyUrl:
+      "https://calendly.com/obrive-inc/talk-to-ob-experts?country=in",
+    hreflang: "en-IN",
     defaultLanguage: "en",
     supportedLanguages: ["en"],
     isProductionReady: true,

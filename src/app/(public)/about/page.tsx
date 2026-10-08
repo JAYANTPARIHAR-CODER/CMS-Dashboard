@@ -13,8 +13,6 @@ import { WHO_WE_ARE_ABOUT } from "@/constants/pages/why-section";
 import Translate from "@/components/shared/Translate";
 
 export const metadata = {
-  metadataBase: new URL("https://www.obrive.in"),
-
   title:
     "About Obrive | AR, VR & Spatial Computing Company in Bangalore, India",
 
@@ -32,7 +30,7 @@ export const metadata = {
   ],
 
   alternates: {
-    canonical: "https://www.obrive.in/about",
+    canonical: "/about",
   },
 
   robots: {
@@ -49,7 +47,7 @@ export const metadata = {
 
   openGraph: {
     type: "website",
-    url: "https://www.obrive.in/about",
+    url: "/about",
     title: "About Obrive | Immersive Technology & Spatial Computing Experts",
     description:
       "Discover Obrive — experts in AR, VR, 3D design and spatial computing delivering enterprise immersive solutions across industries from Bangalore, India.",
@@ -57,7 +55,7 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "https://www.obrive.in/_next/static/media/obrive-intro-poster.webp",
+        url: "/_next/static/media/obrive-intro-poster.webp",
         width: 1200,
         height: 630,
         alt: "Obrive AR VR Spatial Computing Company",
@@ -92,10 +90,10 @@ export default function Products() {
             {
               "@context": "https://schema.org",
               "@type": "Organization",
-              "@id": "https://www.obrive.in/#organization",
+              "@id": "/#organization",
               "name": "Obrive Industries Private Limited",
               "url": "https://www.obrive.in",
-              "logo": "https://www.obrive.in/_next/static/media/obrive-logo.svg",
+              "logo": "/_next/static/media/obrive-logo.svg",
               "description": "Obrive is an immersive technology company specializing in AR, VR, spatial computing and 3D visualization solutions.",
               "email": "info@obrive.com",
               "telephone": "+91 888-477-4300",
@@ -133,13 +131,13 @@ export default function Products() {
                   "@type": "ListItem",
                   "position": 1,
                   "name": "Home",
-                  "item": "https://www.obrive.in/"
+                  "item": "/"
                 },
                 {
                   "@type": "ListItem",
                   "position": 2,
                   "name": "About",
-                  "item": "https://www.obrive.in/about"
+                  "item": "/about"
                 }
               ]
             }

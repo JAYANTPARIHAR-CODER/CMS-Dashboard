@@ -18,9 +18,11 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const slugs = await getAllCompanyInfoSlugs("security");
-  return slugs.map((slug) => ({
-    slug,
-  }));
+  return slugs
+    .filter((slug) => slug !== "index")
+    .map((slug) => ({
+      slug,
+    }));
 }
 
 export default async function SecurityPage({ params }: SecurityPageProps) {

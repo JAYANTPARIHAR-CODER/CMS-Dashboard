@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/_next/", "/private/"],
+        disallow: ["/api/", "/admin/", "/private/", "/(auth)/", "/dashboard/", "/client/", "/profile/"],
       },
       {
         // Allow responsible AI search agents to index our canonical public AI endpoints
@@ -14,6 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/llms.txt", "/llms-full.txt", "/ai/knowledge.json"],
       }
     ],
-    sitemap: "https://obrive.com/sitemap.xml",
+    sitemap: ["https://obrive.com/sitemap.xml", "https://obrive.in/sitemap.xml"],
   };
 }

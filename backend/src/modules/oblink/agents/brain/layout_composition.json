@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "name": "Obrive Layout Composition Rules",
+  "rules": {
+    "heroVariants": ["centered", "split", "editorial", "media-led"],
+    "contentVariants": ["two-column", "feature-split", "card-grid", "large-statement", "numbered-workflow", "timeline", "alternating"],
+    "ctaVariants": ["centered", "split", "full-width"]
+  },
+  "compositions": {
+    "AR_DEVELOPMENT": {
+      "matchKeywords": ["ar", "augmented reality", "ar development", "spatial visualization", "3d design"],
+      "heroVariant": "split",
+      "ctaVariant": "split",
+      "sectionVariants": {
+        "problem": "two-column",
+        "solution": "feature-split",
+        "capabilities": "card-grid",
+        "workflow": "numbered-workflow",
+        "useCases": "card-grid",
+        "default": "card-grid"
+      }
+    },
+    "VR_TRAINING": {
+      "matchKeywords": ["vr", "virtual reality", "vr training", "simulation", "enterprise training", "immersive training"],
+      "heroVariant": "media-led",
+      "ctaVariant": "full-width",
+      "sectionVariants": {
+        "problem": "alternating",
+        "solution": "two-column",
+        "capabilities": "card-grid",
+        "workflow": "timeline",
+        "results": "feature-split",
+        "challenge": "two-column",
+        "default": "alternating"
+      }
+    },
+    "SPATIAL_COMPUTING": {
+      "matchKeywords": ["spatial", "spatial computing", "xr", "future of ai", "mixed reality", "thought leadership", "article"],
+      "heroVariant": "editorial",
+      "ctaVariant": "centered",
+      "sectionVariants": {
+        "introduction": "large-statement",
+        "bodyContent": "timeline",
+        "conclusion": "two-column",
+        "challenge": "alternating",
+        "default": "two-column"
+      }
+    }
+  },
+  "archetypeDefaults": {
+    "SERVICE_PAGE": {
+      "heroVariant": "split",
+      "ctaVariant": "split",
+      "sectionVariants": {
+        "problem": "two-column",
+        "solution": "feature-split",
+        "capabilities": "card-grid",
+        "workflow": "numbered-workflow",
+        "useCases": "card-grid",
+        "default": "card-grid"
+      }
+    },
+    "ARTICLE": {
+      "heroVariant": "editorial",
+      "ctaVariant": "centered",
+      "sectionVariants": {
+        "introduction": "large-statement",
+        "bodyContent": "timeline",
+        "conclusion": "two-column",
+        "default": "two-column"
+      }
+    },
+    "CASE_STUDY": {
+      "heroVariant": "media-led",
+      "ctaVariant": "full-width",
+      "sectionVariants": {
+        "challenge": "two-column",
+        "approach": "alternating",
+        "outcome": "feature-split",
+        "evidence": "card-grid",
+        "default": "alternating"
+      }
+    }
+  }
+}

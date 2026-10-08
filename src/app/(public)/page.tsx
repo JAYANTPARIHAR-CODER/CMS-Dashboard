@@ -188,7 +188,7 @@ export default function Home() {
                     asChild
                     className="text-xs uppercase"
                     size="lg"
-                    href="/faqs"
+                    href="/faq"
                     aria-label="explore faqs"
                     iconSize={16}
                   >

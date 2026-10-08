@@ -4,8 +4,6 @@ const KnowledgeRetrieval = require("../agents/KnowledgeRetrieval");
 const WordpressRestAdapter = require("../adapters/WordpressRestAdapter");
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
-const Groq = require("groq-sdk");
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 async function runTest() {
   console.log("==================================================");
@@ -29,7 +27,7 @@ async function runTest() {
     });
 
     testTarget = await prisma.oblink_targets.upsert({
-      where: { url: "https://dev-obrive-knowledge.pantheonsite.io" },
+      where: { url: "https://dev-obrive.pantheonsite.io" },
       update: {
         authorization_status: true,
         target_status: "READY_TO_PUBLISH",
@@ -37,9 +35,9 @@ async function runTest() {
         topic: "AI Automation",
       },
       create: {
-        domain: "dev-obrive-knowledge.pantheonsite.io",
+        domain: "dev-obrive.pantheonsite.io",
         platform: "WordPress",
-        url: "https://dev-obrive-knowledge.pantheonsite.io",
+        url: "https://dev-obrive.pantheonsite.io",
         opportunity_type: "Guest Post",
         publishing_method: "API",
         spam_score: 0,
@@ -241,6 +239,7 @@ async function runTest() {
     console.log("\n[6] TEST: Missing Groq Key / Invalid Model");
     const mockGroqInvalidModel = {
       models: { list: async () => ({ data: [{ id: "some-other-model" }] }) },
+      chat: { completions: { create: async () => { throw new Error("MODEL_UNAVAILABLE: model not found"); } } }
     };
     try {
       await agentLive._generateContent(testTarget, mockGroqInvalidModel);

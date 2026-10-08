@@ -49,7 +49,6 @@ export const metadata: Metadata = {
     description:
       "Browse Obrive's library of AR, VR, MR, 3D and spatial computing articles and case studies for enterprise teams.",
     siteName: "Obrive",
-    locale: "en_US",
     images: [
       {
         url: "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",

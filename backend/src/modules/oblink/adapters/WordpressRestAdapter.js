@@ -5,11 +5,16 @@ const { isSafeUrl } = require("../utils/ssrf");
 class WordpressRestAdapter extends BaseAdapter {
   constructor(credentials = {}) {
     super(credentials);
-    // credentials should contain: baseUrl, username, appPassword
-    this.baseUrl = credentials.baseUrl || process.env.OBLINK_WP_DEV_URL;
-    this.username = credentials.username || process.env.OBLINK_WP_DEV_USERNAME;
+    const isProd = process.env.NODE_ENV === "production";
+    
+    this.baseUrl = credentials.baseUrl || (!isProd ? process.env.OBLINK_WP_DEV_URL : undefined);
+    this.username = credentials.username || (!isProd ? process.env.OBLINK_WP_DEV_USERNAME : undefined);
     this.appPassword =
-      credentials.appPassword || process.env.OBLINK_WP_DEV_APP_PASSWORD;
+      credentials.appPassword || (!isProd ? process.env.OBLINK_WP_DEV_APP_PASSWORD : undefined);
+
+    if (isProd && (!this.baseUrl || !this.username || !this.appPassword)) {
+      throw new Error("AUTH_FAILED: Missing target URL or credentials in production.");
+    }
 
     if (this.baseUrl && this.baseUrl.endsWith("/")) {
       this.baseUrl = this.baseUrl.slice(0, -1);
@@ -37,14 +42,19 @@ class WordpressRestAdapter extends BaseAdapter {
     // 1. WP-JSON Discovery
     try {
       const res = await axios.get(`${this.baseUrl}/wp-json/`);
-      if (res.status !== 200 || !res.data.routes) {
+      if (res.status !== 200 || !res.data || !res.data.routes) {
         throw new Error(
-          "REST_API_UNAVAILABLE: /wp-json/ did not return a valid REST index.",
+          "WORDPRESS_NOT_AVAILABLE: /wp-json/ did not return a valid REST index.",
         );
       }
     } catch (err) {
+      if (err.response && err.response.status === 404) {
+        throw new Error(
+          "WORDPRESS_NOT_AVAILABLE: Target WordPress REST API returned 404 (site not found/inactive infrastructure).",
+        );
+      }
       throw new Error(
-        `REST_API_UNAVAILABLE: Failed to reach REST API. ${err.message}`,
+        `TARGET_UNREACHABLE: Failed to reach REST API. ${err.message}`,
       );
     }
 
@@ -133,6 +143,10 @@ class WordpressRestAdapter extends BaseAdapter {
         status: content.isDraft ? "draft" : "publish",
       };
 
+      if (content.slug) {
+        payload.slug = content.slug;
+      }
+
       const postRes = await axios.post(
         `${this.baseUrl}/wp-json/wp/v2/posts`,
         payload,
@@ -146,9 +160,13 @@ class WordpressRestAdapter extends BaseAdapter {
       );
 
       if (postRes.status === 201) {
+        let cleanUrl = postRes.data.link || "";
+        // Clean trailing /svg or media extension token from returned external URL
+        cleanUrl = cleanUrl.replace(/\/svg\/?$/i, "");
+
         return {
           externalPostId: postRes.data.id.toString(),
-          externalUrl: postRes.data.link,
+          externalUrl: cleanUrl,
         };
       } else {
         throw new Error(
@@ -168,6 +186,10 @@ class WordpressRestAdapter extends BaseAdapter {
   async verifyPublication(result, content) {
     if (!result || !result.externalUrl) {
       throw new Error("VERIFICATION_FAILED: No external URL provided.");
+    }
+
+    if (/\/svg\/?$/i.test(result.externalUrl) || /\.svg\b/i.test(result.externalUrl)) {
+      throw new Error("VERIFICATION_FAILED: Published URL contains invalid trailing media token (/svg).");
     }
 
     if (!result.externalUrl.startsWith("https://")) {

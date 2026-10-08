@@ -155,6 +155,8 @@ app.use("/api/payments", require("./src/modules/payments/payment.routes"));
 
 // OBLINK AI ROUTES ─────────────────────────────────────────────
 app.use("/api/oblink", require("./src/modules/oblink/routes/dashboard"));
+app.use("/api/oblink/research", require("./src/modules/oblink/routes/research"));
+app.use("/api/public/research", require("./src/routes/publicResearch"));
 
 // ── Error handler ─────────────────────────────────────────────
 app.use(require("./src/middleware/errorHandler"));

@@ -22,6 +22,7 @@ import TargetsSection from "./sections/Targets";
 import PublishedLinksSection from "./sections/PublishedLinks";
 import SettingsSection from "./sections/Settings";
 import ActivitySection from "./sections/Activity";
+import ResearchAssetsSection from "./sections/ResearchAssets";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,7 @@ export default function OblinkDashboard() {
   const navItems = [
     { label: "Overview", icon: LayoutDashboard, key: "overview" },
     { label: "Targets", icon: Target, key: "targets" },
+    { label: "Research Assets", icon: LinkIcon, key: "research-assets" },
     { label: "Published Links", icon: LinkIcon, key: "published-links" },
     { label: "Activity", icon: Activity, key: "activity" },
     { label: "Settings", icon: Settings, key: "settings" },
@@ -138,6 +140,7 @@ export default function OblinkDashboard() {
             <div className="flex-1 overflow-y-auto p-4 pb-36 scrollbar-hide w-full space-y-5">
               {activeSection === "overview" && <OverviewSection stats={stats} health={health} targets={targets} settings={settings} onSettingsChange={refetch} />}
               {activeSection === "targets" && <TargetsSection targets={targets} meta={targetsMeta} settings={settings} onPageChange={refetch} />}
+              {activeSection === "research-assets" && <ResearchAssetsSection />}
               {activeSection === "published-links" && <PublishedLinksSection links={links} meta={linksMeta} settings={settings} onPageChange={refetch} />}
               {activeSection === "activity" && <ActivitySection events={events} />}
               {activeSection === "settings" && <SettingsSection settings={settings} onSettingsChange={refetch} />}

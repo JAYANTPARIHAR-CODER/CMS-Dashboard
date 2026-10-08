@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     description:
       "Review Obrive's legal documents, terms of service, privacy policy, and compliance information for our immersive technology platform.",
     siteName: "Obrive",
-    locale: "en_US",
   },
   twitter: {
     card: "summary",

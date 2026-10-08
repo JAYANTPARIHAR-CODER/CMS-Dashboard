@@ -2,6 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const { getBoss } = require("../workers/queue");
 const crypto = require("crypto");
+const { isSafeUrl } = require("../utils/ssrf");
 
 /**
  * Target Discovery Agent
@@ -35,6 +36,12 @@ class DiscoveryAgent {
     const newTargets = [];
     for (const url of urls) {
       const normalizedUrl = this._normalizeUrl(url);
+
+      if (!isSafeUrl(normalizedUrl) || normalizedUrl.includes("dev-obrive-knowledge")) {
+        console.warn(`[DiscoveryAgent] Skipping unsafe or invalid URL: ${normalizedUrl}`);
+        continue;
+      }
+
       const domain = new URL(normalizedUrl).hostname;
 
       // Deduplication check

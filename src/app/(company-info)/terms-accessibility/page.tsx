@@ -24,7 +24,6 @@ export const metadata: Metadata = {
     description:
       "Review Obrive's commitment to making immersive platforms accessible to everyone, including our inclusive design principles.",
     siteName: "Obrive",
-    locale: "en_US",
   },
   twitter: {
     card: "summary",

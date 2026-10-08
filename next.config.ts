@@ -249,6 +249,7 @@ const nextConfig: NextConfig = {
       "job-postings",
       "applicants",
       "oblink",
+      "audio-room",
     ];
 
     const apiRewrites = backendUrl

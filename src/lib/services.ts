@@ -15,6 +15,8 @@ import {
   AEO_SERVICE_PROCESS_STEPS,
   AEO_SERVICE_SERVICE_SECTIONS,
   AEO_SERVICE_SIDEBAR_LINKS,
+  AEO_SERVICE_FAQS,
+  AEO_SERVICE_FAQS_META,
 } from "@/constants/pages/services/aeo-service";
 import {
   AI_CONSULTING_HERO,
@@ -45,6 +47,8 @@ import {
   GEO_SERVICE_PROCESS_STEPS,
   GEO_SERVICE_SERVICE_SECTIONS,
   GEO_SERVICE_SIDEBAR_LINKS,
+  GEO_SERVICE_FAQS,
+  GEO_SERVICE_FAQS_META,
 } from "@/constants/pages/services/geo-service";
 import {
   MIXED_REALITY_DEVELOPMENT_HERO,
@@ -122,6 +126,24 @@ import {
   WHITE_LABEL_SERVICE_SECTIONS,
   WHITE_LABEL_SIDEBAR_LINKS,
 } from "@/constants/pages/services/white-label-partnerships";
+import {
+  LLM_DEVELOPMENT_HERO,
+  LLM_DEVELOPMENT_KEY_BENEFITS,
+  LLM_DEVELOPMENT_PROCESS_STEPS,
+  LLM_DEVELOPMENT_SERVICE_SECTIONS,
+  LLM_DEVELOPMENT_SIDEBAR_LINKS,
+  LLM_DEVELOPMENT_FAQS,
+  LLM_DEVELOPMENT_FAQS_META,
+} from "@/constants/pages/services/llm-development";
+import {
+  OBCREW_SERVICE_HERO,
+  OBCREW_SERVICE_KEY_BENEFITS,
+  OBCREW_SERVICE_PROCESS_STEPS,
+  OBCREW_SERVICE_SERVICE_SECTIONS,
+  OBCREW_SERVICE_SIDEBAR_LINKS,
+  OBCREW_SERVICE_FAQS,
+  OBCREW_SERVICE_FAQS_META,
+} from "@/constants/pages/services/obcrew-service";
 import solutionFaqsRaw from "@/data/solution-faqs.json";
 import type {
   ServiceSection,
@@ -170,6 +192,32 @@ export interface SolutionData {
 }
 
 const SOLUTIONS_DATA: Record<string, SolutionData> = {
+  "llm-development": {
+    slug: "llm-development",
+    hero: {
+      ...LLM_DEVELOPMENT_HERO,
+      backgroundImage: IMAGES.OBNAVI_HERO,
+    },
+    keyBenefits: LLM_DEVELOPMENT_KEY_BENEFITS,
+    faqs: LLM_DEVELOPMENT_FAQS,
+    faqMeta: LLM_DEVELOPMENT_FAQS_META,
+    sidebarLinks: LLM_DEVELOPMENT_SIDEBAR_LINKS,
+    serviceSections: LLM_DEVELOPMENT_SERVICE_SECTIONS,
+    processSteps: LLM_DEVELOPMENT_PROCESS_STEPS,
+  },
+  "obcrew-service": {
+    slug: "obcrew-service",
+    hero: {
+      ...OBCREW_SERVICE_HERO,
+      backgroundImage: IMAGES.OBPARK_HERO,
+    },
+    keyBenefits: OBCREW_SERVICE_KEY_BENEFITS,
+    faqs: OBCREW_SERVICE_FAQS,
+    faqMeta: OBCREW_SERVICE_FAQS_META,
+    sidebarLinks: OBCREW_SERVICE_SIDEBAR_LINKS,
+    serviceSections: OBCREW_SERVICE_SERVICE_SECTIONS,
+    processSteps: OBCREW_SERVICE_PROCESS_STEPS,
+  },
   "augmented-reality-development": {
     slug: "augmented-reality-development",
     hero: {
@@ -250,6 +298,8 @@ const SOLUTIONS_DATA: Record<string, SolutionData> = {
       backgroundImage: IMAGES.OBPARK_HERO,
     },
     keyBenefits: AEO_SERVICE_KEY_BENEFITS,
+    faqs: AEO_SERVICE_FAQS,
+    faqMeta: AEO_SERVICE_FAQS_META,
     sidebarLinks: AEO_SERVICE_SIDEBAR_LINKS,
     serviceSections: AEO_SERVICE_SERVICE_SECTIONS,
     processSteps: AEO_SERVICE_PROCESS_STEPS,
@@ -283,6 +333,8 @@ const SOLUTIONS_DATA: Record<string, SolutionData> = {
       backgroundImage: IMAGES.OBMOVE_HERO,
     },
     keyBenefits: GEO_SERVICE_KEY_BENEFITS,
+    faqs: GEO_SERVICE_FAQS,
+    faqMeta: GEO_SERVICE_FAQS_META,
     sidebarLinks: GEO_SERVICE_SIDEBAR_LINKS,
     serviceSections: GEO_SERVICE_SERVICE_SECTIONS,
     processSteps: GEO_SERVICE_PROCESS_STEPS,

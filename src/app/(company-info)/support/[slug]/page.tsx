@@ -20,9 +20,11 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const slugs = await getAllCompanyInfoSlugs("support");
-  return slugs.map((slug) => ({
-    slug,
-  }));
+  return slugs
+    .filter((slug) => slug !== "index")
+    .map((slug) => ({
+      slug,
+    }));
 }
 
 export async function generateMetadata({
@@ -56,7 +58,6 @@ export async function generateMetadata({
         description:
           "Stay updated with the latest features, improvements, and updates to Obrive's immersive technology platform. View our complete product changelog.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",

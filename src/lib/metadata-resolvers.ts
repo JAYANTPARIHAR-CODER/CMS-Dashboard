@@ -11,12 +11,37 @@ import { getCaseStudyBySlug as getJsonCaseStudyBySlug } from "@/lib/case-studies
 import { getCaseStudyBySlug } from "@/lib/mdx";
 
 export function getAlternates(basePath: string, slug: string) {
-  const activeCountries = SUPPORTED_COUNTRIES.filter((code) => COUNTRIES[code].isProductionReady);
-  const langs: Record<string, string> = { "x-default": `https://obrive.com${basePath}/${slug}` };
+  const activeCountries = SUPPORTED_COUNTRIES.filter(
+    (code) => COUNTRIES[code].isProductionReady
+  );
+  const path = `${basePath}/${slug}`.replace(/\/+/g, "/").replace(/\/$/, "");
+
+  const langs: Record<string, string> = {
+    "x-default": `https://obrive.com${path}`,
+    en: `https://obrive.com${path}`,
+    "en-IN": `https://obrive.in${path}`,
+  };
+
   for (const code of activeCountries) {
-    langs[COUNTRIES[code].hreflang] = `https://obrive.com/${code}${basePath}/${slug}`;
+    if (code === "in") continue;
+    const config = COUNTRIES[code];
+    const regionCode =
+      code === "uk" ? "GB" : code === "uae" ? "AE" : code.toUpperCase();
+
+    for (const lang of config.supportedLanguages) {
+      const hrefLangKey = `${lang}-${regionCode}`;
+      if (code === "us" && lang === "en") {
+        langs[hrefLangKey] = `https://obrive.com/us/en${path}`;
+      } else {
+        langs[hrefLangKey] = `https://obrive.com/${code}/${lang}${path}`;
+      }
+    }
   }
-  return { canonical: `https://obrive.com${basePath}/${slug}`, languages: langs };
+
+  return {
+    canonical: `https://obrive.com${path}`,
+    languages: langs,
+  };
 }
 
 
@@ -58,7 +83,7 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
         type: "website",
         url: "https://obrive.com/services/augmented-reality-development",
         title:
-          "Augmented Reality Development FAQs | AR Services & Solutions | Obrive Industries",
+          "Augmented Reality Development | AR Services & Solutions | Obrive Industries",
         description:
           "Professional AR app development and enterprise augmented reality solutions built with spatial computing expertise.",
         siteName: "Obrive Industries",
@@ -109,7 +134,7 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
         type: "website",
         url: "https://obrive.com/services/virtual-reality-development",
         title:
-          "Virtual Reality Development FAQs | VR Services & Solutions | Obrive Industries",
+          "Virtual Reality Development | VR Services & Solutions | Obrive Industries",
         description:
           "Professional VR app development and immersive simulation solutions for enterprise, training and marketing.",
         siteName: "Obrive Industries",
@@ -160,7 +185,7 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
         type: "website",
         url: "https://obrive.com/services/3d-design-development",
         title:
-          "3D Design & Development FAQs | 3D Services & Solutions | Obrive Industries",
+          "3D Design & Development | 3D Services & Solutions | Obrive Industries",
         description:
           "Professional architectural 3D modeling, product rendering and immersive visualization services.",
         siteName: "Obrive Industries",
@@ -211,7 +236,7 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
         type: "website",
         url: "https://obrive.com/services/spatial-computing-app-development",
         title:
-          "Spatial Computing App Development FAQs | Spatial Services & Solutions | Obrive Industries",
+          "Spatial Computing App Development | Spatial Services & Solutions | Obrive Industries",
         description:
           "Build immersive AR, VR and mixed reality applications with spatial computing expertise from Obrive Industries.",
         siteName: "Obrive Industries",

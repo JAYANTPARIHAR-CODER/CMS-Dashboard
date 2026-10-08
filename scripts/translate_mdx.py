@@ -4,26 +4,28 @@ import glob
 import re
 import random
 import html
-import translators as ts
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
-
-os.environ["translators_default_region"] = "EN"
-ENGINES = ['google', 'bing', 'alibaba', 'yandex']
+import requests
+import json
 
 def safe_translate(text, target_lang):
     if not text.strip():
         return text
-    engines = list(ENGINES)
-    random.shuffle(engines)
-    for engine in engines:
+    
+    retries = 3
+    for attempt in range(retries):
         try:
-            res = ts.translate_text(text, translator=engine, from_language='en', to_language=target_lang)
-            if res:
-                res = html.unescape(res)
-                return res
+            res = requests.post('http://localhost:3009/translate', json={'text': text, 'target_lang': target_lang}, timeout=60)
+            if res.status_code == 200:
+                data = res.json()
+                return html.unescape(data['translated'])
         except Exception:
             pass
+        
+        # If it failed, sleep and retry
+        time.sleep(1 * (attempt + 1))
+        
     return text
 
 def translate_mdx_content(content, target_lang):
@@ -167,7 +169,7 @@ def translate_file(src_path, target_path, target_lang):
 
 def main():
     base_dirs = ['career', 'docs', 'faq', 'legal', 'resources', 'security', 'support']
-    langs = ['de']
+    langs = ['ar', 'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pt', 'sv', 'th', 'zh', 'ru']
     
     tasks = []
     
@@ -188,7 +190,7 @@ def main():
     print(f"Total MDX translation tasks: {len(tasks)}")
     
     start_time = time.time()
-    with ThreadPoolExecutor(max_workers=20) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         futures = [executor.submit(translate_file, src, tgt, lang) for src, tgt, lang in tasks]
         for _ in as_completed(futures):
             pass

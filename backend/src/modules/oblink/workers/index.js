@@ -43,8 +43,8 @@ async function startWorkers() {
   await boss.work(
     "oblink.publish",
     {
-      teamSize: parseInt(process.env.BATCH_SIZE) || 10,
-      teamConcurrency: parseInt(process.env.BATCH_SIZE) || 10,
+      teamSize: parseInt(process.env.WORKER_CONCURRENCY) || 2,
+      teamConcurrency: parseInt(process.env.WORKER_CONCURRENCY) || 2,
       newJobCheckInterval: 2000,
     },
     async (jobs) => {

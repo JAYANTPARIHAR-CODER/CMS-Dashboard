@@ -8,7 +8,7 @@ export const metadata = {
   description:
     "Secure checkout for Obrive project scopes and digital services.",
   alternates: {
-    canonical: "https://www.obrive.in/checkout",
+    canonical: "/checkout",
   },
   robots: {
     index: false,

@@ -4,7 +4,28 @@ const { getBoss } = require("../workers/queue");
 const crypto = require("crypto");
 
 const ALGORITHM = "aes-256-gcm";
-const SECRET_KEY = process.env.CREDENTIAL_SECRET_KEY || crypto.randomBytes(32); // In prod, this must be 32 bytes from env
+
+let ephemeralKey = null;
+
+function getSecretKey() {
+  if (process.env.CREDENTIAL_SECRET_KEY) {
+    const keyBuf = Buffer.from(process.env.CREDENTIAL_SECRET_KEY, "hex");
+    if (keyBuf.length !== 32) {
+      throw new Error("Configuration Error: CREDENTIAL_SECRET_KEY must be exactly 32 bytes (64 hex characters).");
+    }
+    return keyBuf;
+  }
+  
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Configuration Error: CREDENTIAL_SECRET_KEY is missing. It is required in production for credential encryption/decryption.");
+  }
+  
+  if (!ephemeralKey) {
+    console.warn("WARNING: CREDENTIAL_SECRET_KEY is not set. Using an ephemeral random key for development. Encrypted credentials will be lost on server restart.");
+    ephemeralKey = crypto.randomBytes(32);
+  }
+  return ephemeralKey;
+}
 
 /**
  * Security utilities for OBLINK AI.
@@ -19,7 +40,7 @@ class ObriveSecurity {
     const iv = crypto.randomBytes(16);
     const cipher = crypto.createCipheriv(
       ALGORITHM,
-      Buffer.from(SECRET_KEY, "hex"),
+      getSecretKey(),
       iv,
     );
 
@@ -47,7 +68,7 @@ class ObriveSecurity {
 
     const decipher = crypto.createDecipheriv(
       ALGORITHM,
-      Buffer.from(SECRET_KEY, "hex"),
+      getSecretKey(),
       iv,
     );
     decipher.setAuthTag(authTag);

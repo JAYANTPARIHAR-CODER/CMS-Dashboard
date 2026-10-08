@@ -56,8 +56,13 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
       clearAuthStorage();
       
       if (typeof window !== "undefined" && !isRedirecting) {
-        isRedirecting = true;
-        window.location.href = "/login";
+        const isCommunityForum = window.location.pathname.startsWith("/community-forum");
+        const isAuthMe = endpoint.includes("/auth/me");
+        
+        if (!(isCommunityForum && isAuthMe)) {
+          isRedirecting = true;
+          window.location.href = "/login";
+        }
       }
 
       return Promise.reject(new Error("Session expired"));

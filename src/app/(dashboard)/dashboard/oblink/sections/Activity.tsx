@@ -50,7 +50,7 @@ export default function ActivitySection({ events }: { events: OblinkEvent[] }) {
                 </td>
                 <td className="py-3 text-[#073933] text-xs font-medium break-words max-w-[400px]">
                   {/* Clean up message to ensure no secrets accidentally leak in view */}
-                  {event.message.replace(/(password|secret|key|token)=[^&\s]+/gi, '$1=***')}
+                  {(event.message || '').replace(/(password|secret|key|token)=[^&\s]+/gi, '$1=***')}
                 </td>
                 <td className="py-3 text-end px-2 text-slate-400 text-xs whitespace-nowrap">
                   {formatDistanceToNow(new Date(event.created_at), { addSuffix: true })}

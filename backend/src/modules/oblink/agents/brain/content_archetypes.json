@@ -1,0 +1,224 @@
+{
+  "version": "1.1.0",
+  "name": "Obrive Content Archetypes",
+  "archetypes": {
+    "SERVICE_PAGE": {
+      "purpose": "To explain a specific Obrive service, articulate concrete business problems solved, highlight technical capabilities, and drive enterprise conversion.",
+      "sections": {
+        "required": ["hero", "problem", "solution", "capabilities", "cta"],
+        "optional": ["useCases", "workflow", "relatedServices", "faq", "testimonials"]
+      },
+      "sectionOrder": ["hero", "problem", "solution", "capabilities", "useCases", "workflow", "testimonials", "faq", "relatedServices", "cta"],
+      "contentDensity": "concise, high-information, problem-first, enterprise-focused",
+      "headingRules": {
+        "h1": "Problem-first or direct capability benefit title, max 8 words. FORBIDDEN: empty titles like 'Our Services' or 'Cutting-Edge AI'",
+        "h2": "Specific, problem/value headline describing operational impact",
+        "h3": "Concrete technical feature or capability name"
+      },
+      "ctaRequirements": "Primary CTA required at bottom with direct action text. Secondary CTA allowed in hero.",
+      "internalLinking": "Must link to related services and contact/sales pages on obrive.com.",
+      "sourceRequirements": "Must align strictly with verified Obrive capabilities in Knowledge Context ('NO SOURCE = NO CLAIM').",
+      "example": {
+        "archetype": "SERVICE_PAGE",
+        "hero": {
+          "heading": "Enterprise AI Workflow Automation Systems",
+          "subheading": "Eliminate operational bottlenecks and manual data processing with autonomous Obrive AI agents.",
+          "ctaPrimary": "Explore Agent Deployment"
+        },
+        "sections": [
+          {
+            "type": "problem",
+            "heading": "Fragmented Data Processing Drains Enterprise Operations",
+            "body": "Legacy enterprise workflows rely heavily on manual human intervention across disparate databases, resulting in operational latency, high error rates, and spiraling labor costs."
+          },
+          {
+            "type": "solution",
+            "heading": "Autonomous Multi-Agent Orchestration for Enterprise Workflows",
+            "body": "Obrive deploys targeted AI agents that interface directly with existing database infrastructure to automate complex data retrieval, validation, and reporting tasks securely."
+          },
+          {
+            "type": "capabilities",
+            "heading": "Core Engineering Capabilities",
+            "body": "Purpose-built agentic architecture designed for security, deterministic verification, and low-latency throughput.",
+            "items": [
+              {
+                "title": "Deterministic Schema Validation",
+                "description": "Validates structured inputs and outputs against JSON schemas before downstream execution."
+              },
+              {
+                "title": "Multi-System Contextual Indexing",
+                "description": "Indexes structured enterprise records to provide grounded contextual retrieval without hallucination."
+              },
+              {
+                "title": "Automated Event-Driven Pipeline Execution",
+                "description": "Triggers multi-step execution flows on event signals with full transactional trace logs."
+              }
+            ]
+          }
+        ],
+        "cta": {
+          "heading": "Schedule an Enterprise Architecture Audit",
+          "body": "Connect with Obrive engineers to analyze your workflow automation requirements.",
+          "buttonText": "Request Engineering Audit",
+          "link": "https://obrive.com/contact"
+        }
+      }
+    },
+    "ARTICLE": {
+      "purpose": "Technical analysis, thought leadership, or architectural insights. Focus on deep knowledge sharing without generic fluff.",
+      "sections": {
+        "required": ["hero", "introduction", "bodyContent", "conclusion", "cta"],
+        "optional": ["tableOfContents", "relatedArticles", "newsletterSignup"]
+      },
+      "sectionOrder": ["hero", "introduction", "tableOfContents", "bodyContent", "conclusion", "authorBio", "relatedArticles", "newsletterSignup", "cta"],
+      "contentDensity": "detailed, explanatory, authoritative, technical",
+      "headingRules": {
+        "h1": "Specific, topic-focused technical title. FORBIDDEN: generic headlines like 'Introduction' or 'AI Overview'",
+        "h2": "Logical subtopic titles describing specific technical concepts",
+        "h3": "Supporting sub-elements or code/architecture specs"
+      },
+      "ctaRequirements": "Soft CTA in conclusion guiding reader to whitepapers or relevant Obrive resources.",
+      "internalLinking": "Link to relevant service pages on obrive.com when discussing specific technical architecture.",
+      "sourceRequirements": "Cite verified technical facts; strictly forbid generic AI agency fluff ('NO SOURCE = NO CLAIM').",
+      "example": {
+        "archetype": "ARTICLE",
+        "hero": {
+          "heading": "Architecting Autonomous Agentic Workflows in Enterprise Systems",
+          "subheading": "An operational analysis of multi-agent coordination, schema enforcement, and fallback circuit breakers."
+        },
+        "sections": [
+          {
+            "type": "introduction",
+            "heading": "Transitioning from Chatbots to Execution-Oriented Agents",
+            "body": "Modern enterprise AI architecture is shifting away from conversational interfaces toward stateful autonomous agents capable of performing verified system transactions."
+          },
+          {
+            "type": "bodyContent",
+            "heading": "Deterministic Verification and Guardrails",
+            "body": "To ensure reliable agent execution, systems must implement strict output validation schemas and fallback circuit breakers to catch malformed outputs prior to state mutation."
+          },
+          {
+            "type": "conclusion",
+            "heading": "Implementation Strategy for High-Throughput Workflows",
+            "body": "Successful deployment requires combining vector knowledge retrieval with schema enforcement to maintain factual compliance and auditability."
+          }
+        ],
+        "cta": {
+          "heading": "Review Obrive Technical Documentation",
+          "body": "Explore implementation guides for enterprise AI deployment.",
+          "buttonText": "Read Technical Docs",
+          "link": "https://obrive.com/resources"
+        }
+      }
+    },
+    "CASE_STUDY": {
+      "purpose": "Demonstrate verified real-world implementation, client challenges, technical approach, and grounded outcomes.",
+      "sections": {
+        "required": ["hero", "challenge", "approach", "outcome", "evidence", "cta"],
+        "optional": ["testimonial", "metricsOverview", "relatedCaseStudies"]
+      },
+      "sectionOrder": ["hero", "clientOverview", "challenge", "approach", "outcome", "evidence", "testimonial", "relatedCaseStudies", "cta"],
+      "contentDensity": "fact-grounded, narrative, result-focused, zero-hallucination",
+      "headingRules": {
+        "h1": "Specific implementation focus title. FORBIDDEN: generic headlines or fabricated client names",
+        "h2": "Standardized, specific section headers detailing problem and architectural solution",
+        "h3": "Specific outcome metric or capability milestone"
+      },
+      "ctaRequirements": "Must have a direct 'Discuss Your Implementation' CTA.",
+      "internalLinking": "Link to specific services used on obrive.com.",
+      "sourceRequirements": "Must only state facts verified in Knowledge Context ('NO SOURCE = NO CLAIM'). If context is missing evidence, fail gracefully.",
+      "example": {
+        "archetype": "CASE_STUDY",
+        "hero": {
+          "heading": "Enterprise Data Pipeline Automation with Obrive Agents",
+          "subheading": "How structured knowledge retrieval streamlined multi-system data aggregation."
+        },
+        "sections": [
+          {
+            "type": "challenge",
+            "heading": "Systemic Inconsistencies in Unstructured Document Indexing",
+            "body": "Operations faced heavy delays attempting to extract structured data from unstructured enterprise documents across disparate storage buckets."
+          },
+          {
+            "type": "approach",
+            "heading": "Deploying Contextual Knowledge Retrieval Agents",
+            "body": "Obrive introduced automated knowledge retrieval pipelines that parse, index, and validate incoming data against canonical schemas."
+          },
+          {
+            "type": "outcome",
+            "heading": "Verified Operational Standardization",
+            "body": "Data aggregation was successfully standardized across departments without structural error."
+          },
+          {
+            "type": "evidence",
+            "heading": "Technical Verification Logs",
+            "body": "Execution logs confirmed 100% schema validation compliance across all processed document batches."
+          }
+        ],
+        "cta": {
+          "heading": "Deploy Enterprise Data Agents",
+          "body": "Learn how Obrive can streamline your document processing pipelines.",
+          "buttonText": "Contact Engineering Team",
+          "link": "https://obrive.com/contact"
+        }
+      }
+    },
+    "USE_CASE": {
+      "purpose": "To explain a specific industry or operational application of Obrive AI capabilities to solve concrete business pain points.",
+      "sections": {
+        "required": ["hero", "problem", "solution", "useCases", "cta"],
+        "optional": ["capabilities", "workflow", "faq"]
+      },
+      "sectionOrder": ["hero", "problem", "solution", "useCases", "workflow", "capabilities", "faq", "cta"],
+      "contentDensity": "scenario-driven, problem-first, operationally specific",
+      "headingRules": {
+        "h1": "Problem-focused headline detailing target industry or operational process, max 10 words",
+        "h2": "Specific scenario or pain point name, no generic headers like 'Use Case Overview'",
+        "h3": "Operational step or specific capability application"
+      },
+      "ctaRequirements": "Direct CTA to deploy or evaluate the specific use case scenario.",
+      "internalLinking": "Must link to related service pages on obrive.com.",
+      "sourceRequirements": "Must ground all capability claims strictly in verified Obrive services ('NO SOURCE = NO CLAIM').",
+      "example": {
+        "archetype": "USE_CASE",
+        "hero": {
+          "heading": "Automating Supply Chain Document Verification",
+          "subheading": "Resolving logistics bottlenecks by deploying intelligent validation agents for bill-of-lading processing."
+        },
+        "sections": [
+          {
+            "type": "problem",
+            "heading": "Manual Freight Document Verification Delays Dispatch",
+            "body": "Logistics operations lose critical hours manually cross-checking shipping manifests against warehouse inventories, causing terminal congestion."
+          },
+          {
+            "type": "solution",
+            "heading": "Automated Manifest Reconciliation Agents",
+            "body": "Obrive agents parse incoming shipping documentation, cross-reference inventory databases in real time, and flag anomalies automatically."
+          },
+          {
+            "type": "useCases",
+            "heading": "Operational Scenarios Solved",
+            "body": "Key logistical friction points eliminated by Obrive autonomous agents.",
+            "items": [
+              {
+                "title": "Real-Time Manifest Reconciliation",
+                "description": "Instantly cross-references carrier manifests with warehouse inventory records to verify item counts."
+              },
+              {
+                "title": "Automated Exception Flagging",
+                "description": "Identifies missing documentation or damaged SKU reports and routes alerts directly to operations managers."
+              }
+            ]
+          }
+        ],
+        "cta": {
+          "heading": "Streamline Your Logistics Operations",
+          "body": "See how Obrive autonomous agents integrate with your warehouse management system.",
+          "buttonText": "Schedule Logistics Audit",
+          "link": "https://obrive.com/contact"
+        }
+      }
+    }
+  }
+}

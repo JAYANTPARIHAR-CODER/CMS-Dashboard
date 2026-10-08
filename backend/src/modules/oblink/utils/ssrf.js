@@ -19,7 +19,10 @@ function isSafeUrl(targetUrl) {
       hostname.startsWith("169.254.") ||
       hostname.startsWith("10.") ||
       hostname.startsWith("192.168.") ||
-      hostname === "0.0.0.0"
+      hostname === "0.0.0.0" ||
+      hostname === "[::1]" ||
+      hostname === "::1" ||
+      !hostname.includes(".")
     ) {
       return false;
     }
