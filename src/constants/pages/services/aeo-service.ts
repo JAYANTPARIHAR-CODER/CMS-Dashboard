@@ -1,242 +1,353 @@
 import { ICONS, ICONS_META } from "@/assets/images";
-
 import type { SolutionIndustriesContent } from "@/types/services";
 
 export const AEO_SERVICE_HERO = {
-  title:
-    "Answer Engine Optimization (AEO) Services Across Industries — For the AI Era",
+  title: "Answer Engine Optimization Services for AI-Powered Search",
   description:
-    "Obrive's Answer Engine Optimization services help organizations structure, clarify and strengthen their digital information for an AI-era discovery environment where users increasingly ask complete questions and receive direct answers through search engines, answer engines and conversational AI interfaces. Our AEO approach combines search intent research, conversational content, technical SEO, entity and knowledge architecture, structured information, internal linking, topical authority, analytics and AI-era content strategy. The goal is to make important business information easier to find, understand and evaluate—not to chase a particular algorithm.",
+    "Traditional search is changing. People are increasingly asking questions directly to AI-powered search engines and answer platforms instead of browsing through pages of traditional search results. Obrive helps businesses optimize their digital presence for Answer Engine Optimization (AEO)—creating structured, authoritative and context-rich content that makes brands easier for search engines, answer engines and AI systems to understand, retrieve and reference.",
   description2:
-    "From service and product answers to FAQs, knowledge hubs, local information, eCommerce discovery, enterprise content and AI-ready websites, Obrive builds answer ecosystems around real customer questions and business outcomes. AEO complements SEO. Strong technical foundations, useful content, trustworthy source information, accessibility and clear user journeys remain essential in the AI era.",
-  ctaButtons: { primary: "Explore Solutions", secondary: "SCHEDULE A DEMO" },
+    "From conversational search and featured answers to AI-powered search experiences, we help businesses build a stronger digital information architecture designed around how people ask questions and how modern search systems discover and interpret information. Don't just optimize for rankings. Build a digital presence that can become the answer.",
+  ctaButtons: { primary: "Talk to an AEO Expert", secondary: "SCHEDULE A DEMO" },
 };
 
 export const AEO_SERVICE_KEY_BENEFITS = [
   {
-    title: "Make Your Business the Answer",
+    title: "From Search Visibility to Business Visibility",
     description:
-      "Customers increasingly describe what they need in natural language. Obrive helps transform important business information into clear, contextual answers that can support discovery across search and AI-assisted interfaces.",
+      "The objective of AEO is not simply to generate more impressions. It is to make your expertise easier to discover and understand at the moments when potential customers are researching a problem or evaluating a solution.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Business-First Answer Strategy",
+    title: "Designed Around Real Customer Questions",
     description:
-      "We begin with business goals, audiences, products, services, markets and customer journeys before defining the questions and information architecture to optimize.",
+      "We research the questions customers ask before, during and after a buying decision. These can include informational questions, comparisons, pricing questions, implementation questions, technical questions and location-specific searches.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Human-Centered Conversational Content",
+    title: "Answers That Understand Context",
     description:
-      "AEO content is written for people first. We structure answers so users can understand the response quickly, explore supporting context and take an appropriate next step.",
+      "A strong AEO strategy goes beyond answering isolated questions. It establishes context around your organization, services, products, technologies, industries, locations and areas of expertise.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Entity & Knowledge Clarity",
+    title: "Built for Modern Search Experiences",
     description:
-      "We make organizations, products, services, people, locations and industry concepts explicit and connected so important information has clear meaning and context.",
+      "Search is evolving from a simple list of links into increasingly conversational and answer-oriented experiences. People can ask complete questions, compare solutions, explore recommendations and seek explanations.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "AI-Era Discovery Architecture",
+    title: "Business-First AEO",
     description:
-      "We connect pages, FAQs, topic clusters, internal links and structured information into an ecosystem designed for evolving search and answer experiences.",
-    src: ICONS.BOX_CHECK_ICON,
-    srcMeta: ICONS_META.BOX_CHECK_ICON,
-  },
-  {
-    title: "Measure, Learn & Improve",
-    description:
-      "We use analytics, content performance and emerging question patterns to continuously refine the answer ecosystem.",
+      "We begin with your business challenge, identify the questions your customers are asking and design an answer strategy around your products, services, expertise and commercial objectives.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
 ];
 
 export const AEO_SERVICE_SIDEBAR_LINKS = [
-  { id: "aeo-services", label: "AEO Services" },
-  {
-    id: "ai-powered-aeo-generative-discovery",
-    label: "AI-Powered AEO & Generative Discovery",
-  },
-  { id: "global-aeo-delivery", label: "Global AEO Delivery" },
-  {
-    id: "technology-platform-capabilities",
-    label: "Technology & Platform Capabilities",
-  },
-  {
-    id: "what-makes-an-aeo-program-successful",
-    label: "What Makes an AEO Program Successful?",
-  },
-  { id: "why-choose-obrive-for-aeo", label: "Why Choose Obrive for AEO?" },
-  {
-    id: "business-outcomes-aeo-can-support",
-    label: "Business Outcomes AEO Can Support",
-  },
+  { id: "business-first-aeo-strategy", label: "Business-First AEO Strategy" },
+  { id: "built-for-search-and-answer-experiences", label: "Built for Search & Answers" },
+  { id: "our-aeo-services", label: "Our AEO Services" },
+  { id: "why-choose-obrive-for-aeo", label: "Why Choose Obrive?" },
 ] as const;
 
 export const AEO_SERVICE_SERVICE_SECTIONS = [
   {
-    id: "aeo-services",
-    title: "AEO Services",
+    id: "business-first-aeo-strategy",
+    title: "Business-First AEO Strategy",
+    subtitle: "Build an Answer Strategy Around Your Business",
+    description: "AEO should begin with your customers—not algorithms. We identify the questions, problems, comparisons and decisions that matter most to your target audience and build an answer strategy around them.",
+    label: "",
+    items: [
+      "Customer questions",
+      "Search intent",
+      "Conversational queries",
+      "Commercial intent",
+      "Informational intent",
+      "Industry terminology",
+      "Brand entities",
+      "Competitor positioning",
+      "Search behavior",
+      "Content gaps",
+      "Knowledge gaps",
+      "Conversion opportunities"
+    ],
+    footer: "The result is an AEO strategy designed around business visibility and customer discovery, rather than simply increasing the number of indexed pages.",
+  },
+  {
+    id: "built-for-search-and-answer-experiences",
+    title: "Built for Search and Answer Experiences",
     subtitle: "",
-    description: "",
+    description: "Modern search can retrieve information from multiple pages and sources before generating an answer. Your website therefore needs to be:",
+    label: "",
+    items: [
+      "Crawlable",
+      "Indexable",
+      "Understandable",
+      "Structured",
+      "Authoritative",
+      "Contextually relevant",
+      "Semantically connected",
+      "Easy to interpret"
+    ],
+    footer: "Obrive combines technical SEO, content strategy, structured data, entity optimization and information architecture to create websites that communicate information clearly to both people and machines.",
+  },
+  {
+    id: "our-aeo-services",
+    title: "Our AEO Services",
+    subtitle: "",
+    description: "Our AEO capabilities cover strategy, content, technical implementation, semantic relationships, entity optimization, structured data, local search, international search and ongoing measurement.",
     label: "",
     items: [],
     subSections: [
       {
-        title: "Answer Engine Optimization Strategy",
-        description:
-          "Define the questions, entities, audiences, topics and business journeys that an organization needs to answer across search engines, answer engines and AI-assisted discovery.",
+        title: "AEO Strategy & Consulting",
+        description: "Our AEO consulting services identify how your customers search, what questions they ask and which topics your business needs to own. We transform these insights into a practical roadmap for building long-term AI-search and organic-search visibility.",
+        items: [
+          "Target questions",
+          "Search intent",
+          "Content opportunities",
+          "Topic clusters",
+          "Entity strategy",
+          "Competitor analysis",
+          "Content gaps",
+          "Structured data",
+          "Internal linking",
+          "Authority development",
+          "Conversion opportunities"
+        ]
       },
       {
-        title: "Conversational Content Optimization",
-        description:
-          "Rewrite and structure important pages around natural-language questions, direct answers, supporting context and meaningful next steps.",
+        title: "Answer-Focused Content Development",
+        description: "AEO starts with useful information. Content is structured to provide clear answers while maintaining depth, expertise and commercial relevance.",
+        items: [
+          "Question-based landing pages",
+          "Comprehensive service pages",
+          "FAQ content",
+          "How-to guides",
+          "Industry guides",
+          "Comparison pages",
+          "Definitions",
+          "Product explanations",
+          "Expert articles",
+          "Case studies",
+          "Research content",
+          "Supporting topic clusters"
+        ]
       },
       {
-        title: "Entity & Knowledge Architecture",
-        description:
-          "Clarify organizations, products, services, people, locations, industries and relationships so machines can understand what a business is and how its information connects.",
+        title: "Conversational Search Optimization",
+        description: "People increasingly search using complete questions and natural language. We identify conversational search patterns and create content capable of addressing the underlying intent behind these questions.",
+        items: [
+          "Natural-language queries",
+          "Question intent",
+          "Conversational search patterns",
+          "Long-tail questions",
+          "Problem-oriented searches"
+        ]
       },
       {
-        title: "AI Search Content Strategy",
-        description:
-          "Build topic clusters and content ecosystems designed for conversational discovery rather than isolated keyword pages.",
+        title: "AI Search Optimization",
+        description: "AI-powered search experiences can synthesize information from multiple sources to provide answers and links to supporting websites. The goal is not to manufacture AI mentions, but to build a website that provides information worth retrieving and referencing.",
+        items: [
+          "Search intent optimization",
+          "Topic authority",
+          "Semantic content",
+          "Entity relationships",
+          "Structured information",
+          "Internal linking",
+          "Technical SEO",
+          "Content depth",
+          "Original expertise",
+          "Trust signals",
+          "Source credibility"
+        ]
       },
       {
-        title: "FAQ & Answer Architecture",
-        description:
-          "Develop comprehensive, answer-first question sets covering informational, commercial, comparison, local and industry intent.",
+        title: "Entity Optimization",
+        description: "Search engines need to understand who you are, what you do, what you offer, where you operate and how your organization relates to other entities. We connect these entities through structured website architecture, contextual content, internal linking and structured data.",
+        items: [
+          "Company entities",
+          "Brand entities",
+          "Products",
+          "Services",
+          "People",
+          "Locations",
+          "Industries",
+          "Technologies",
+          "Organizations",
+          "Partnerships",
+          "Projects"
+        ]
       },
       {
-        title: "Structured Data & Semantic SEO",
-        description:
-          "Plan and implement relevant structured information and semantic relationships to improve machine understanding of visible content.",
+        title: "Knowledge Graph & Semantic SEO",
+        description: "Your website should not be a collection of disconnected pages. It should form a connected information ecosystem. We create semantic relationships that establish clearer topical relationships across your website.",
+        items: [
+          "Services → Technologies",
+          "Technologies → Industries",
+          "Industries → Products",
+          "Products → Use Cases",
+          "Use Cases → Case Studies",
+          "Case Studies → Resources"
+        ]
       },
       {
-        title: "Topical Authority & Knowledge Hubs",
-        description:
-          "Create connected resource ecosystems that demonstrate depth across services, industries, use cases, questions and expertise.",
+        title: "Structured Data & Schema Optimization",
+        description: "Structured data provides search engines with additional context about the information contained on your website. We review structured data implementation to ensure it accurately represents the visible content on your pages.",
+        items: [
+          "Organization",
+          "LocalBusiness",
+          "Service",
+          "Product",
+          "Article",
+          "FAQ",
+          "Breadcrumb",
+          "Person",
+          "WebSite",
+          "WebPage",
+          "Review",
+          "SoftwareApplication",
+          "Event"
+        ]
       },
       {
-        title: "Generative Engine Optimization",
-        description:
-          "Prepare high-value business information for generative discovery by improving clarity, context, source quality, entity relationships and content accessibility.",
+        title: "FAQ & Question Optimization",
+        description: "Frequently asked questions can become an important part of your information architecture. We develop useful question-and-answer content that genuinely addresses customer concerns.",
+        items: [
+          "Services",
+          "Products",
+          "Pricing",
+          "Technologies",
+          "Implementation",
+          "Features",
+          "Benefits",
+          "Industries",
+          "Comparisons",
+          "Processes",
+          "Locations"
+        ]
       },
       {
-        title: "AI-Ready Website Architecture",
-        description:
-          "Align navigation, URLs, headings, internal links, content models and page relationships with modern search and AI-assisted information retrieval.",
+        title: "Featured Answer Optimization",
+        description: "We optimize content structures around answer-oriented search formats. The objective is to make important information clear, concise and easy to interpret while preserving the depth required for complex topics.",
+        items: [
+          "Definitions",
+          "Short direct answers",
+          "Step-by-step processes",
+          "Lists",
+          "Comparisons",
+          "Tables",
+          "Specifications",
+          "Pros and cons",
+          "Explanations",
+          "FAQs"
+        ]
+      },
+      {
+        title: "Topical Authority Development",
+        description: "AEO is not just about individual pages. It is about demonstrating comprehensive knowledge around a subject, creating a connected content ecosystem around your expertise.",
+        items: [
+          "Pillar pages",
+          "Supporting service pages",
+          "Industry pages",
+          "Use cases",
+          "How-to guides",
+          "Research & insights",
+          "Case studies",
+          "FAQs"
+        ]
+      },
+      {
+        title: "Brand & Authority Optimization",
+        description: "AI systems and search engines use information from across the web to understand organizations and topics. The objective is to create a consistent and credible representation of your organization across your digital ecosystem.",
+        items: [
+          "Brand consistency",
+          "Organization information",
+          "Author information",
+          "Expert profiles",
+          "Digital PR opportunities",
+          "Industry publications",
+          "Relevant citations",
+          "Business profiles",
+          "Partnerships",
+          "Original research",
+          "Case studies",
+          "Thought leadership"
+        ]
+      },
+      {
+        title: "Content Gap & Competitor Analysis",
+        description: "We analyze competitors to identify opportunities for stronger topical and commercial coverage, and prioritize opportunities based on business value, search demand, relevance and competitive difficulty.",
+        items: [
+          "Topics competitors rank for",
+          "Questions competitors answer",
+          "Questions they don't answer",
+          "Content gaps",
+          "Service gaps",
+          "Industry opportunities",
+          "Supporting topics",
+          "Content depth",
+          "Internal-link structures",
+          "Authority opportunities"
+        ]
+      },
+      {
+        title: "AEO for B2B & Enterprise",
+        description: "Enterprise buyers often search for detailed answers before contacting a technology provider. We transform complex technical capabilities into understandable answers that support the buyer journey.",
+        items: [
+          "AI development",
+          "AR/VR development",
+          "Spatial computing",
+          "Enterprise software",
+          "SaaS",
+          "Digital transformation",
+          "Computer vision",
+          "Digital twins",
+          "3D visualization",
+          "Enterprise XR"
+        ]
       },
       {
         title: "Local AEO",
-        description:
-          "Structure location, service-area, business and customer information for local questions and conversational geographic discovery.",
+        description: "For organizations targeting specific cities and regions, we combine local search optimization with answer-focused content. Our approach combines location pages, local business information, relevant services, industry content and supporting authority signals.",
+        items: [
+          "AR development company in Bangalore",
+          "AI development company in Bangalore",
+          "Spatial computing company in India",
+          "VR development company in Mumbai",
+          "AR/VR company in Dubai",
+          "AI development company in UAE"
+        ]
       },
       {
-        title: "eCommerce AEO",
-        description:
-          "Optimize product, category, comparison, buying-guide and support information for conversational shopping research.",
+        title: "International AEO",
+        description: "For businesses targeting multiple countries, we develop localized information architectures rather than simply duplicating pages, allowing organizations to build relevant search visibility across multiple markets.",
+        items: [
+          "Country-specific services",
+          "Location-specific search intent",
+          "Localized terminology",
+          "Hreflang implementation",
+          "International SEO",
+          "Regional content",
+          "Local entities",
+          "Market-specific case studies"
+        ]
       },
       {
-        title: "Enterprise AEO",
-        description:
-          "Build scalable answer architecture across large websites, multiple teams, products, markets and knowledge domains.",
-      },
-      {
-        title: "AI Knowledge Base Optimization",
-        description:
-          "Organize approved business knowledge, documentation and support content so users and intelligent interfaces can retrieve relevant information.",
-      },
-      {
-        title: "AEO Analytics & Optimization",
-        description:
-          "Measure query visibility, content engagement, assisted journeys, conversions and emerging question patterns to continuously improve the answer ecosystem.",
-      },
-    ],
-    footer: "",
-  },
-  {
-    id: "ai-powered-aeo-generative-discovery",
-    title: "AI-Powered AEO & Generative Discovery",
-    subtitle: "",
-    description:
-      "Obrive applies AI where it creates genuine value. AEO does not mean generating large volumes of generic AI content; it means building useful, trustworthy and context-rich information that can serve people and intelligent discovery systems.",
-    label: "",
-    items: [
-      "Conversational question mapping",
-      "Answer-first content architecture",
-      "Natural-language search optimization",
-      "Entity and knowledge graph thinking",
-      "Structured service and product information",
-      "AI-assisted question clustering and content analysis",
-      "Knowledge-base and documentation discovery",
-      "Contextual recommendations where appropriate",
-      "Summarization and extraction of complex information",
-      "Human review for consequential or high-trust information",
-      "Transparent treatment of uncertainty and AI limitations",
-      "Privacy-aware information architecture",
-    ],
-    footer: "",
-  },
-  {
-    id: "global-aeo-delivery",
-    title: "Global AEO Delivery",
-    subtitle: "",
-    description:
-      "We support organizations serving local, national and international markets, including multilingual content, regional intent, localized information, distributed teams and scalable content governance.",
-    label: "",
-    items: [],
-    footer: "",
-  },
-  {
-    id: "technology-platform-capabilities",
-    title: "Technology & Platform Capabilities",
-    subtitle: "",
-    description: "",
-    label: "",
-    items: [
-      "Technical SEO and crawling",
-      "Modern websites and web applications",
-      "CMS and headless CMS",
-      "eCommerce platforms",
-      "Knowledge bases and documentation",
-      "Structured data implementation planning",
-      "Analytics and search performance platforms",
-      "Internal linking and content architecture",
-      "APIs and third-party integrations",
-      "Performance and accessibility optimization",
-      "AI and intelligent services",
-      "Content workflows and governance",
-      "Testing and QA",
-      "Monitoring and continuous optimization",
-    ],
-    footer: "",
-  },
-  {
-    id: "what-makes-an-aeo-program-successful",
-    title: "What Makes an AEO Program Successful?",
-    subtitle: "",
-    description: "",
-    label: "",
-    items: [
-      "Clear business objectives",
-      "Real customer questions",
-      "Strong source content",
-      "Direct and accurate answers",
-      "Entity clarity",
-      "Topical depth",
-      "Logical internal linking",
-      "Accessible technical foundations",
-      "Useful structured information",
-      "Human editorial review",
-      "Reliable analytics",
-      "Continuous content improvement",
+        title: "AEO Audit",
+        description: "Our AEO audit evaluates your website across technical, content, entity, and AI search dimensions. We then produce a prioritized implementation roadmap.",
+        items: [
+          "Technical: crawlability, indexability, architecture, internal links, canonicals, sitemaps, robots.txt, structured data and performance",
+          "Content: search intent, question coverage, content depth, originality, expertise, topic coverage and content gaps",
+          "Entity: organization information, brand consistency, service relationships, product relationships and author information",
+          "AI Search: conversational query coverage, answer-focused content, topic authority, semantic relationships and citation-worthy resources"
+        ]
+      }
     ],
     footer: "",
   },
@@ -247,42 +358,15 @@ export const AEO_SERVICE_SERVICE_SECTIONS = [
     description: "",
     label: "",
     items: [
-      "AEO connected with SEO, content, UX and technology",
-      "AI-era discovery strategy",
-      "Technical and semantic information architecture",
-      "Conversational and answer-first content",
-      "Entity and knowledge architecture",
-      "Enterprise, local and eCommerce AEO",
-      "Analytics-led optimization",
-      "AI-assisted workflows with human oversight",
-      "Website and digital product expertise",
-      "Global and India-focused delivery",
-      "Ability to connect AEO with AI, web apps, SaaS, mobile and other digital experiences",
+      "Search + AI Strategy: Combine traditional SEO foundations with answer-focused optimization.",
+      "Business-First Approach: Build around customers, commercial objectives and measurable outcomes.",
+      "Technical Expertise: Connect content strategy with technical SEO, development and structured data.",
+      "Semantic Architecture: Build relationships between services, products, industries and expertise.",
+      "Original Content: Develop useful resources that provide genuine value rather than mass-produced pages.",
+      "Scalable Strategy: Build an information architecture that can expand across services, markets and industries."
     ],
     footer: "",
-  },
-  {
-    id: "business-outcomes-aeo-can-support",
-    title: "Business Outcomes AEO Can Support",
-    subtitle: "",
-    description:
-      "Outcomes vary by market, competition, website quality, content authority, implementation and external AI/search behavior. Obrive defines meaningful measures during discovery rather than promising guaranteed AI citations or rankings. The AI era is changing discovery from typing short phrases toward asking complete questions, comparing options conversationally and requesting synthesized information. Obrive helps organizations prepare the underlying digital knowledge so their information is clear, trustworthy, connected and useful across these evolving interfaces.",
-    label: "",
-    items: [
-      "Clearer brand and service information",
-      "Better coverage of customer questions",
-      "Stronger topical authority",
-      "Improved organic discovery",
-      "More useful conversational journeys",
-      "Better product and service discovery",
-      "Improved content reuse across digital channels",
-      "Stronger knowledge accessibility",
-      "More qualified discovery journeys",
-      "Better readiness for AI-assisted search",
-      "From Search Results to Answers",
-    ],
-    footer: "",
-  },
+  }
 ];
 
 export const AEO_SERVICE_PROCESS_STEPS = [
@@ -290,259 +374,132 @@ export const AEO_SERVICE_PROCESS_STEPS = [
     step: "01",
     title: "Discover",
     description:
-      "Understand business objectives, audiences, products, services, markets and existing digital information.",
+      "We understand your business, customers, services, competitors and target markets.",
   },
   {
     step: "02",
-    title: "Audit",
+    title: "Research",
     description:
-      "Review technical foundations, content, architecture, entities, questions, internal linking and current discovery opportunities.",
+      "We identify customer questions, search intent, entities, topics and content gaps.",
   },
   {
     step: "03",
-    title: "Research",
+    title: "Structure",
     description:
-      "Map customer questions, search intent, conversational language, entities, competitors and topic gaps.",
+      "We develop your information architecture, topic clusters, internal-link strategy and content framework.",
   },
   {
     step: "04",
-    title: "Define",
+    title: "Optimize",
     description:
-      "Prioritize high-value questions, pages, knowledge areas and implementation opportunities.",
+      "We optimize existing pages and create new content around high-value questions and topics.",
   },
   {
     step: "05",
-    title: "Architect",
+    title: "Strengthen",
     description:
-      "Design topic relationships, answer structures, information hierarchy, internal links and content models.",
+      "We improve structured data, technical SEO, entity relationships, authority and supporting content.",
   },
   {
     step: "06",
-    title: "Create & Optimize",
-    description:
-      "Develop or improve answer-first content, FAQs, service information, product knowledge and supporting resources.",
-  },
-  {
-    step: "07",
-    title: "Implement",
-    description:
-      "Work with content, UX and engineering teams to deploy recommendations and structured information.",
-  },
-  {
-    step: "08",
-    title: "Validate",
-    description:
-      "Check technical accessibility, content clarity, links, structured data, performance and analytics.",
-  },
-  {
-    step: "09",
     title: "Measure",
     description:
-      "Track relevant discovery, engagement, conversions and content performance.",
-  },
-  {
-    step: "10",
-    title: "Improve",
-    description:
-      "Refine the answer ecosystem as customer questions, products and AI-assisted discovery behavior evolve.",
-  },
+      "We monitor organic visibility, search performance, content engagement, conversions and relevant AI-search visibility indicators.",
+  }
 ];
 
 export const AEO_SERVICE_INDUSTRIES = [
   {
     id: "automotive-mobility",
     title: "Automotive & Mobility",
-    description:
-      "Optimize vehicle discovery, dealer networks, mobility services, aftermarket products and technical information for conversational and traditional search.",
-  },
-  {
-    id: "manufacturing-industrial-engineering",
-    title: "Manufacturing & Industrial Engineering",
-    description:
-      "Build topical authority around machinery, engineering services, industrial products, documentation and B2B solutions through structured knowledge and answer-ready content.",
+    description: "Optimize vehicle discovery, dealer networks, mobility services, aftermarket products and technical information for conversational and traditional search."
   },
   {
     id: "healthcare-medical",
     title: "Healthcare & Medical",
-    description:
-      "Create clear, trustworthy and accessible answers around healthcare services, organizations, medical information and patient journeys, with appropriate review and governance.",
-  },
-  {
-    id: "pharmaceuticals-life-sciences",
-    title: "Pharmaceuticals & Life Sciences",
-    description:
-      "Structure scientific, pharmaceutical and life-science knowledge so users and AI-assisted systems can find relevant, contextual and responsibly presented information.",
-  },
-  {
-    id: "retail-ecommerce",
-    title: "Retail & eCommerce",
-    description:
-      "Make products, categories, comparisons, buying guidance and support information easier to discover through structured product knowledge and conversational search experiences.",
-  },
-  {
-    id: "consumer-goods-brands",
-    title: "Consumer Goods & Brands",
-    description:
-      "Strengthen brand and product visibility by connecting entity information, product knowledge, customer questions and useful answers across the digital ecosystem.",
-  },
-  {
-    id: "real-estate-property",
-    title: "Real Estate & Property",
-    description:
-      "Create answer-ready property, project, developer, neighborhood and location information for high-intent discovery and conversational research.",
-  },
-  {
-    id: "architecture-engineering-construction",
-    title: "Architecture, Engineering & Construction",
-    description:
-      "Turn complex expertise, project information, capabilities and technical knowledge into structured content that can answer specific user questions.",
-  },
-  {
-    id: "education-edtech",
-    title: "Education & EdTech",
-    description:
-      "Improve discovery of institutions, courses, programs, learning resources and educational answers through structured knowledge and intent-led content.",
-  },
-  {
-    id: "energy-utilities-infrastructure",
-    title: "Energy, Utilities & Infrastructure",
-    description:
-      "Organize complex technical services, infrastructure information, projects and customer guidance into accessible, contextual answer experiences.",
-  },
-  {
-    id: "oil-gas",
-    title: "Oil & Gas",
-    description:
-      "Make technical services, equipment, engineering expertise and operational knowledge easier to discover through structured content and expert-led answers.",
-  },
-  {
-    id: "mining-natural-resources",
-    title: "Mining & Natural Resources",
-    description:
-      "Structure specialist information, services, projects and technical knowledge around the questions customers, professionals and stakeholders actually ask.",
-  },
-  {
-    id: "aerospace-aviation",
-    title: "Aerospace & Aviation",
-    description:
-      "Build authoritative, structured knowledge around aerospace engineering, aviation services, products, safety information and specialist capabilities.",
-  },
-  {
-    id: "logistics-warehousing-supply-chain",
-    title: "Logistics, Warehousing & Supply Chain",
-    description:
-      "Create conversationally discoverable information around freight, warehousing, fulfillment, supply-chain technology, services and operational questions.",
-  },
-  {
-    id: "travel-tourism-hospitality",
-    title: "Travel, Tourism & Hospitality",
-    description:
-      "Connect destinations, properties, experiences, amenities, policies and travel questions into structured information that supports conversational discovery.",
-  },
-  {
-    id: "media-entertainment-gaming",
-    title: "Media, Entertainment & Gaming",
-    description:
-      "Structure content, franchises, games, experiences, creators and audience information for richer discovery across search and AI-assisted interfaces.",
-  },
-  {
-    id: "sports-fitness",
-    title: "Sports & Fitness",
-    description:
-      "Create answer-ready information for organizations, venues, training, fitness services, products, events and audience questions.",
-  },
-  {
-    id: "banking-financial-services-insurance",
-    title: "Banking, Financial Services & Insurance",
-    description:
-      "Provide clear, structured and carefully governed answers around financial products, services, policies and educational information, with human oversight for consequential topics.",
-  },
-  {
-    id: "telecommunications",
-    title: "Telecommunications",
-    description:
-      "Make plans, devices, connectivity services, enterprise solutions, support content and network information easier to discover and understand.",
-  },
-  {
-    id: "agriculture-agritech",
-    title: "Agriculture & AgriTech",
-    description:
-      "Structure practical knowledge around agricultural products, equipment, services, crops, technology and regional needs for conversational discovery.",
-  },
-  {
-    id: "government-public-sector",
-    title: "Government & Public Sector",
-    description:
-      "Improve access to public programs, services, eligibility information, forms and official guidance through clear, structured and accessible answers.",
-  },
-  {
-    id: "corporate-learning-professional-services",
-    title: "Corporate Learning & Professional Services",
-    description:
-      "Turn expertise, consulting services, training, knowledge and professional resources into structured answer ecosystems that support research and evaluation.",
-  },
+    description: "Create clear, trustworthy and accessible answers around healthcare services, organizations, medical information and patient journeys, with appropriate review and governance."
+  }
 ];
 
 export const AEO_SERVICE_INDUSTRIES_CONTENT: SolutionIndustriesContent = {
   slug: "aeo-service",
   hero: {
-    title:
-      "Answer Engine Optimization (AEO) Across Industries — AI-Era Industry Solutions",
+    title: "From Search Results to Answers",
     description:
-      "Create industry-specific AEO content that preserves Obrive's established service-page structure while showing how answer architecture, conversational content, entity clarity, knowledge systems and AI-era discovery can be adapted to different business environments.",
+      "Search is evolving from finding pages to finding answers. Your website needs to communicate not only what you offer, but also why you are relevant, what you know, who you serve and how your expertise connects to the questions your customers are asking. Obrive combines SEO, AEO, semantic search, structured data, content strategy, entity optimization and technical architecture to help businesses build stronger visibility across modern search experiences.",
   },
   industries: AEO_SERVICE_INDUSTRIES,
-  extraBlocks: [
-    {
-      id: "ai-era-aeo-across-industries",
-      title: "AI-Era AEO Across Industries",
-      subtitle: "",
-      description: "",
-      label: "",
-      items: [
-        "Conversational discovery for complex questions",
-        "Natural-language question coverage",
-        "Entity-aware information architecture",
-        "Structured product, service and organization knowledge",
-        "Industry-specific topic clusters",
-        "AI-assisted question and content analysis",
-        "Document and knowledge discovery",
-        "Contextual information and recommendations",
-        "AI-assisted analytics",
-        "Human review for consequential information",
-        "Transparent treatment of uncertainty",
-        "Privacy-aware content and knowledge governance",
-      ],
-      footer:
-        "AI should be applied according to the industry's users, data permissions, business rules and risk. AI-era AEO means making important information useful, trustworthy and accessible—not adding AI terminology to every page.",
-    },
-  ],
+  extraBlocks: [],
   globalDelivery: {
     title: "Global AEO Delivery",
     subtitle: "",
-    description:
-      "Obrive can support local, national and international organizations, including multilingual information, regional intent, localized service areas, distributed teams and scalable content governance.",
+    description: "We support organizations serving local, national and international markets, including multilingual content, regional intent, localized information, distributed teams and scalable content governance.",
     items: [],
   },
   technologyCapabilities: {
-    title: "Technology & Platform Capabilities",
+    title: "AEO Capabilities",
     subtitle: "",
     items: [
-      "Technical SEO foundations",
-      "CMS and headless CMS",
-      "Websites, portals and web applications",
-      "eCommerce platforms",
-      "Knowledge bases and documentation",
-      "Structured data",
-      "Analytics and reporting",
-      "Content architecture and internal linking",
-      "APIs and integrations",
-      "AI-assisted workflows",
-      "Performance and accessibility",
-      "Testing and QA",
-      "Monitoring",
+      "AEO Strategy",
+      "Content Strategy",
+      "Technical Implementation",
+      "Semantic Relationships",
+      "Entity Optimization",
+      "Structured Data",
+      "Local Search",
+      "International Search",
+      "Ongoing Measurement"
     ],
   },
-  footerText:
-    "Our industry solutions are not limited to these sectors. We can adapt AEO foundations to specialized terminology, regulations, customer questions, technical documentation, product catalogs, geographic markets and emerging business models.",
+  footerText: "Build a Website That Can Become the Answer.",
+};
+
+export const AEO_SERVICE_FAQS = [
+  {
+    title: "General Questions",
+    items: [
+      {
+        question: "What is Answer Engine Optimization?",
+        answer: "Answer Engine Optimization (AEO) is the practice of structuring and improving digital content so that it can be more effectively discovered, understood and used in answer-oriented search experiences."
+      },
+      {
+        question: "Is AEO different from SEO?",
+        answer: "AEO focuses more heavily on questions, direct answers, conversational search and answer-oriented experiences. However, it does not replace SEO. Strong technical SEO, useful content, crawlability and search visibility remain important foundations for modern AI-powered search."
+      },
+      {
+        question: "Does AEO work with Google AI Overviews?",
+        answer: "AEO strategies can support the broader goal of improving the quality, relevance and discoverability of website information used in search experiences. Google states that AI Overviews and AI Mode are grounded in its core Search systems, so fundamental SEO best practices remain important."
+      },
+      {
+        question: "Does AEO guarantee that my business will appear in AI answers?",
+        answer: "No. No legitimate agency can guarantee that an AI system will cite or recommend a particular website. The objective is to improve the quality, accessibility, relevance and authority of your information so it has a stronger opportunity to be discovered and referenced."
+      },
+      {
+        question: "What is the difference between AEO and GEO?",
+        answer: "AEO generally refers to optimizing content for answer-oriented search experiences, while GEO—Generative Engine Optimization—is commonly used for optimizing visibility within generative AI search experiences. These terms describe related approaches within the broader evolution of search."
+      }
+    ]
+  },
+  {
+    title: "Services & Capabilities",
+    items: [
+      {
+        question: "Does Obrive provide AEO audits?",
+        answer: "Yes. Obrive can evaluate technical SEO, content, information architecture, entities, structured data, question coverage and AI-search readiness and provide a prioritized optimization roadmap."
+      },
+      {
+        question: "Can AEO help B2B companies?",
+        answer: "Yes. AEO can be particularly useful for complex B2B services because potential buyers often research detailed questions, technologies, vendors, implementation approaches and comparisons before contacting a provider."
+      },
+      {
+        question: "How long does AEO take?",
+        answer: "AEO is an ongoing optimization process rather than a one-time implementation. Results depend on the website's existing technical condition, content quality, competition, authority, industry and publishing strategy."
+      }
+    ]
+  }
+];
+
+export const AEO_SERVICE_FAQS_META = {
+  title: "Frequently Asked Questions",
+  description: "Find answers to common questions about Answer Engine Optimization (AEO) services."
 };

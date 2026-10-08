@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "name": "Obrive Design System Brain",
+  "tokens": {
+    "colors": {
+      "primary": "oklch(0.3382 0.0575 180.8154)",
+      "accent": "linear-gradient(to right, #caede5, #beeee3, #b2f0e1, #a5f1df, #98f2dd)",
+      "background": {
+        "light": "oklch(1 0 0)",
+        "dark": "oklch(0.145 0 0)"
+      },
+      "foreground": {
+        "light": "oklch(0.145 0 0)",
+        "dark": "oklch(0.985 0 0)"
+      }
+    },
+    "typography": {
+      "brandFont": "Michroma",
+      "headingHierarchy": {
+        "h1": "brandFont, bold, tracking-tight, responsive-xl",
+        "h2": "brandFont, semibold, tracking-tight, responsive-lg",
+        "h3": "brandFont, medium, responsive-md",
+        "h4": "bodyFont, medium, responsive-sm"
+      }
+    },
+    "radius": {
+      "default": "0.825rem",
+      "sm": "calc(0.825rem - 4px)",
+      "md": "calc(0.825rem - 2px)",
+      "lg": "0.825rem",
+      "xl": "calc(0.825rem + 4px)"
+    },
+    "shadows": {
+      "default": "0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1)",
+      "md": "0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1)",
+      "lg": "0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1)"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": {
+        "style": "bg-gradient, hover:bg-gradient/80, btn, btn__icon, btn__label",
+        "animation": "slide-icon, transform"
+      }
+    },
+    "cards": {
+      "default": {
+        "background": "var(--card)",
+        "foreground": "var(--card-foreground)",
+        "radius": "var(--radius)",
+        "shadow": "var(--shadow-md)"
+      }
+    }
+  },
+  "layout": {
+    "sections": {
+      "width": "container, max-w-7xl, mx-auto",
+      "padding": "py-12 md:py-24"
+    }
+  }
+}

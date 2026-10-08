@@ -8,13 +8,13 @@ export const metadata = {
   description:
     "Transparent starting prices for immersive experiences, digital products, software engineering and growth. Choose a stream, select a package and move into a clearly scoped engagement.",
   alternates: {
-    canonical: "https://www.obrive.in/servicecharges",
+    canonical: "/servicecharges",
   },
   openGraph: {
     title: "Pricing | Premium Digital Development | Obrive",
     description:
       "Transparent starting prices for immersive experiences, digital products, software engineering and growth.",
-    url: "https://www.obrive.in/servicecharges",
+    url: "/servicecharges",
   },
   twitter: {
     card: "summary_large_image",

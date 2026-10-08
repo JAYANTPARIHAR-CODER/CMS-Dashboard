@@ -221,6 +221,12 @@ export const SERVICES_CATEGORIES: ServiceCategory[] = [
       "We combine AI, computer vision, automation and emerging technologies to build systems that understand information, recognize environments and respond intelligently.",
     items: [
       {
+        title: "LLM DEVELOPMENT SERVICES",
+        shortDescription: "Build intelligent applications with Large Language Models.",
+        description: "We design and develop LLM-powered solutions for businesses looking to integrate generative AI into products, platforms and enterprise workflows.",
+        href: "/services/llm-development",
+      },
+      {
         title: "AI APPLICATION DEVELOPMENT",
         shortDescription: "Turn artificial intelligence into practical products.",
         description: "We develop AI-powered applications designed around specific business workflows, users and objectives.",
@@ -279,6 +285,12 @@ export const SERVICES_CATEGORIES: ServiceCategory[] = [
     description:
       "We design and develop digital products from concept and MVP through deployment, optimization and scale.",
     items: [
+      {
+        title: "OBCREW PLATFORM",
+        shortDescription: "Powering the people and services behind OBPARK.",
+        description: "The workforce and service enablement platform connecting drivers, mechanics and automotive service professionals.",
+        href: "/services/obcrew-service",
+      },
       {
         title: "WEB APPLICATION DEVELOPMENT",
         shortDescription: "Build scalable digital platforms for the web.",

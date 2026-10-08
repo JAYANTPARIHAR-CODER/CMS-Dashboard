@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     description:
       "Review Obrive's legal documents, terms of service, privacy policy, and compliance information for our immersive technology platform.",
     siteName: "Obrive",
-    locale: "en_US",
   },
   twitter: {
     card: "summary",
@@ -32,8 +31,13 @@ export const metadata: Metadata = {
   },
 };
 
+import { headers } from "next/headers";
+import { type LanguageCode } from "@/config/languages";
+
 export default async function LegalPage() {
-  const legalDoc = await getCompanyInfoBySlug("index", "legal");
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const legalDoc = await getCompanyInfoBySlug("index", "legal", language);
 
   if (!legalDoc) {
     notFound();

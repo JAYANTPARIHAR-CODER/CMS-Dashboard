@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 
 export const faqMetadata: Record<string, Metadata> = {
   "obnavi-faq": {
-    metadataBase: new URL("https://www.obrive.in"),
-
     title: "Obnavi FAQ – AR Spatial Navigation & Wayfinding Answers | Obrive",
 
     description:
@@ -21,7 +19,7 @@ export const faqMetadata: Record<string, Metadata> = {
     ],
 
     alternates: {
-      canonical: "https://www.obrive.in/faq/obnavi-faq",
+      canonical: "/faq/obnavi-faq",
     },
 
     robots: {
@@ -31,7 +29,7 @@ export const faqMetadata: Record<string, Metadata> = {
 
     openGraph: {
       type: "website",
-      url: "https://www.obrive.in/faq/obnavi-faq",
+      url: "/faq/obnavi-faq",
       title: "Obnavi FAQ – AR Spatial Navigation & Wayfinding Answers | Obrive",
       description:
         "Frequently asked questions about Obnavi’s augmented reality spatial navigation and immersive wayfinding platform.",
@@ -53,8 +51,6 @@ export const faqMetadata: Record<string, Metadata> = {
     },
   },
   "obmove-faq": {
-    metadataBase: new URL("https://www.obrive.in"),
-
     title:
       "Obmove FAQ – Immersive AR/VR Car Showroom & 3D Vehicle Visualization | Obrive",
 
@@ -73,7 +69,7 @@ export const faqMetadata: Record<string, Metadata> = {
     ],
 
     alternates: {
-      canonical: "https://www.obrive.in/faq/obmove-faq",
+      canonical: "/faq/obmove-faq",
     },
 
     robots: {
@@ -83,7 +79,7 @@ export const faqMetadata: Record<string, Metadata> = {
 
     openGraph: {
       type: "website",
-      url: "https://www.obrive.in/faq/obmove-faq",
+      url: "/faq/obmove-faq",
       title: "Obmove FAQ – Immersive AR/VR Car Showroom | Obrive",
       description:
         "Frequently asked questions about Obmove’s immersive AR/VR automotive showroom and 3D vehicle experience platform.",
@@ -105,8 +101,6 @@ export const faqMetadata: Record<string, Metadata> = {
     },
   },
   "obnest-faq": {
-    metadataBase: new URL("https://www.obrive.in"),
-
     title:
       "Obnest FAQ – 3D Property Visualization & Walkthrough Questions | Obrive",
 
@@ -123,7 +117,7 @@ export const faqMetadata: Record<string, Metadata> = {
     ],
 
     alternates: {
-      canonical: "https://www.obrive.in/faq/obnest-faq",
+      canonical: "/faq/obnest-faq",
     },
 
     robots: {
@@ -133,7 +127,7 @@ export const faqMetadata: Record<string, Metadata> = {
 
     openGraph: {
       type: "website",
-      url: "https://www.obrive.in/faq/obnest-faq",
+      url: "/faq/obnest-faq",
       title:
         "Obnest FAQ – 3D Property Visualization & Walkthrough Questions | Obrive",
       description:

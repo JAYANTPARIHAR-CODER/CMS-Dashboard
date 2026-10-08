@@ -4,6 +4,8 @@ import Script from "next/script";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createCompanyInfoMDXComponents } from "@/components/pages/company-info/CompanyInfoMDXComponents";
 import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemplate";
+import { headers } from "next/headers";
+import { type LanguageCode } from "@/config/languages";
 import {
   getAllCompanyInfoSlugs,
   getCompanyInfoBySlug,
@@ -18,16 +20,20 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const slugs = await getAllCompanyInfoSlugs("support");
-  return slugs.map((slug) => ({
-    slug,
-  }));
+  return slugs
+    .filter((slug) => slug !== "index")
+    .map((slug) => ({
+      slug,
+    }));
 }
 
 export async function generateMetadata({
   params,
 }: SupportPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const supportDoc = await getCompanyInfoBySlug(slug, "support");
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const supportDoc = await getCompanyInfoBySlug(slug, "support", language);
 
   if (!supportDoc) {
     return {
@@ -52,7 +58,6 @@ export async function generateMetadata({
         description:
           "Stay updated with the latest features, improvements, and updates to Obrive's immersive technology platform. View our complete product changelog.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",
@@ -73,8 +78,11 @@ export async function generateMetadata({
 }
 
 export default async function SupportPage({ params }: SupportPageProps) {
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+
   const { slug } = await params;
-  const supportDoc = await getCompanyInfoBySlug(slug, "support");
+  const supportDoc = await getCompanyInfoBySlug(slug, "support", language);
 
   if (!supportDoc) {
     notFound();

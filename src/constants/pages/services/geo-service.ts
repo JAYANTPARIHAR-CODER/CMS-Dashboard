@@ -1,236 +1,251 @@
 import { ICONS, ICONS_META } from "@/assets/images";
-
 import type { SolutionIndustriesContent } from "@/types/services";
 
 export const GEO_SERVICE_HERO = {
-  title:
-    "Generative Engine Optimization (GEO) Services Across Industries — For the AI Era",
+  title: "Generative Engine Optimization (GEO) Services for AI-Powered Search",
   description:
-    "Generative Engine Optimization (GEO) services help organizations prepare their digital presence for AI-assisted discovery, where users increasingly ask complex questions and receive synthesized answers, comparisons, recommendations and summaries from generative search experiences and conversational systems.",
+    "Search is evolving from traditional lists of links toward experiences that can understand questions, synthesize information and provide conversational answers. Businesses now need more than keyword rankings—they need a digital presence that communicates expertise clearly across modern search and generative AI experiences. Obrive helps businesses build Generative Engine Optimization (GEO) strategies that strengthen how their brand, services, expertise and content can be discovered and understood across AI-powered search experiences.",
   description2:
-    "Obrive approaches GEO as a broader digital information and authority strategy—not as a tactic for inserting keywords into content. Our work combines search intent, authoritative content, entity clarity, topical depth, technical accessibility, structured information, internal linking, digital PR and measurable discovery signals to make important business information easier for AI systems and people to understand. From service and product discovery to enterprise knowledge, local visibility, eCommerce research, technical documentation and thought leadership, we build GEO programs around business objectives, audience questions and the information ecosystem that supports them.",
-  ctaButtons: { primary: "Explore Solutions", secondary: "SCHEDULE A DEMO" },
+    "From content architecture and entity optimization to technical SEO, original research, structured information and digital authority, we build GEO strategies around real business objectives. Don't just compete for clicks. Build a digital presence that can be understood, trusted and discovered in generative search.",
+  ctaButtons: { primary: "Talk to a GEO Expert", secondary: "SCHEDULE A DEMO" },
 };
 
 export const GEO_SERVICE_KEY_BENEFITS = [
   {
-    title: "Become a Trusted Source in the AI Era",
+    title: "Business-First GEO",
     description:
-      "People are moving from searching for pages to asking systems to research, compare and explain. Your business needs more than a ranking—it needs clear, authoritative and connected information that can be discovered, interpreted and used in modern generative journeys. Obrive helps organizations strengthen the content, entities, evidence, architecture and digital signals that support AI-era discovery while keeping the experience useful for humans.",
+      "Technology changes quickly, but your business objectives remain the foundation. We identify the products, services, markets and expertise you want to be discovered for, then build a strategy around the questions and topics that matter to your customers. Our GEO approach connects search intent with commercial intent.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Business-First GEO Strategy",
+    title: "Built for Generative Search Experiences",
     description:
-      "We begin with business objectives, audiences, products or services, markets, competitive context and the questions customers need answered. The goal is not to optimize everything for AI; it is to identify where generative discovery can influence awareness, consideration, trust and qualified demand.",
+      "Generative search can synthesize information from multiple sources and present users with conversational responses, summaries, comparisons and recommendations. Obrive combines SEO foundations, content strategy, semantic relationships, entity optimization, structured data, technical implementation and digital authority.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Human-Centered Generative Content",
+    title: "Make Your Expertise Easier to Understand",
     description:
-      "AI-era content still needs to be useful to people. We structure content around clear questions, direct answers, supporting evidence, context, examples, comparisons and meaningful next steps—without producing repetitive or robotic pages.",
+      "Generative systems need context. A page should make it clear what your company does, what its services mean, which industries it serves, what technologies it uses and why its information is credible.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Entity & Knowledge Clarity",
+    title: "Original Information Creates Differentiation",
     description:
-      "Generative systems need to understand who your organization is, what it offers, which industries it serves, where it operates and how its products, services, people and concepts relate. We strengthen entity consistency and relationships across the website and broader digital ecosystem.",
+      "Generic content is easy to reproduce. Original information is harder to replace. We help businesses develop case studies, research, expert insights, data, use cases, product information and industry resources that demonstrate first-hand knowledge.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
   {
-    title: "Topical Authority & Evidence",
+    title: "From Search Visibility to Generative Visibility",
     description:
-      "GEO depends on depth and credibility. We build connected topic clusters, authoritative resource pages, supporting documentation, expert-led content and evidence-rich information that establishes context rather than relying on isolated keyword pages.",
-    src: ICONS.BOX_CHECK_ICON,
-    srcMeta: ICONS_META.BOX_CHECK_ICON,
-  },
-  {
-    title: "AI-Era Discovery Architecture",
-    description:
-      "We connect SEO, AEO, GEO, content architecture, structured information, internal linking and digital product knowledge so your information can support multiple discovery surfaces—from traditional search to answer engines and generative interfaces.",
-    src: ICONS.BOX_CHECK_ICON,
-    srcMeta: ICONS_META.BOX_CHECK_ICON,
-  },
-  {
-    title: "Measure, Learn & Improve",
-    description:
-      "Generative discovery changes quickly. We define practical measurement frameworks around visibility signals, branded discovery, referral patterns, content engagement, query coverage, conversions and business outcomes, then continuously improve the information ecosystem.",
+      "GEO is not about guaranteeing that an AI system will mention a company. The goal is to strengthen the quality, relevance, accessibility and authority of information so it has a better opportunity to be discovered and used in generative search experiences.",
     src: ICONS.BOX_CHECK_ICON,
     srcMeta: ICONS_META.BOX_CHECK_ICON,
   },
 ];
 
 export const GEO_SERVICE_SIDEBAR_LINKS = [
-  { id: "geo-services", label: "GEO Services" },
-  { id: "ai-powered-geo-capabilities", label: "AI-Powered GEO Capabilities" },
-  { id: "global-geo-delivery", label: "Global GEO Delivery" },
-  {
-    id: "what-makes-a-geo-program-successful",
-    label: "What Makes a GEO Program Successful?",
-  },
-  { id: "why-choose-obrive-for-geo", label: "Why Choose Obrive for GEO?" },
-  {
-    id: "business-outcomes-geo-can-support",
-    label: "Business Outcomes GEO Can Support",
-  },
+  { id: "our-geo-services", label: "Our GEO Services" },
+  { id: "why-choose-obrive-for-geo", label: "Why Choose Obrive?" },
 ] as const;
 
 export const GEO_SERVICE_SERVICE_SECTIONS = [
   {
-    id: "geo-services",
-    title: "GEO Services",
+    id: "our-geo-services",
+    title: "Our GEO Services",
     subtitle: "",
-    description: "",
+    description: "Our GEO capabilities cover strategy, content, technical SEO, semantic architecture, entity optimization, digital authority, original research, structured information, local visibility and international search.",
     label: "",
     items: [],
     subSections: [
       {
-        title: "Generative Engine Optimization Strategy",
-        description:
-          "Define a GEO roadmap based on business goals, audience questions, market priorities, content maturity, competitive context and the organization's broader SEO/AEO strategy.",
+        title: "GEO Strategy & Consulting",
+        description: "Every GEO program starts with a clear understanding of your business, customers, competitors and target markets. We turn research into a practical GEO roadmap aligned with business outcomes.",
+        items: [
+          "Generative search opportunity analysis",
+          "Business and audience research",
+          "Topic and intent mapping",
+          "Competitor analysis",
+          "Entity strategy",
+          "Content opportunity mapping",
+          "Digital authority strategy",
+          "Technical SEO roadmap",
+          "Measurement framework"
+        ]
       },
       {
-        title: "AI Search & Generative Discovery Optimization",
-        description:
-          "Optimize information for modern AI-assisted discovery by improving clarity, relevance, context, entity relationships, content depth and technical accessibility.",
+        title: "Generative Search Content Optimization",
+        description: "Useful content remains the foundation of search visibility. We optimize and create content that provides clear answers, context, evidence and depth.",
+        items: [
+          "Service pages",
+          "Product pages",
+          "Industry pages",
+          "Expert guides",
+          "How-to content",
+          "Comparison content",
+          "Research articles",
+          "Case studies",
+          "Definitions",
+          "FAQs",
+          "Original insights"
+        ]
       },
       {
-        title: "AI-Era Content Strategy",
-        description:
-          "Create content systems designed around real questions, research journeys, comparisons, use cases, evidence and topical relationships rather than keyword volume alone.",
+        title: "AI Search Optimization",
+        description: "We optimize the information architecture and content ecosystem that supports visibility across AI-powered search experiences.",
+        items: [
+          "Search intent optimization",
+          "Topic authority",
+          "Semantic content",
+          "Entity relationships",
+          "Internal linking",
+          "Technical SEO",
+          "Structured information",
+          "Original content",
+          "Trust signals",
+          "Source credibility"
+        ]
       },
       {
-        title: "Entity & Knowledge Optimization",
-        description:
-          "Clarify organizations, products, services, people, locations, technologies and concepts, and connect related information consistently across digital properties.",
+        title: "Entity & Brand Optimization",
+        description: "Generative search depends heavily on context. We strengthen the relationships between your organization, brands, people, products, services, technologies, industries and locations.",
+        items: [
+          "Organization entities",
+          "Brand entities",
+          "Products",
+          "Services",
+          "People",
+          "Locations",
+          "Technologies",
+          "Industries",
+          "Projects",
+          "Partnerships"
+        ]
       },
       {
-        title: "Topical Authority & Content Hubs",
-        description:
-          "Build structured topic ecosystems with pillar pages, supporting articles, guides, comparisons, glossaries, documentation and expert resources.",
+        title: "Semantic SEO & Knowledge Architecture",
+        description: "Your website should communicate how its information relates. We build semantic relationships between pages, topics and entities.",
+        items: [
+          "Service → technology relationships",
+          "Service → industry relationships",
+          "Product → use case relationships",
+          "Case study → service relationships",
+          "Resource → topic relationships",
+          "Internal linking architecture",
+          "Topic clusters"
+        ]
       },
       {
-        title: "Answer-First & Conversational Content",
-        description:
-          "Develop direct answers and conversational pathways that support AEO while adding the context generative systems need to interpret and synthesize information.",
+        title: "Original Research & Data Content",
+        description: "Original research can differentiate a brand from generic competitors. We help create evidence-led resources that demonstrate expertise.",
+        items: [
+          "Industry research",
+          "Market reports",
+          "Original statistics",
+          "Surveys",
+          "Benchmark reports",
+          "Data studies",
+          "Expert analysis",
+          "Case studies",
+          "Technical research",
+          "Visual reports"
+        ]
       },
       {
-        title: "Citation & Source Readiness",
-        description:
-          "Improve the quality, accessibility, consistency and evidence of source information that may be considered by AI-assisted discovery systems, without promising guaranteed citations.",
+        title: "Digital PR & Authority Development",
+        description: "GEO is strengthened when your organization is represented consistently across relevant external sources.",
+        items: [
+          "Digital PR",
+          "Industry publications",
+          "Expert contributions",
+          "Thought leadership",
+          "Relevant business profiles",
+          "Partnership opportunities",
+          "Unlinked brand mentions",
+          "Editorial opportunities",
+          "Industry citations"
+        ]
       },
       {
-        title: "Digital PR & Authority Signals",
-        description:
-          "Support broader authority through credible publications, expert commentary, partnerships, industry resources and other legitimate digital reputation signals.",
+        title: "Structured Data & Technical GEO",
+        description: "Technical foundations remain important for modern search. We review how your website can be crawled, indexed and interpreted.",
+        items: [
+          "Structured data",
+          "Organization schema",
+          "Service schema",
+          "Product schema",
+          "Article schema",
+          "Breadcrumbs",
+          "Canonicalization",
+          "XML sitemaps",
+          "Robots.txt",
+          "Internal linking",
+          "Indexation",
+          "Core Web Vitals"
+        ]
       },
       {
-        title: "Structured Data & Semantic Information",
-        description:
-          "Use structured information where appropriate to communicate well-defined content to machines while ensuring markup accurately represents visible page content.",
+        title: "Conversational & Query Optimization",
+        description: "Users increasingly express complex needs as natural-language questions. We map these questions to useful content opportunities.",
+        items: [
+          "Long-tail questions",
+          "Conversational queries",
+          "Problem statements",
+          "Comparisons",
+          "Buying questions",
+          "Implementation questions",
+          "Location queries",
+          "Industry-specific questions"
+        ]
       },
       {
-        title: "GEO for Local Discovery",
-        description:
-          "Strengthen location, service-area, business, review, contact and local knowledge signals for organizations competing in geographic discovery journeys.",
+        title: "Local GEO",
+        description: "For location-driven businesses, we combine local SEO and GEO principles to make business information consistent, useful and locally relevant.",
+        items: [
+          "Location pages",
+          "Local business information",
+          "Local services",
+          "City-specific questions",
+          "Regional terminology",
+          "Local case studies",
+          "Local authority signals",
+          "Business profiles"
+        ]
       },
       {
-        title: "GEO for eCommerce",
-        description:
-          "Improve product, category, brand, comparison, use-case, specification and purchasing information so shoppers can discover and evaluate products through AI-assisted research.",
+        title: "International GEO",
+        description: "International expansion requires more than translating the same page. We build market-specific information architectures around local search intent.",
+        items: [
+          "Country pages",
+          "Regional services",
+          "Localized terminology",
+          "Hreflang",
+          "Market-specific content",
+          "Regional case studies",
+          "Local entities",
+          "International technical SEO"
+        ]
       },
       {
-        title: "Enterprise GEO",
-        description:
-          "Create governance, content architecture, entity standards, knowledge systems and scalable workflows for large organizations with many services, markets, teams and content owners.",
-      },
-      {
-        title: "GEO for Knowledge Bases & Documentation",
-        description:
-          "Structure technical documentation, support content, product knowledge and internal-facing public resources so complex information is easier to retrieve and understand.",
-      },
-      {
-        title: "GEO Analytics & Continuous Optimization",
-        description:
-          "Establish reporting and testing around content performance, query themes, discovery pathways, brand visibility and business outcomes, then refine the program over time.",
-      },
-    ],
-    footer: "",
-  },
-  {
-    id: "ai-powered-geo-capabilities",
-    title: "AI-Powered GEO Capabilities",
-    subtitle: "",
-    description: "",
-    label: "",
-    items: [
-      "AI-assisted question and intent clustering",
-      "Generative-search journey mapping",
-      "Entity and topic relationship analysis",
-      "Content gap and topical-depth analysis",
-      "Answer and comparison content planning",
-      "Knowledge-base and documentation discovery",
-      "Semantic content analysis and content briefs",
-      "AI-assisted content workflows with human editorial review",
-      "Content summarization and information extraction where appropriate",
-      "Internal-linking and information-architecture recommendations",
-      "Structured information and schema planning",
-      "Competitive generative-discovery analysis",
-      "Brand/entity consistency checks",
-      "Analytics-assisted content prioritization",
-      "Privacy-aware and governance-conscious AI workflows",
-    ],
-    footer: "",
-  },
-  {
-    id: "global-geo-delivery",
-    title: "Global GEO Delivery",
-    subtitle: "",
-    description:
-      "Obrive supports local, national and international GEO programs, including multilingual content environments, regional intent, multiple business units, distributed content teams and scalable governance. Strategy can be adapted for India, Bangalore, global markets and specialized industry audiences.",
-    label: "",
-    items: [
-      "GEO Technology & Platform Capabilities",
-      "Technical SEO and crawling foundations",
-      "Modern websites, portals and web applications",
-      "CMS and headless CMS platforms",
-      "eCommerce platforms and product catalogs",
-      "Knowledge bases and documentation systems",
-      "Structured data and semantic markup",
-      "Analytics, reporting and search-performance platforms",
-      "Content architecture and internal linking",
-      "APIs and enterprise integrations",
-      "AI-assisted content and knowledge workflows",
-      "Performance and accessibility optimization",
-      "Testing, QA and content validation",
-      "Monitoring and governance systems",
-    ],
-    footer: "",
-  },
-  {
-    id: "what-makes-a-geo-program-successful",
-    title: "What Makes a GEO Program Successful?",
-    subtitle: "",
-    description: "",
-    label: "",
-    items: [
-      "Clear business objectives",
-      "Real customer and stakeholder questions",
-      "Authoritative first-party information",
-      "Strong topical depth and connected content",
-      "Consistent entity and brand information",
-      "Evidence-rich and trustworthy source content",
-      "Clear answers with supporting context",
-      "Logical information architecture and internal linking",
-      "Accessible technical foundations",
-      "Accurate structured information",
-      "Human editorial review and governance",
-      "Meaningful measurement",
-      "Continuous optimization as AI-assisted discovery evolves",
+        title: "GEO Audit",
+        description: "Our GEO audit evaluates the website across technical, content, entity, authority and search dimensions to deliver a prioritized action plan.",
+        items: [
+          "Technical crawlability and indexability",
+          "Content quality and originality",
+          "Question and intent coverage",
+          "Entity consistency",
+          "Semantic relationships",
+          "Structured data",
+          "Internal linking",
+          "Authority signals",
+          "Competitive gaps",
+          "Generative search opportunities"
+        ]
+      }
     ],
     footer: "",
   },
@@ -241,43 +256,15 @@ export const GEO_SERVICE_SERVICE_SECTIONS = [
     description: "",
     label: "",
     items: [
-      "GEO connected with SEO, AEO, content, UX and technology",
-      "AI-era discovery strategy built around business outcomes",
-      "Technical, semantic and content architecture expertise",
-      "Conversational, answer-first and evidence-rich content",
-      "Entity and knowledge architecture",
-      "Enterprise, local and eCommerce GEO",
-      "Analytics-led optimization",
-      "AI-assisted workflows with human oversight",
-      "Website, web application, SaaS and digital product expertise",
-      "Global and India-focused delivery",
-      "Ability to connect discovery strategy with AI solutions and digital experiences",
+      "Search + AI Strategy: Combine traditional SEO foundations with generative-search optimization.",
+      "Technology + Marketing: Connect search strategy with technical development, content and digital experience.",
+      "Business-First Approach: Prioritize commercial objectives instead of vanity metrics.",
+      "Original Information: Develop useful, differentiated resources based on expertise and evidence.",
+      "Semantic Architecture: Connect services, products, industries, technologies and expertise.",
+      "Scalable Framework: Create an architecture that can expand across markets, services and content."
     ],
     footer: "",
-  },
-  {
-    id: "business-outcomes-geo-can-support",
-    title: "Business Outcomes GEO Can Support",
-    subtitle: "",
-    description:
-      "Outcomes vary by market, competition, source authority, implementation quality, content quality and external AI/search behavior. Obrive defines meaningful measures during discovery rather than promising guaranteed AI visibility, citations, rankings or ROI. The AI era is expanding discovery beyond lists of links. Users can ask for recommendations, comparisons, explanations and synthesized research. Obrive helps organizations prepare the underlying information ecosystem so important facts are clear, connected, authoritative, accessible and useful across evolving discovery interfaces.",
-    label: "",
-    items: [
-      "Stronger readiness for generative discovery",
-      "Clearer brand, product and service understanding",
-      "Broader coverage of customer questions and research journeys",
-      "Stronger topical authority and information depth",
-      "Improved organic and AI-assisted discovery opportunities",
-      "More useful comparison and consideration journeys",
-      "Better product and service discovery",
-      "Greater reuse of authoritative content across channels",
-      "Improved knowledge accessibility",
-      "More qualified discovery journeys",
-      "Better alignment between content and business priorities",
-      "From Search Rankings to Generative Discovery",
-    ],
-    footer: "",
-  },
+  }
 ];
 
 export const GEO_SERVICE_PROCESS_STEPS = [
@@ -285,257 +272,131 @@ export const GEO_SERVICE_PROCESS_STEPS = [
     step: "01",
     title: "Discover",
     description:
-      "Understand the business, audiences, offerings, markets, content ecosystem, competitive environment and desired outcomes.",
+      "Understand your business, audience, products, services, markets and competitive environment.",
   },
   {
     step: "02",
-    title: "Audit",
+    title: "Research",
     description:
-      "Review technical accessibility, content quality, entity clarity, topical coverage, internal linking, structured information and authority signals.",
+      "Identify search intent, generative-search opportunities, entities, topics, questions and content gaps.",
   },
   {
     step: "03",
-    title: "Research",
+    title: "Architect",
     description:
-      "Map customer questions, conversational journeys, generative discovery themes, competitors and information gaps.",
+      "Build the information architecture, topic clusters, semantic relationships and internal-link strategy.",
   },
   {
     step: "04",
-    title: "Define",
+    title: "Create & Optimize",
     description:
-      "Prioritize the topics, entities, content types, sources, markets and business journeys with the highest strategic value.",
+      "Improve existing pages and develop original, useful content around strategic opportunities.",
   },
   {
     step: "05",
-    title: "Architect",
+    title: "Strengthen",
     description:
-      "Design the information architecture, topic clusters, content relationships, entity structure and governance model.",
+      "Improve technical SEO, structured data, authority, entity consistency and supporting digital assets.",
   },
   {
     step: "06",
-    title: "Create & Optimize",
+    title: "Measure & Improve",
     description:
-      "Develop or improve authoritative, useful, answer-first and evidence-rich content.",
-  },
-  {
-    step: "07",
-    title: "Implement",
-    description:
-      "Publish changes, improve technical foundations, structured information, internal links and supporting digital assets.",
-  },
-  {
-    step: "08",
-    title: "Validate",
-    description:
-      "Review accuracy, accessibility, technical implementation, entity consistency and content quality.",
-  },
-  {
-    step: "09",
-    title: "Measure",
-    description:
-      "Track discovery signals, engagement, branded demand, referral patterns, content performance and agreed business outcomes.",
-  },
-  {
-    step: "10",
-    title: "Improve",
-    description:
-      "Continuously refine the GEO ecosystem as customer questions, AI interfaces, competitors and business priorities evolve.",
-  },
+      "Monitor organic performance, content engagement, conversions and available signals from modern search experiences.",
+  }
 ];
 
 export const GEO_SERVICE_INDUSTRIES = [
   {
-    id: "automotive-mobility",
-    title: "Automotive & Mobility",
-    description:
-      "GEO focus: Vehicle specifications, comparisons, ownership questions, technologies, dealerships, services, EV information, mobility solutions and product education. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
+    id: "technology-saas",
+    title: "Technology & SaaS",
+    description: "Organize technical capabilities, use cases, and software solutions into structured knowledge."
   },
   {
-    id: "manufacturing-industrial-engineering",
-    title: "Manufacturing & Industrial Engineering",
-    description:
-      "GEO focus: Technical specifications, applications, industrial processes, engineering documentation, product comparisons, safety information, capabilities and procurement research. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "healthcare-medical",
-    title: "Healthcare & Medical",
-    description:
-      "GEO focus: Clear service information, conditions, treatment education, provider expertise, patient questions and trustworthy first-party information with careful editorial governance. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "pharmaceuticals-life-sciences",
-    title: "Pharmaceuticals & Life Sciences",
-    description:
-      "GEO focus: Scientific information, product knowledge, research areas, therapy information, regulatory context and evidence-rich educational content. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "retail-ecommerce",
-    title: "Retail & eCommerce",
-    description:
-      "GEO focus: Product attributes, use cases, comparisons, categories, buying guides, availability, brand information and purchase-oriented discovery journeys. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "consumer-goods-brands",
-    title: "Consumer Goods & Brands",
-    description:
-      "GEO focus: Product education, ingredients/materials, use cases, comparisons, brand stories, customer questions and reputation signals. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "real-estate-property",
-    title: "Real Estate & Property",
-    description:
-      "GEO focus: Property types, locations, amenities, market information, buyer/renter questions, project details, developer information and local discovery. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "architecture-engineering-construction",
-    title: "Architecture, Engineering & Construction",
-    description:
-      "GEO focus: Capabilities, project expertise, materials, methods, certifications, technical resources, project documentation and procurement questions. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "education-edtech",
-    title: "Education & EdTech",
-    description:
-      "GEO focus: Programs, courses, learning outcomes, admissions questions, curriculum information, skills, institutions and learner decision journeys. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "energy-utilities-infrastructure",
-    title: "Energy, Utilities & Infrastructure",
-    description:
-      "GEO focus: Projects, technologies, services, sustainability information, infrastructure capabilities, technical explanations and stakeholder questions. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "oil-gas",
-    title: "Oil & Gas",
-    description:
-      "GEO focus: Technical capabilities, services, equipment, operational expertise, safety information, project experience and industry knowledge. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "mining-natural-resources",
-    title: "Mining & Natural Resources",
-    description:
-      "GEO focus: Exploration, equipment, processing, environmental information, services, technical capabilities and operational knowledge. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "aerospace-aviation",
-    title: "Aerospace & Aviation",
-    description:
-      "GEO focus: Aircraft and aerospace information, engineering capabilities, safety, services, technical documentation, training and specialized expertise. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "logistics-warehousing-supply-chain",
-    title: "Logistics, Warehousing & Supply Chain",
-    description:
-      "GEO focus: Service areas, shipping solutions, warehousing capabilities, technology, fulfillment, tracking, trade questions and operational information. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "travel-tourism-hospitality",
-    title: "Travel, Tourism & Hospitality",
-    description:
-      "GEO focus: Destinations, experiences, hotels, itineraries, local questions, amenities, comparisons, seasonal information and traveler decision journeys. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "media-entertainment-gaming",
-    title: "Media, Entertainment & Gaming",
-    description:
-      "GEO focus: Content discovery, creators, titles, franchises, platforms, experiences, audience questions and contextual knowledge. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "sports-fitness",
-    title: "Sports & Fitness",
-    description:
-      "GEO focus: Programs, facilities, equipment, training concepts, schedules, services, athlete or team information and audience discovery journeys. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "banking-financial-services-insurance",
-    title: "Banking, Financial Services & Insurance",
-    description:
-      "GEO focus: Products, eligibility, processes, terminology, comparisons, educational information, trust signals and compliance-aware content governance. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "telecommunications",
-    title: "Telecommunications",
-    description:
-      "GEO focus: Plans, devices, coverage, connectivity, enterprise services, support information, comparisons and technology education. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "agriculture-agritech",
-    title: "Agriculture & AgriTech",
-    description:
-      "GEO focus: Crops, equipment, inputs, technologies, farm practices, services, regional questions, product information and practical education. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "government-public-sector",
-    title: "Government & Public Sector",
-    description:
-      "GEO focus: Citizen services, eligibility, procedures, policies, forms, public information, locations and accessible explanations of complex processes. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
-  {
-    id: "corporate-learning-professional-services",
-    title: "Corporate Learning & Professional Services",
-    description:
-      "GEO focus: Expertise, training, consulting capabilities, methodologies, certifications, resources, use cases and decision-maker questions. Obrive can build an industry-specific information architecture around real audience questions, authoritative source material, entity relationships, topical clusters and business priorities.",
-  },
+    id: "professional-services",
+    title: "Professional Services",
+    description: "Demonstrate expertise and thought leadership through conversational content and semantic architecture."
+  }
 ];
 
 export const GEO_SERVICE_INDUSTRIES_CONTENT: SolutionIndustriesContent = {
   slug: "geo-service",
   hero: {
-    title:
-      "Generative Engine Optimization (GEO) Across Industries — AI-Era Industry Solutions",
+    title: "From Search Results to Generative Experiences",
     description:
-      "Generative Engine Optimization changes by industry because customers ask different questions, evaluate different evidence and move through different decision journeys. Obrive adapts GEO strategy to each organization's terminology, expertise, products, services, regulations, geographic markets, content ecosystem and competitive environment. Our industry approach combines authoritative content, entity clarity, topical authority, conversational discovery, structured information, technical accessibility, digital reputation and analytics to help organizations prepare for AI-assisted research and generative discovery. GEO Across Industries",
+      "The search journey is becoming more conversational, contextual and multimodal. Businesses need a digital presence that can communicate expertise clearly across traditional and generative search experiences. Obrive combines SEO, GEO, content strategy, entity optimization, structured data, technical architecture, original research and digital authority to help businesses build a stronger foundation for modern discovery.",
   },
   industries: GEO_SERVICE_INDUSTRIES,
-  extraBlocks: [
-    {
-      id: "ai-era-geo-across-industries",
-      title: "AI-Era GEO Across Industries",
-      subtitle: "",
-      description: "",
-      label: "",
-      items: [
-        "Conversational discovery and natural-language question coverage",
-        "Entity-aware organization, product, service and location information",
-        "Structured product/service/organization knowledge",
-        "Industry-specific topic clusters and authoritative resource hubs",
-        "AI-assisted question, content and competitive analysis",
-        "Knowledge-base and technical-document discovery",
-        "Answer, comparison and decision-support content",
-        "Content reuse across website, knowledge base, support and marketing channels",
-        "Human editorial review for high-trust and regulated information",
-        "Transparent handling of uncertainty and limitations",
-        "Privacy-aware AI workflows and governance",
-      ],
-      footer: "",
-    },
-  ],
+  extraBlocks: [],
   globalDelivery: {
     title: "Global GEO Delivery",
     subtitle: "",
-    description:
-      "Obrive supports local, national and international organizations, including multilingual content environments, regional intent, localized service areas, distributed teams and scalable content governance. GEO can be adapted to Bangalore, India and global markets without relying on location keyword repetition.",
+    description: "We support organizations serving local, national and international markets.",
     items: [],
   },
   technologyCapabilities: {
-    title: "Technology & Platform Capabilities",
+    title: "GEO Capabilities",
     subtitle: "",
     items: [
-      "Technical SEO foundations",
-      "CMS and headless CMS",
-      "Websites, portals and web applications",
-      "eCommerce platforms",
-      "Knowledge bases and documentation",
-      "Structured data",
-      "Analytics and reporting",
-      "Content architecture and internal linking",
-      "APIs and integrations",
-      "AI-assisted workflows",
-      "Performance and accessibility",
-      "Testing and QA",
-      "Monitoring and governance",
+      "GEO Strategy",
+      "Content Strategy",
+      "Semantic Architecture",
+      "Entity Optimization",
+      "Original Research",
+      "Structured Data",
+      "Digital Authority",
+      "Technical SEO"
     ],
   },
-  footerText:
-    "Our industry solutions are not limited to these sectors. We can adapt GEO foundations to specialized terminology, regulations, customer questions, technical documentation, product catalogs, geographic markets, content maturity and emerging business models.",
+  footerText: "Build a Brand That Can Be Discovered in the Age of Generative Search.",
+};
+
+export const GEO_SERVICE_FAQS = [
+  {
+    title: "General Questions",
+    items: [
+      {
+        question: "What is Generative Engine Optimization (GEO)?",
+        answer: "Generative Engine Optimization (GEO) is a broad term used for strategies intended to improve how a brand's information can be discovered, understood and surfaced in generative AI and AI-powered search experiences."
+      },
+      {
+        question: "Is GEO the same as SEO?",
+        answer: "No. GEO focuses specifically on generative and AI-powered search experiences, while SEO covers the broader discipline of improving organic search visibility. Strong SEO foundations remain important for generative search."
+      },
+      {
+        question: "Does GEO guarantee AI citations or mentions?",
+        answer: "No. No legitimate agency can guarantee that an AI system will cite, recommend or mention a particular brand. GEO focuses on improving the quality, relevance, accessibility, originality and authority of information."
+      },
+      {
+        question: "Does GEO work with Google AI Overviews and AI Mode?",
+        answer: "Google provides guidance for optimizing websites for its generative AI search features and emphasizes that core SEO best practices remain relevant. GEO can therefore be approached as an extension of strong search, content and technical practices rather than a separate guaranteed ranking system."
+      },
+      {
+        question: "What is the difference between GEO and AEO?",
+        answer: "The terms overlap. AEO is often used for optimizing content around direct answers and questions, while GEO is commonly used for visibility in generative AI experiences. Obrive can combine both approaches within a broader AI search strategy."
+      }
+    ]
+  },
+  {
+    title: "Services & Implementation",
+    items: [
+      {
+        question: "Can GEO help B2B companies?",
+        answer: "Yes. B2B buyers often research complex services, technologies, vendors, comparisons and implementation questions. GEO can help organize and communicate that expertise more effectively."
+      },
+      {
+        question: "What content works best for GEO?",
+        answer: "Useful, original and well-supported content is the strongest foundation. Examples include research, case studies, expert analysis, comprehensive service pages, product information, technical guides, comparisons and industry resources."
+      },
+      {
+        question: "How long does GEO take?",
+        answer: "GEO is an ongoing optimization process. Results vary based on technical health, content quality, competition, authority, industry, publishing consistency and the strength of the existing digital footprint."
+      }
+    ]
+  }
+];
+
+export const GEO_SERVICE_FAQS_META = {
+  title: "Frequently Asked Questions",
+  description: "Find answers to common questions about Generative Engine Optimization (GEO)."
 };

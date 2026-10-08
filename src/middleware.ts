@@ -19,7 +19,7 @@ export const config = {
 };
 
 function mapGeoCountryToSupported(
-  geoCountry?: string | null,
+  geoCountry?: string | null
 ): CountryCode | null {
   if (!geoCountry) return null;
   const upper = geoCountry.toUpperCase();
@@ -37,108 +37,123 @@ export function middleware(req: NextRequest) {
   const firstSegment = segments[0]?.toLowerCase();
   const secondSegment = segments[1]?.toLowerCase();
 
-  // 1. Check if the path starts with a supported country code (e.g. /in, /us/about, /ae/products/obpark)
+  const host = req.headers.get("host") || "";
+  const isIndiaDomain = host.includes("obrive.in");
+  const baseCanonicalDomain = isIndiaDomain
+    ? "https://obrive.in"
+    : "https://obrive.com";
+
+  // IP Geolocation detection (Vercel: x-vercel-ip-country, Cloudflare: cf-ipcountry)
+  const userAgent = req.headers.get("user-agent") || "";
+  const isBot = /bot|googlebot|crawler|spider|robot|crawling/i.test(userAgent);
+  const geoOverrideCookie = req.cookies.get("obrive-geo-override");
+
+  if (!isBot && !geoOverrideCookie && !isIndiaDomain) {
+    const rawGeo =
+      req.headers.get("x-vercel-ip-country") ||
+      req.headers.get("cf-ipcountry");
+    const detectedGeo = mapGeoCountryToSupported(rawGeo);
+
+    if (detectedGeo === "in") {
+      return NextResponse.redirect(
+        new URL(`https://obrive.in${pathname}${search}`),
+        { status: 307 }
+      );
+    }
+  }
+
+  // 0. Specific Legacy Route 301 Redirects
+  if (pathname === "/faqs") {
+    return NextResponse.redirect(
+      new URL(`${baseCanonicalDomain}/faq${search}`),
+      { status: 301 }
+    );
+  }
+  if (firstSegment === "solutions") {
+    const subpath = segments.slice(1).join("/");
+    return NextResponse.redirect(
+      new URL(`${baseCanonicalDomain}/services/${subpath}${search}`),
+      { status: 301 }
+    );
+  }
+  if (pathname === "/coming-soon/mixed-reality") {
+    return NextResponse.redirect(
+      new URL(
+        `${baseCanonicalDomain}/services/mixed-reality-development${search}`
+      ),
+      { status: 301 }
+    );
+  }
+
+  // 1. Redirect /in completely to obrive.in
+  if (firstSegment === "in") {
+    const hasLang = isValidLanguageCode(secondSegment);
+    const subpath = hasLang
+      ? segments.slice(2).join("/")
+      : segments.slice(1).join("/");
+    const redirectUrl = `https://obrive.in${subpath ? `/${subpath}` : ""}${search}`;
+    return NextResponse.redirect(new URL(redirectUrl), { status: 301 });
+  }
+
+  // 2. Country-specific subpath resolution (e.g. /us/en/about, /fr/fr/about, /cn/zh/about)
   if (isValidCountryCode(firstSegment)) {
     const countryCode = firstSegment as CountryCode;
     const countryConfig = getCountryConfig(countryCode);
 
-    // Canonicalize uppercase/mixed-case country in URL (e.g. /IN -> /in)
+    // Canonicalize uppercase/mixed-case country in URL (e.g. /US -> /us)
     if (segments[0] !== countryCode) {
       const canonicalUrl = req.nextUrl.clone();
       canonicalUrl.pathname = `/${countryCode}${segments.length > 1 ? `/${segments.slice(1).join("/")}` : ""}`;
       return NextResponse.redirect(canonicalUrl, { status: 301 });
     }
 
-    // If country is not production ready (and not in preview mode), fallback to default
-    if (
-      !countryConfig.isProductionReady &&
-      process.env.NODE_ENV === "production"
-    ) {
-      const fallbackUrl = req.nextUrl.clone();
-      fallbackUrl.pathname = `/${DEFAULT_COUNTRY}${segments.length > 1 ? `/${segments.slice(1).join("/")}` : ""}`;
-      return NextResponse.redirect(fallbackUrl);
-    }
-
-    // Now check the language segment
     if (isValidLanguageCode(secondSegment)) {
       const languageCode = secondSegment as LanguageCode;
-      
-      // Canonicalize uppercase/mixed-case language in URL (e.g. /EN -> /en)
+
+      // Canonicalize language case
       if (segments[1] !== languageCode) {
         const canonicalUrl = req.nextUrl.clone();
         canonicalUrl.pathname = `/${countryCode}/${languageCode}${segments.length > 2 ? `/${segments.slice(2).join("/")}` : ""}`;
         return NextResponse.redirect(canonicalUrl, { status: 301 });
       }
 
-      // Check if language is supported by this country
-      if (!countryConfig.supportedLanguages.includes(languageCode)) {
-        // Return 404 for invalid combinations (e.g., /in/ar/services)
-        const notFoundUrl = req.nextUrl.clone();
-        notFoundUrl.pathname = "/404";
-        return NextResponse.rewrite(notFoundUrl);
-      }
-
-      // Valid Country + Language
       const requestHeaders = new Headers(req.headers);
       requestHeaders.set("x-obrive-country", countryCode);
       requestHeaders.set("x-obrive-language", languageCode);
       requestHeaders.set("x-obrive-pathname", req.nextUrl.pathname);
 
-      // Pass geo-detected country as suggested country if different
-      const rawGeo =
-        req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry");
-      const detected = mapGeoCountryToSupported(rawGeo);
-      if (detected && detected !== countryCode) {
-        requestHeaders.set("x-obrive-suggested-country", detected);
-      }
-
-      // Determine the internal underlying path (e.g. /in/en -> /, /in/en/about -> /about)
       const subpath = segments.slice(2).join("/");
       const rewriteUrl = req.nextUrl.clone();
       rewriteUrl.pathname = subpath ? `/${subpath}` : "/";
       rewriteUrl.search = search;
 
-      const response = NextResponse.rewrite(rewriteUrl, {
+      return NextResponse.rewrite(rewriteUrl, {
         request: {
           headers: requestHeaders,
         },
       });
-
-      return response;
     } else {
-      // 2. Path has a country prefix but NO language prefix (legacy URL like /in/services)
-      // 301 Redirect to the country's default language to preserve SEO.
-      const redirectUrl = req.nextUrl.clone();
+      // Missing language code (e.g. /us/about) -> Redirect to /{countryCode}/{defaultLanguage}/about
       const restOfPath = segments.slice(1).join("/");
+      const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = `/${countryCode}/${countryConfig.defaultLanguage}${restOfPath ? `/${restOfPath}` : ""}`;
       return NextResponse.redirect(redirectUrl, { status: 301 });
     }
   }
 
-  // 3. Path does NOT have a country prefix (e.g., '/', '/about', '/products/obpark', '/global')
-  // These are INTERNATIONAL pages — always served in English.
-  // Country/language-specific pages live at /{country}/{language}/...
-  // Geo-detection is only used for the CountrySwitcherBanner suggestion, not for content language.
-
-  // Pass English as the language for all international routes
+  // 3. International Global Requests (Non-prefixed routes like /, /about)
   const requestHeaders = new Headers(req.headers);
-  requestHeaders.set("x-obrive-country", DEFAULT_COUNTRY);
+  requestHeaders.set(
+    "x-obrive-country",
+    isIndiaDomain ? "in" : DEFAULT_COUNTRY
+  );
   requestHeaders.set("x-obrive-language", "en");
-  requestHeaders.set("x-obrive-pathname", req.nextUrl.pathname);
+  requestHeaders.set("x-obrive-pathname", pathname);
 
-  // Still detect geo for the country-switcher banner suggestion
-  const rawGeo2 =
-    req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry");
-  const detectedGeo2 = mapGeoCountryToSupported(rawGeo2);
-  if (detectedGeo2 && COUNTRIES[detectedGeo2]?.isProductionReady) {
-    requestHeaders.set("x-obrive-suggested-country", detectedGeo2);
-  }
-
-  const response = NextResponse.next({
+  return NextResponse.next({
     request: {
       headers: requestHeaders,
     },
   });
-
-  return response;
 }
+

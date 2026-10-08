@@ -1,10 +1,9 @@
 export interface MarketItem {
   flag: string;
   name: string;
-  region: "India" | "Americas" | "Middle East" | "Europe" | "APAC" | "Africa";
+  region: "Americas" | "Middle East" | "Europe" | "APAC" | "Africa";
   code: string;
   href: string;
-  cities: string;
 }
 
 export interface HubItem {
@@ -23,27 +22,18 @@ export interface BriefCard {
 
 import { COUNTRIES, type CountryCode } from "@/config/countries";
 
-export const MARKETS_DATA: MarketItem[] = [
-  {
-    flag: "🇮🇳",
-    name: "India",
-    region: "APAC",
-    code: "in",
-    href: "https://obrive.in",
-    cities: "Bengaluru · Mumbai · Ahmedabad",
-  },
-  ...(Object.keys(COUNTRIES) as CountryCode[]).map((code) => {
-    const country = COUNTRIES[code];
-    return {
-      flag: country.flag,
-      name: country.name,
-      region: country.region,
-      code: country.code,
-      href: `/${country.code}`,
-      cities: country.offices.join(" · "),
-    };
-  }),
-];
+export const MARKETS_DATA: MarketItem[] = (
+  Object.keys(COUNTRIES) as CountryCode[]
+).map((code) => {
+  const country = COUNTRIES[code];
+  return {
+    flag: country.flag,
+    name: country.name,
+    region: country.region,
+    code: country.code,
+    href: code === "in" ? "https://obrive.in" : `/${country.code}`,
+  };
+});
 
 export const INDUSTRIES_DATA: HubItem[] = [
   {

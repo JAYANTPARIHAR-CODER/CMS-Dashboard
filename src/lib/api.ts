@@ -1,10 +1,8 @@
 // Base API URL already includes /api
 const BASE_URL =
   typeof window !== "undefined"
-    ? window.location.hostname === "localhost"
-      ? "http://localhost:5000/api"
-      : "/api/proxy"
-    : process.env.NEXT_PUBLIC_API_URL || "https://api.obrive.com/api";
+    ? "/api" // Let Next.js rewrites handle the proxying
+    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 // Export for use in components (already includes /api)
 export const API_BASE_URL = BASE_URL;
@@ -58,8 +56,13 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
       clearAuthStorage();
       
       if (typeof window !== "undefined" && !isRedirecting) {
-        isRedirecting = true;
-        window.location.href = "/login";
+        const isCommunityForum = window.location.pathname.startsWith("/community-forum");
+        const isAuthMe = endpoint.includes("/auth/me");
+        
+        if (!(isCommunityForum && isAuthMe)) {
+          isRedirecting = true;
+          window.location.href = "/login";
+        }
       }
 
       return Promise.reject(new Error("Session expired"));

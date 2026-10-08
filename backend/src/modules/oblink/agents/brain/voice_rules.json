@@ -1,0 +1,55 @@
+{
+  "version": "1.1.0",
+  "name": "Obrive Brand Voice",
+  "guidelines": {
+    "prefer": [
+      "specific problem-first openings and headlines",
+      "concrete operational challenges and clear business outcomes",
+      "strict factual grounding based ONLY on verified source context ('NO SOURCE = NO CLAIM')",
+      "concise, high-information-density writing",
+      "authoritative, direct, active voice with enterprise clarity",
+      "actionable capability specs and real-world implementation details",
+      "problem-driven section structures"
+    ],
+    "reject": [
+      "generic AI filler and agency buzzwords",
+      "empty, generic headlines like 'Introduction', 'Overview', 'Services', 'Cutting-edge AI', 'Revolutionize Your Business'",
+      "phrases: 'In today's rapidly evolving world', 'In today's fast-paced landscape', 'cutting-edge', 'seamless solutions', 'revolutionize', 'unlock possibilities', 'game-changer', 'harness the power of', 'delve into', 'tapestry', 'beacon', 'testament'",
+      "unverified claims, metrics, percentages, pricing, or customer names ('NO SOURCE = NO CLAIM')",
+      "vague SaaS fluff, hyperbolic superlatives, unsupported guarantees",
+      "fake testimonials, fabricated statistics, unverified awards",
+      "keyword stuffing, repetitive paragraphs, weak generic phrasing"
+    ],
+    "tone": {
+      "professionalism": "Enterprise-grade, targeted at CTOs, VPs of Engineering, and Operations Directors",
+      "clarity": "Direct, technical, and unambiguous; zero fluff or filler",
+      "confidence": "Evidence-backed authority without hype"
+    },
+    "bannedPhrases": [
+      "in today's rapidly evolving world",
+      "in today's fast-paced landscape",
+      "in today's digital age",
+      "in today's competitive landscape",
+      "cutting-edge",
+      "cutting edge",
+      "seamless solutions",
+      "seamless solution",
+      "seamless integration",
+      "revolutionize",
+      "revolutionizing",
+      "unlock possibilities",
+      "unlock potential",
+      "game-changer",
+      "game changer",
+      "transformative journey",
+      "harness the power",
+      "empower your team",
+      "empower organizations",
+      "next-level",
+      "delve into",
+      "tapestry",
+      "beacon",
+      "testament"
+    ]
+  }
+}

@@ -4,6 +4,8 @@ import Script from "next/script";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createCompanyInfoMDXComponents } from "@/components/pages/company-info/CompanyInfoMDXComponents";
 import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemplate";
+import { headers } from "next/headers";
+import { type LanguageCode } from "@/config/languages";
 import {
   getAllCompanyInfoSlugs,
   getCompanyInfoBySlug,
@@ -18,16 +20,20 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const slugs = await getAllCompanyInfoSlugs("legal");
-  return slugs.map((slug) => ({
-    slug,
-  }));
+  return slugs
+    .filter((slug) => slug !== "index")
+    .map((slug) => ({
+      slug,
+    }));
 }
 
 export async function generateMetadata({
   params,
 }: LegalPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const legalDoc = await getCompanyInfoBySlug(slug, "legal");
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const legalDoc = await getCompanyInfoBySlug(slug, "legal", language);
 
   if (!legalDoc) {
     return {
@@ -54,7 +60,6 @@ export async function generateMetadata({
         description:
           "At Obrive, we design AR, VR, and spatial solutions that empower people of all abilities. Innovation should be accessible to everyone, everywhere.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",
@@ -83,7 +88,6 @@ export async function generateMetadata({
         description:
           "Learn how Obrive collects, uses, and protects your personal data. Transparent, secure, and compliant with global privacy laws.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",
@@ -111,7 +115,6 @@ export async function generateMetadata({
         description:
           "Review the terms and conditions for using Obrive's products. Clear guidelines for secure, fair, and reliable use.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",
@@ -139,7 +142,6 @@ export async function generateMetadata({
         description:
           "Understand Obrive's Terms of Service covering platform usage, responsibilities, and user rights.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",
@@ -167,7 +169,6 @@ export async function generateMetadata({
         description:
           "Detailed terms of Obrive's Master Service Agreement for enterprises and partners. Clear, transparent, and binding.",
         siteName: "Obrive",
-        locale: "en_US",
       },
       twitter: {
         card: "summary",
@@ -189,8 +190,11 @@ export async function generateMetadata({
 }
 
 export default async function LegalPage({ params }: LegalPageProps) {
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+
   const { slug } = await params;
-  const legalDoc = await getCompanyInfoBySlug(slug, "legal");
+  const legalDoc = await getCompanyInfoBySlug(slug, "legal", language);
 
   if (!legalDoc) {
     notFound();

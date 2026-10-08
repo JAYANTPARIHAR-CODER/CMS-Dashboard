@@ -6,7 +6,9 @@ import { AI_CONSULTING_INDUSTRIES_CONTENT } from "@/constants/pages/services/ai-
 import { AR_DEVELOPMENT_INDUSTRIES } from "@/constants/pages/services/ar-development";
 import { CONTENT_MARKETING_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/content-marketing-service";
 import { GEO_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/geo-service";
+import { LLM_DEVELOPMENT_INDUSTRIES_CONTENT } from "@/constants/pages/services/llm-development";
 import { MIXED_REALITY_DEVELOPMENT_INDUSTRIES } from "@/constants/pages/services/mixed-reality-development";
+import { OBCREW_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/obcrew-service";
 import { MOBILE_APP_DESIGN_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/mobile-app-design-service";
 import { MOBILE_APP_DEVELOPMENT_INDUSTRIES_CONTENT } from "@/constants/pages/services/mobile-app-development";
 import { SEO_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/seo-service";
@@ -27,6 +29,8 @@ const industriesContentMap: Record<string, any> = {
   "ai-consulting": AI_CONSULTING_INDUSTRIES_CONTENT,
   "content-marketing-service": CONTENT_MARKETING_SERVICE_INDUSTRIES_CONTENT,
   "geo-service": GEO_SERVICE_INDUSTRIES_CONTENT,
+  "llm-development": LLM_DEVELOPMENT_INDUSTRIES_CONTENT,
+  "obcrew-service": OBCREW_SERVICE_INDUSTRIES_CONTENT,
   "mobile-app-design-service": MOBILE_APP_DESIGN_SERVICE_INDUSTRIES_CONTENT,
   "mobile-app-development": MOBILE_APP_DEVELOPMENT_INDUSTRIES_CONTENT,
   "seo-service": SEO_SERVICE_INDUSTRIES_CONTENT,

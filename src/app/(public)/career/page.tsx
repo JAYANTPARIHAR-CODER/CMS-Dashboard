@@ -26,8 +26,6 @@ import { TEAM_JOIN_BENEFITS } from "@/constants/pages/key-benefits";
 import { TEAM_ABOUT } from "@/constants/pages/why-section";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.obrive.in"),
-
   title: "Careers at Obrive | AR, VR & Spatial Computing Jobs in Bangalore",
 
   description:
@@ -44,7 +42,7 @@ export const metadata: Metadata = {
   ],
 
   alternates: {
-    canonical: "https://www.obrive.in/career",
+    canonical: "/career",
   },
 
   robots: {
@@ -54,7 +52,7 @@ export const metadata: Metadata = {
 
   openGraph: {
     type: "website",
-    url: "https://www.obrive.in/career",
+    url: "/career",
     title: "Careers at Obrive | Immersive Technology Jobs",
     description:
       "Build the future of AR, VR and spatial computing with Obrive. Explore open roles in engineering, 3D design and immersive tech.",

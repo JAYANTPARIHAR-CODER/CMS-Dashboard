@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createCompanyInfoMDXComponents } from "@/components/pages/company-info/CompanyInfoMDXComponents";
 import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemplate";
+import { headers } from "next/headers";
+import { type LanguageCode } from "@/config/languages";
 import {
   getAllCompanyInfoSlugs,
   getCompanyInfoBySlug,
@@ -16,14 +18,19 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const slugs = await getAllCompanyInfoSlugs("security");
-  return slugs.map((slug) => ({
-    slug,
-  }));
+  return slugs
+    .filter((slug) => slug !== "index")
+    .map((slug) => ({
+      slug,
+    }));
 }
 
 export default async function SecurityPage({ params }: SecurityPageProps) {
+  const headerList = await headers();
+  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+
   const { slug } = await params;
-  const securityDoc = await getCompanyInfoBySlug(slug, "security");
+  const securityDoc = await getCompanyInfoBySlug(slug, "security", language);
 
   if (!securityDoc) {
     notFound();
