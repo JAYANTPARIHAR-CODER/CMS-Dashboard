@@ -1,9 +1,12 @@
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 
 function validate() {
-  const dataPath = path.join(process.cwd(), 'src/data/internal-canonical-knowledge.json');
-  const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+  const dataPath = path.join(
+    process.cwd(),
+    "src/data/internal-canonical-knowledge.json",
+  );
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
 
   let missing = 0;
   let ambiguous = 0;
@@ -29,33 +32,38 @@ function validate() {
   };
 
   data.entities.forEach((entity: any) => {
-    if (entity.type === 'service') coverage.services.count++;
-    if (entity.type === 'product') coverage.products.count++;
-    if (entity.type === 'use_case') coverage.useCases.count++;
-    if (entity.type === 'technology') coverage.technologies.count++;
-    if (entity.type === 'case_study') coverage.caseStudies.count++;
-    if (entity.type === 'blog') coverage.blogs.count++;
-    if (entity.type === 'document') coverage.mdx.count++;
-    
-    if (entity.type === 'industry') {
-      if (entity.status === 'application-sector' || entity.status === 'alias') {
+    if (entity.type === "service") coverage.services.count++;
+    if (entity.type === "product") coverage.products.count++;
+    if (entity.type === "use_case") coverage.useCases.count++;
+    if (entity.type === "technology") coverage.technologies.count++;
+    if (entity.type === "case_study") coverage.caseStudies.count++;
+    if (entity.type === "blog") coverage.blogs.count++;
+    if (entity.type === "document") coverage.mdx.count++;
+
+    if (entity.type === "industry") {
+      if (entity.status === "application-sector" || entity.status === "alias") {
         coverage.arSectors.count++;
       } else {
         coverage.industries.count++;
       }
     }
-    
-    if (entity.type === 'faq') {
-      if (entity.provenance === 'main-faqs.json') coverage.globalFaqs.count++;
-      if (entity.provenance === 'solution-faqs.json') coverage.solutionFaqs.count++;
+
+    if (entity.type === "faq") {
+      if (entity.provenance === "main-faqs.json") coverage.globalFaqs.count++;
+      if (entity.provenance === "solution-faqs.json")
+        coverage.solutionFaqs.count++;
     }
 
-    if (entity.id === 'obcrew') coverage.obcrew.count++;
-    if (entity.id === 'white-label-content') coverage.whiteLabel.count++;
-    if (entity.id === 'careers-info') coverage.careers.count++;
+    if (entity.id === "obcrew") coverage.obcrew.count++;
+    if (entity.id === "white-label-content") coverage.whiteLabel.count++;
+    if (entity.id === "careers-info") coverage.careers.count++;
 
-    if (entity.status === 'ambiguous') ambiguous++;
-    if (entity.status === 'unresolved' || entity.relationships.some((r: any) => r.to === 'UNRESOLVED')) unresolved++;
+    if (entity.status === "ambiguous") ambiguous++;
+    if (
+      entity.status === "unresolved" ||
+      entity.relationships.some((r: any) => r.to === "UNRESOLVED")
+    )
+      unresolved++;
 
     // Check raw
     if (!entity.content || !entity.content.raw) {
@@ -110,8 +118,13 @@ Checked manually.
 ZERO UNEXPLAINED MISSING PUBLIC SOURCE CONTENT. Complete raw content preserved in a structured internal dataset.
 `;
 
-  fs.writeFileSync(path.join(process.cwd(), 'OBRIVE_AI_KNOWLEDGE_BRAIN_PHASE_3.md'), report);
-  console.log("Validation complete! OBRIVE_AI_KNOWLEDGE_BRAIN_PHASE_3.md generated.");
+  fs.writeFileSync(
+    path.join(process.cwd(), "OBRIVE_AI_KNOWLEDGE_BRAIN_PHASE_3.md"),
+    report,
+  );
+  console.log(
+    "Validation complete! OBRIVE_AI_KNOWLEDGE_BRAIN_PHASE_3.md generated.",
+  );
 }
 
 validate();

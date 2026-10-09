@@ -1,10 +1,10 @@
-import { translate } from '@vitalets/google-translate-api';
+import { translate } from "@vitalets/google-translate-api";
 
 async function test() {
   try {
-    const res = await translate('Hello world', { to: 'es' });
+    const res = await translate("Hello world", { to: "es" });
     console.log("Translation:", res.text);
-  } catch(e) {
+  } catch (e) {
     console.error("Error:", e);
   }
 }

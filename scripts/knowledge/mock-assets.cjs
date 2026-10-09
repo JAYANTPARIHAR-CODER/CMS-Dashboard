@@ -1,4 +1,4 @@
-const Module = require('module');
+const Module = require("module");
 const originalRequire = Module.prototype.require;
 
 Module.prototype.require = function (id) {

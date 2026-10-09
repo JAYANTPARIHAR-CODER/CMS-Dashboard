@@ -1,4 +1,4 @@
-import { compile } from '@mdx-js/mdx';
+import { compile } from "@mdx-js/mdx";
 
 async function check() {
   const mdx = `<div title="Test & test"></div>`;
