@@ -562,14 +562,17 @@ void main() {
     try {
       const stored = localStorage.getItem("orion_user_data");
       return stored ? JSON.parse(stored) : null;
-    } catch(e) { return null; }
+    } catch (e) {
+      return null;
+    }
   };
   let userData = loadStoredUserData();
   let hasSubmittedForm = !!userData;
 
   const preCallForm = document.createElement("div");
   preCallForm.id = "orion-precall-form";
-  preCallForm.className = "flex flex-col bg-white shadow-xl pointer-events-auto rounded-[24px] p-5 w-[360px] max-w-[calc(100vw-40px)] border border-[#073933]/10 font-sans";
+  preCallForm.className =
+    "flex flex-col bg-white shadow-xl pointer-events-auto rounded-[24px] p-5 w-[360px] max-w-[calc(100vw-40px)] border border-[#073933]/10 font-sans";
   preCallForm.style.display = "none";
   preCallForm.innerHTML = `
     <div class="flex justify-between items-center mb-4">
@@ -608,7 +611,8 @@ void main() {
 
   const blockedUI = document.createElement("div");
   blockedUI.id = "orion-blocked-ui";
-  blockedUI.className = "flex flex-col bg-white shadow-xl pointer-events-auto rounded-[24px] p-6 w-[360px] max-w-[calc(100vw-40px)] border border-red-500/20 font-sans";
+  blockedUI.className =
+    "flex flex-col bg-white shadow-xl pointer-events-auto rounded-[24px] p-6 w-[360px] max-w-[calc(100vw-40px)] border border-red-500/20 font-sans";
   blockedUI.style.display = "none";
   blockedUI.innerHTML = `
     <div class="flex justify-between items-center mb-4">
@@ -631,66 +635,72 @@ void main() {
       .match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   };
 
-  preCallForm.querySelector("#orion-precall-close").addEventListener("click", (e) => {
-    e.stopPropagation();
-    closeOrion();
-  });
+  preCallForm
+    .querySelector("#orion-precall-close")
+    .addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeOrion();
+    });
 
-  blockedUI.querySelector("#orion-blocked-close").addEventListener("click", (e) => {
-    e.stopPropagation();
-    closeOrion();
-  });
+  blockedUI
+    .querySelector("#orion-blocked-close")
+    .addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeOrion();
+    });
 
-  preCallForm.querySelector("#orion-precall-submit").addEventListener("click", (e) => {
-    e.stopPropagation();
-    const nameInput = preCallForm.querySelector("#orion-input-name");
-    const emailInput = preCallForm.querySelector("#orion-input-email");
-    const phoneInput = preCallForm.querySelector("#orion-input-phone");
-    
-    const errName = preCallForm.querySelector("#orion-err-name");
-    const errEmail = preCallForm.querySelector("#orion-err-email");
-    const errPhone = preCallForm.querySelector("#orion-err-phone");
-    
-    let isValid = true;
-    if (!nameInput.value.trim()) {
-      errName.classList.remove("hidden");
-      isValid = false;
-    } else {
-      errName.classList.add("hidden");
-    }
-    
-    if (!emailInput.value.trim() || !validateEmail(emailInput.value.trim())) {
-      errEmail.classList.remove("hidden");
-      isValid = false;
-    } else {
-      errEmail.classList.add("hidden");
-    }
-    
-    if (!phoneInput.value.trim()) {
-      errPhone.classList.remove("hidden");
-      isValid = false;
-    } else {
-      errPhone.classList.add("hidden");
-    }
-    
-    if (isValid) {
-      userData = {
-        name: nameInput.value.trim(),
-        email: emailInput.value.trim(),
-        phone: phoneInput.value.trim()
-      };
-      try {
-        localStorage.setItem("orion_user_data", JSON.stringify(userData));
-      } catch(err) {}
-      
-      hasSubmittedForm = true;
-      preCallForm.style.display = "none";
-      
-      // Auto-start the call natively in ElevenLabs to bypass the initial screen
-      window.orionShouldAutoStartCall = true;
-      initWidgetWithData();
-    }
-  });
+  preCallForm
+    .querySelector("#orion-precall-submit")
+    .addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nameInput = preCallForm.querySelector("#orion-input-name");
+      const emailInput = preCallForm.querySelector("#orion-input-email");
+      const phoneInput = preCallForm.querySelector("#orion-input-phone");
+
+      const errName = preCallForm.querySelector("#orion-err-name");
+      const errEmail = preCallForm.querySelector("#orion-err-email");
+      const errPhone = preCallForm.querySelector("#orion-err-phone");
+
+      let isValid = true;
+      if (!nameInput.value.trim()) {
+        errName.classList.remove("hidden");
+        isValid = false;
+      } else {
+        errName.classList.add("hidden");
+      }
+
+      if (!emailInput.value.trim() || !validateEmail(emailInput.value.trim())) {
+        errEmail.classList.remove("hidden");
+        isValid = false;
+      } else {
+        errEmail.classList.add("hidden");
+      }
+
+      if (!phoneInput.value.trim()) {
+        errPhone.classList.remove("hidden");
+        isValid = false;
+      } else {
+        errPhone.classList.add("hidden");
+      }
+
+      if (isValid) {
+        userData = {
+          name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          phone: phoneInput.value.trim(),
+        };
+        try {
+          localStorage.setItem("orion_user_data", JSON.stringify(userData));
+        } catch (err) {}
+
+        hasSubmittedForm = true;
+        preCallForm.style.display = "none";
+
+        // Auto-start the call natively in ElevenLabs to bypass the initial screen
+        window.orionShouldAutoStartCall = true;
+        initWidgetWithData();
+      }
+    });
 
   const isUserBlocked = () => {
     try {
@@ -701,7 +711,7 @@ void main() {
         // Expired, clear it
         localStorage.removeItem("orion_blocked_until");
       }
-    } catch(e) {}
+    } catch (e) {}
     return false;
   };
 
@@ -710,7 +720,7 @@ void main() {
     ballBtn.classList.add("orion-hidden");
     wrapper.classList.remove("orion-collapsed");
     wrapper.classList.add("orion-expanded");
-    
+
     if (isUserBlocked()) {
       preCallForm.style.display = "none";
       blockedUI.style.display = "flex";
@@ -719,7 +729,7 @@ void main() {
       if (w) wrapper.removeChild(w);
       return;
     }
-    
+
     blockedUI.style.display = "none";
     if (!hasSubmittedForm) {
       preCallForm.style.display = "flex";
@@ -756,17 +766,17 @@ void main() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       e.preventDefault();
-      
+
       // Prevent ghost audio: attempt to disconnect the call if it's active
       try {
         const disconnectBtn = widget.shadowRoot?.querySelector(
-          'button[aria-label*="Disconnect"], button[aria-label*="End"], button[aria-label*="Cancel"]'
+          'button[aria-label*="Disconnect"], button[aria-label*="End"], button[aria-label*="Cancel"]',
         );
         if (disconnectBtn) {
           disconnectBtn.click();
         }
       } catch (err) {}
-      
+
       closeOrion();
     });
     return btn;
@@ -783,7 +793,7 @@ void main() {
     );
     return;
   }
-  
+
   let widgetInitialized = false;
   const initWidgetWithData = () => {
     if (widgetInitialized) {
@@ -792,25 +802,31 @@ void main() {
       }
       return;
     }
-    
+
     if (userData) {
-      widget.setAttribute("dynamic-variables", JSON.stringify({
-        user_name: userData.name,
-        user_email: userData.email,
-        user_phone: userData.phone || ""
-      }));
+      widget.setAttribute(
+        "dynamic-variables",
+        JSON.stringify({
+          user_name: userData.name,
+          user_email: userData.email,
+          user_phone: userData.phone || "",
+        }),
+      );
       // Tag the conversation in the ElevenLabs dashboard with the user's email AND phone number
-      const dashboardId = userData.phone 
-        ? `${userData.email} (${userData.phone})` 
+      const dashboardId = userData.phone
+        ? `${userData.email} (${userData.phone})`
         : userData.email;
       widget.setAttribute("user-id", dashboardId);
     }
-    
+
     wrapper.appendChild(widget);
     widgetInitialized = true;
-    
+
     // Attempt to connect the observer immediately if DOM is ready
-    if (document.readyState === "complete" || document.readyState === "interactive") {
+    if (
+      document.readyState === "complete" ||
+      document.readyState === "interactive"
+    ) {
       connectShadowRootObserver();
     }
   };
@@ -918,20 +934,22 @@ void main() {
   const redirectHandler = makeRedirectHandler();
 
   const blockUserHandler = (parameters) => {
-    console.warn("Orion invoked blockUser due to violations. Blocking user for 4 hours.");
+    console.warn(
+      "Orion invoked blockUser due to violations. Blocking user for 4 hours.",
+    );
     const blockUntil = Date.now() + 4 * 60 * 60 * 1000;
     try {
       localStorage.setItem("orion_blocked_until", blockUntil.toString());
-    } catch(e) {}
-    
+    } catch (e) {}
+
     // Attempt to click the disconnect button inside the widget
     try {
       const disconnectBtn = widget.shadowRoot?.querySelector(
-        'button[aria-label*="Disconnect"], button[aria-label*="End"], button[aria-label*="Cancel"]'
+        'button[aria-label*="Disconnect"], button[aria-label*="End"], button[aria-label*="Cancel"]',
       );
       if (disconnectBtn) disconnectBtn.click();
-    } catch(e) {}
-    
+    } catch (e) {}
+
     // Remove widget from DOM and show the blocked UI
     if (widget.parentNode) wrapper.removeChild(widget);
     preCallForm.style.display = "none";
@@ -1085,15 +1103,26 @@ void main() {
     // 4. Auto-click the Call button to bypass the initial screen
     if (window.orionShouldAutoStartCall) {
       try {
-        const buttons = Array.from(shadow.querySelectorAll('button:not(.orion-close-cross-btn)'));
-        const startBtn = buttons.find(btn => {
-          const text = (btn.textContent + ' ' + (btn.getAttribute('aria-label') || '')).toLowerCase();
-          return text.includes('call') && !text.includes('end') && !text.includes('disconnect');
+        const buttons = Array.from(
+          shadow.querySelectorAll("button:not(.orion-close-cross-btn)"),
+        );
+        const startBtn = buttons.find((btn) => {
+          const text = (
+            btn.textContent +
+            " " +
+            (btn.getAttribute("aria-label") || "")
+          ).toLowerCase();
+          return (
+            text.includes("call") &&
+            !text.includes("end") &&
+            !text.includes("disconnect")
+          );
         });
-        
+
         // If we found a button that looks like the Start Call button, or if there's only one main button
-        const targetBtn = startBtn || (buttons.length === 1 ? buttons[0] : null);
-        
+        const targetBtn =
+          startBtn || (buttons.length === 1 ? buttons[0] : null);
+
         if (targetBtn && !targetBtn.dataset.autoClicked) {
           targetBtn.dataset.autoClicked = "true";
           targetBtn.click();
