@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import FONTS from "@/assets/fonts";
 import CustomToast from "@/components/pages/resources/components/Toast";
 import WhiteLogo from "@/components/shared/logo/WhiteLogo";
@@ -25,7 +26,7 @@ export default function ForgotPassword() {
     try {
       setLoading(true);
       setError("");
-      
+
       const res = await apiFetch("/auth/forgot-password", {
         method: "POST",
         body: JSON.stringify({ email }),
@@ -51,11 +52,14 @@ export default function ForgotPassword() {
           <div className="mb-10">
             <WhiteLogo />
           </div>
-          <h1 className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl`}>
+          <h1
+            className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl`}
+          >
             Password Recovery
           </h1>
           <p className="text-base lg:text-xl max-w-3xl">
-            Enter your email to receive a 6-digit OTP (One-Time Password) to reset your account.
+            Enter your email to receive a 6-digit OTP (One-Time Password) to
+            reset your account.
           </p>
         </div>
       </div>
@@ -63,7 +67,9 @@ export default function ForgotPassword() {
       {/* RIGHT SIDE */}
       <div className="bg-accent flex flex-col items-center justify-center gap-12 px-6 py-10">
         <div className="text-center">
-          <h1 className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl uppercase`}>
+          <h1
+            className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl uppercase`}
+          >
             Recover Account
           </h1>
         </div>

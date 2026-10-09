@@ -1,17 +1,17 @@
+import { headers } from "next/headers";
 import Link from "@/components/shared/LocalizedLink";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
 import PrimaryLogo from "@/components/shared/logo/PrimaryLogo";
-import { headers } from "next/headers";
-import { CountryProvider } from "@/context/CountryContext";
-import { TranslationProvider } from "@/context/TranslationContext";
-import { getDictionary } from "@/lib/dictionaries";
 import {
   type CountryCode,
   DEFAULT_COUNTRY,
-  isValidCountryCode,
   getCountryConfig,
+  isValidCountryCode,
 } from "@/config/countries";
-import { type LanguageCode } from "@/config/languages";
+import type { LanguageCode } from "@/config/languages";
+import { CountryProvider } from "@/context/CountryContext";
+import { TranslationProvider } from "@/context/TranslationContext";
+import { getDictionary } from "@/lib/dictionaries";
 
 export default async function CompanyInfoLayout({
   children,
@@ -26,7 +26,9 @@ export default async function CompanyInfoLayout({
   const suggestedCountry = null;
 
   const languageHeader = headerList.get("x-obrive-language");
-  const language: LanguageCode = (languageHeader as LanguageCode) || getCountryConfig(country).defaultLanguage;
+  const language: LanguageCode =
+    (languageHeader as LanguageCode) ||
+    getCountryConfig(country).defaultLanguage;
 
   const dictionary = await getDictionary(language);
 
@@ -38,17 +40,17 @@ export default async function CompanyInfoLayout({
     >
       <TranslationProvider dictionary={dictionary}>
         <div>
-      <FullWidthSection backgroundColor="none" className="relative">
-        <div className="absolute max-sm:hidden -top-[3.9rem] start-[13.8vw] z-10">
-          <Link href="/">
-            <PrimaryLogo />
-          </Link>
-        </div>
+          <FullWidthSection backgroundColor="none" className="relative">
+            <div className="absolute max-sm:hidden -top-[3.9rem] start-[13.8vw] z-10">
+              <Link href="/">
+                <PrimaryLogo />
+              </Link>
+            </div>
 
-        {children}
-      </FullWidthSection>
-    </div>
-    </TranslationProvider>
+            {children}
+          </FullWidthSection>
+        </div>
+      </TranslationProvider>
     </CountryProvider>
   );
 }

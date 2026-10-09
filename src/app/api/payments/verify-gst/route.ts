@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     if (typeof rawGstin !== "string") {
       return NextResponse.json(
         { valid: false, message: "gstin must be a string" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -36,13 +36,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       { valid: result.valid, message: result.message },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     console.error("verify-gst error:", error);
     return NextResponse.json(
       { valid: false, message: "Validation request failed" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

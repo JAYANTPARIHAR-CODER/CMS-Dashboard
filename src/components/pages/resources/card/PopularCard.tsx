@@ -2,8 +2,8 @@ import Image from "next/image";
 import FONTS from "@/assets/fonts";
 import { CASE_STUDIES_AVATAR } from "@/assets/images";
 import Link from "@/components/shared/LocalizedLink";
-import type { PopularCardContentType } from "@/constants/pages/resources/popular-card";
 import Translate from "@/components/shared/Translate";
+import type { PopularCardContentType } from "@/constants/pages/resources/popular-card";
 
 const PopularCard = ({
   src,
@@ -22,8 +22,13 @@ const PopularCard = ({
         </div>
         <div className="flex flex-col gap-3 flex-1 min-w-0">
           <div className="flex text-xs items-center justify-between">
-            <span> <Translate text="Blog" /> </span>
-            <span><Translate text={date} /></span>
+            <span>
+              {" "}
+              <Translate text="Blog" />{" "}
+            </span>
+            <span>
+              <Translate text={date} />
+            </span>
           </div>
           <div className="flex-1">
             <h3
@@ -46,7 +51,9 @@ const PopularCard = ({
                 priority
               />
             </div>
-            <p className="text-xs lg:text-sm truncate"><Translate text={author} /></p>
+            <p className="text-xs lg:text-sm truncate">
+              <Translate text={author} />
+            </p>
           </div>
         </div>
       </div>

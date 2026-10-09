@@ -64,7 +64,7 @@ export function useOblinkData() {
   const [linksMeta, setLinksMeta] = useState<any>(null);
   const [events, setEvents] = useState<OblinkEvent[]>([]);
   const [settings, setSettings] = useState<any>(null);
-  
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +74,9 @@ export function useOblinkData() {
       setError(null);
 
       // Fetch sequentially to prevent maxing out the dev database connection pool limit
-      const statsRes = await apiFetch("/oblink/dashboard/stats", { method: "GET" });
+      const statsRes = await apiFetch("/oblink/dashboard/stats", {
+        method: "GET",
+      });
       if (!statsRes.ok) {
         if (statsRes.status === 401 || statsRes.status === 403) {
           throw new Error("Unauthorized: Access denied to OBLINK AI.");
@@ -82,14 +84,21 @@ export function useOblinkData() {
         throw new Error(`Failed to fetch OBLINK data: ${statsRes.status}`);
       }
       const healthRes = await apiFetch("/oblink/health", { method: "GET" });
-      const targetsRes = await apiFetch(`/oblink/targets?page=${page}&limit=50`, { method: "GET" });
-      const linksRes = await apiFetch(`/oblink/links?page=${page}&limit=50`, { method: "GET" });
-      const eventsRes = await apiFetch("/oblink/events?limit=50", { method: "GET" });
+      const targetsRes = await apiFetch(
+        `/oblink/targets?page=${page}&limit=50`,
+        { method: "GET" },
+      );
+      const linksRes = await apiFetch(`/oblink/links?page=${page}&limit=50`, {
+        method: "GET",
+      });
+      const eventsRes = await apiFetch("/oblink/events?limit=50", {
+        method: "GET",
+      });
       const settingsRes = await apiFetch("/oblink/settings", { method: "GET" });
 
       setStats(await statsRes.json());
       setHealth(await healthRes.json());
-      
+
       const targetsData = await targetsRes.json();
       setTargets(targetsData.data || []);
       setTargetsMeta(targetsData.meta);
@@ -97,12 +106,13 @@ export function useOblinkData() {
       const linksData = await linksRes.json();
       setLinks(linksData.data || []);
       setLinksMeta(linksData.meta);
-      
-      const eventsData = await eventsRes.ok ? await eventsRes.json() : { data: [] };
+
+      const eventsData = (await eventsRes.ok)
+        ? await eventsRes.json()
+        : { data: [] };
       setEvents(eventsData.data || []);
 
       setSettings(await settingsRes.json());
-
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
       console.error("Failed to fetch OBLINK dashboard data:", err);

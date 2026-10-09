@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 import { type CountryCode, isValidCountryCode } from "@/config/countries";
-import { type LanguageCode, isValidLanguageCode } from "@/config/languages";
+import { isValidLanguageCode, type LanguageCode } from "@/config/languages";
 
 /**
  * A wrapper around Next.js <Link> that automatically preserves the
@@ -35,7 +35,7 @@ export default function LocalizedLink({
         // We also check for language
         let currentLanguage = "";
         if (segments.length > 1 && isValidLanguageCode(segments[1])) {
-           currentLanguage = segments[1];
+          currentLanguage = segments[1];
         }
 
         // Only prefix if href is an absolute path (starts with /) and doesn't already have a country prefix

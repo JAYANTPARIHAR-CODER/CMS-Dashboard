@@ -1,18 +1,18 @@
-import { CASE_STUDIES_IMAGES } from "@/assets/images";
 import type { Metadata } from "next";
+import { CASE_STUDIES_IMAGES } from "@/assets/images";
 import { COUNTRIES, SUPPORTED_COUNTRIES } from "@/config/countries";
-import { getSolutionData } from "@/lib/services";
-import { getProductData } from "@/lib/products";
-import { getIndustryData } from "@/lib/industries";
-import { getUseCaseData } from "@/lib/use-cases";
-import { getTechnologyData } from "@/lib/technology";
 import { getBlogBySlug } from "@/lib/blogs";
 import { getCaseStudyBySlug as getJsonCaseStudyBySlug } from "@/lib/case-studies";
+import { getIndustryData } from "@/lib/industries";
 import { getCaseStudyBySlug } from "@/lib/mdx";
+import { getProductData } from "@/lib/products";
+import { getSolutionData } from "@/lib/services";
+import { getTechnologyData } from "@/lib/technology";
+import { getUseCaseData } from "@/lib/use-cases";
 
 export function getAlternates(basePath: string, slug: string) {
   const activeCountries = SUPPORTED_COUNTRIES.filter(
-    (code) => COUNTRIES[code].isProductionReady
+    (code) => COUNTRIES[code].isProductionReady,
   );
   const path = `${basePath}/${slug}`.replace(/\/+/g, "/").replace(/\/$/, "");
 
@@ -44,9 +44,11 @@ export function getAlternates(basePath: string, slug: string) {
   };
 }
 
-
-export async function resolveServiceMetadata(slug: string, languageCode = "en"): Promise<Metadata> {
-    const solutionData = getSolutionData(slug);
+export async function resolveServiceMetadata(
+  slug: string,
+  languageCode = "en",
+): Promise<Metadata> {
+  const solutionData = getSolutionData(slug);
 
   if (!solutionData) {
     return {
@@ -92,7 +94,8 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
 
       twitter: {
         card: "summary_large_image",
-        title: "Augmented Reality (AR) Development Services | Obrive Industries",
+        title:
+          "Augmented Reality (AR) Development Services | Obrive Industries",
         description:
           "Custom AR app development and enterprise AR solutions for retail, real estate and industrial use cases.",
       },
@@ -286,8 +289,7 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
       openGraph: {
         type: "website",
         url: "https://obrive.com/services/white-label-technology-partnerships",
-        title:
-          "White Label Technology Partnerships | Obrive Industries",
+        title: "White Label Technology Partnerships | Obrive Industries",
         description:
           "Extend your capabilities with white-label digital, immersive, and AI development partnerships.",
         siteName: "Obrive Industries",
@@ -312,7 +314,9 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
   // Fallback for all other services
   return {
     title: `${solutionData.hero.title} | Obrive Industries`,
-    description: solutionData.hero.description || `Professional ${solutionData.hero.title} services provided by Obrive Industries.`,
+    description:
+      solutionData.hero.description ||
+      `Professional ${solutionData.hero.title} services provided by Obrive Industries.`,
     alternates: getAlternates("/services", slug),
     robots: {
       index: true,
@@ -322,20 +326,26 @@ export async function resolveServiceMetadata(slug: string, languageCode = "en"):
       type: "website",
       url: `https://obrive.com/services/${slug}`,
       title: `${solutionData.hero.title} | Obrive Industries`,
-      description: solutionData.hero.description || `Professional ${solutionData.hero.title} services provided by Obrive Industries.`,
+      description:
+        solutionData.hero.description ||
+        `Professional ${solutionData.hero.title} services provided by Obrive Industries.`,
       siteName: "Obrive Industries",
       locale: "en_IN",
     },
     twitter: {
       card: "summary_large_image",
       title: `${solutionData.hero.title} | Obrive Industries`,
-      description: solutionData.hero.description || `Professional ${solutionData.hero.title} services provided by Obrive Industries.`,
+      description:
+        solutionData.hero.description ||
+        `Professional ${solutionData.hero.title} services provided by Obrive Industries.`,
     },
   };
 }
 
-export async function resolveProductMetadata(slug: string, languageCode = "en"): Promise<Metadata> {
-  
+export async function resolveProductMetadata(
+  slug: string,
+  languageCode = "en",
+): Promise<Metadata> {
   if (slug === "obpark") {
     return {
       metadataBase: new URL("https://obrive.com"),
@@ -590,8 +600,11 @@ export async function resolveProductMetadata(slug: string, languageCode = "en"):
   };
 }
 
-export async function resolveIndustryMetadata(slug: string, languageCode = "en"): Promise<Metadata> {
-    const industryData = getIndustryData(slug);
+export async function resolveIndustryMetadata(
+  slug: string,
+  languageCode = "en",
+): Promise<Metadata> {
+  const industryData = getIndustryData(slug);
 
   if (!industryData) {
     return {
@@ -601,7 +614,9 @@ export async function resolveIndustryMetadata(slug: string, languageCode = "en")
 
   return {
     title: `${industryData.hero.title} | Obrive Industries`,
-    description: industryData.hero.description || `Explore ${industryData.hero.title} solutions by Obrive Industries.`,
+    description:
+      industryData.hero.description ||
+      `Explore ${industryData.hero.title} solutions by Obrive Industries.`,
     alternates: getAlternates("/industries", slug),
     robots: {
       index: true,
@@ -611,20 +626,27 @@ export async function resolveIndustryMetadata(slug: string, languageCode = "en")
       type: "website",
       url: `https://obrive.com/industries/${slug}`,
       title: `${industryData.hero.title} | Obrive Industries`,
-      description: industryData.hero.description || `Explore ${industryData.hero.title} solutions by Obrive Industries.`,
+      description:
+        industryData.hero.description ||
+        `Explore ${industryData.hero.title} solutions by Obrive Industries.`,
       siteName: "Obrive Industries",
       locale: "en_IN",
     },
     twitter: {
       card: "summary_large_image",
       title: `${industryData.hero.title} | Obrive Industries`,
-      description: industryData.hero.description || `Explore ${industryData.hero.title} solutions by Obrive Industries.`,
+      description:
+        industryData.hero.description ||
+        `Explore ${industryData.hero.title} solutions by Obrive Industries.`,
     },
   };
 }
 
-export async function resolveUseCaseMetadata(slug: string, languageCode = "en"): Promise<Metadata> {
-    const useCaseData = getUseCaseData(slug);
+export async function resolveUseCaseMetadata(
+  slug: string,
+  languageCode = "en",
+): Promise<Metadata> {
+  const useCaseData = getUseCaseData(slug);
 
   if (!useCaseData) {
     return {
@@ -634,7 +656,9 @@ export async function resolveUseCaseMetadata(slug: string, languageCode = "en"):
 
   return {
     title: `${useCaseData.hero.title} | Obrive Industries`,
-    description: useCaseData.hero.description || `Explore ${useCaseData.hero.title} use cases by Obrive Industries.`,
+    description:
+      useCaseData.hero.description ||
+      `Explore ${useCaseData.hero.title} use cases by Obrive Industries.`,
     alternates: getAlternates("/use-cases", slug),
     robots: {
       index: true,
@@ -644,20 +668,27 @@ export async function resolveUseCaseMetadata(slug: string, languageCode = "en"):
       type: "website",
       url: `https://obrive.com/use-cases/${slug}`,
       title: `${useCaseData.hero.title} | Obrive Industries`,
-      description: useCaseData.hero.description || `Explore ${useCaseData.hero.title} use cases by Obrive Industries.`,
+      description:
+        useCaseData.hero.description ||
+        `Explore ${useCaseData.hero.title} use cases by Obrive Industries.`,
       siteName: "Obrive Industries",
       locale: "en_IN",
     },
     twitter: {
       card: "summary_large_image",
       title: `${useCaseData.hero.title} | Obrive Industries`,
-      description: useCaseData.hero.description || `Explore ${useCaseData.hero.title} use cases by Obrive Industries.`,
+      description:
+        useCaseData.hero.description ||
+        `Explore ${useCaseData.hero.title} use cases by Obrive Industries.`,
     },
   };
 }
 
-export async function resolveTechnologyMetadata(slug: string, languageCode = "en"): Promise<Metadata> {
-    const technologyData = getTechnologyData(slug);
+export async function resolveTechnologyMetadata(
+  slug: string,
+  languageCode = "en",
+): Promise<Metadata> {
+  const technologyData = getTechnologyData(slug);
 
   if (!technologyData) {
     return {
@@ -667,7 +698,9 @@ export async function resolveTechnologyMetadata(slug: string, languageCode = "en
 
   return {
     title: `${technologyData.hero.title} | Obrive Industries`,
-    description: technologyData.hero.description || `Explore ${technologyData.hero.title} technology by Obrive Industries.`,
+    description:
+      technologyData.hero.description ||
+      `Explore ${technologyData.hero.title} technology by Obrive Industries.`,
     alternates: getAlternates("/technology", slug),
     robots: {
       index: true,
@@ -677,20 +710,26 @@ export async function resolveTechnologyMetadata(slug: string, languageCode = "en
       type: "website",
       url: `https://obrive.com/technology/${slug}`,
       title: `${technologyData.hero.title} | Obrive Industries`,
-      description: technologyData.hero.description || `Explore ${technologyData.hero.title} technology by Obrive Industries.`,
+      description:
+        technologyData.hero.description ||
+        `Explore ${technologyData.hero.title} technology by Obrive Industries.`,
       siteName: "Obrive Industries",
       locale: "en_IN",
     },
     twitter: {
       card: "summary_large_image",
       title: `${technologyData.hero.title} | Obrive Industries`,
-      description: technologyData.hero.description || `Explore ${technologyData.hero.title} technology by Obrive Industries.`,
+      description:
+        technologyData.hero.description ||
+        `Explore ${technologyData.hero.title} technology by Obrive Industries.`,
     },
   };
 }
 
-export async function resolveResourceMetadata(slug: string, languageCode = "en"): Promise<Metadata> {
-    
+export async function resolveResourceMetadata(
+  slug: string,
+  languageCode = "en",
+): Promise<Metadata> {
   const resource = await getCaseStudyBySlug(slug, languageCode);
 
   if (!resource) {

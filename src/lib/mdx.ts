@@ -111,7 +111,13 @@ export async function getCaseStudyBySlug(
   locale: string = "en",
 ): Promise<CaseStudyData | null> {
   try {
-    let fullPath = path.join(process.cwd(), "src/content", locale, "resources", `${slug}.mdx`);
+    let fullPath = path.join(
+      process.cwd(),
+      "src/content",
+      locale,
+      "resources",
+      `${slug}.mdx`,
+    );
 
     if (!fs.existsSync(fullPath)) {
       fullPath = path.join(caseStudiesDirectory, `${slug}.mdx`);
@@ -191,7 +197,13 @@ export async function getCompanyInfoBySlug(
             ? docsDirectory
             : securityDirectory;
 
-    let fullPath = path.join(process.cwd(), "src/content", locale, type, `${slug}.mdx`);
+    let fullPath = path.join(
+      process.cwd(),
+      "src/content",
+      locale,
+      type,
+      `${slug}.mdx`,
+    );
 
     if (!fs.existsSync(fullPath)) {
       fullPath = path.join(directory, `${slug}.mdx`);
@@ -263,7 +275,13 @@ export async function getFAQBySlug(
   locale: string = "en",
 ): Promise<FAQData | null> {
   try {
-    let fullPath = path.join(process.cwd(), "src/content", locale, "faq", `${slug}.mdx`);
+    let fullPath = path.join(
+      process.cwd(),
+      "src/content",
+      locale,
+      "faq",
+      `${slug}.mdx`,
+    );
 
     if (!fs.existsSync(fullPath)) {
       fullPath = path.join(faqDirectory, `${slug}.mdx`);
@@ -303,9 +321,7 @@ export async function getAllFAQSlugs(): Promise<string[]> {
   }
 }
 
-export async function getAllFAQs(
-  locale: string = "en",
-): Promise<FAQData[]> {
+export async function getAllFAQs(locale: string = "en"): Promise<FAQData[]> {
   const slugs = await getAllFAQSlugs();
   const faqs = await Promise.all(
     slugs.map(async (slug) => {
@@ -323,7 +339,13 @@ export async function getCareerBySlug(
   locale: string = "en",
 ): Promise<CareerData | null> {
   try {
-    let fullPath = path.join(process.cwd(), "src/content", locale, "career", `${slug}.mdx`);
+    let fullPath = path.join(
+      process.cwd(),
+      "src/content",
+      locale,
+      "career",
+      `${slug}.mdx`,
+    );
 
     if (!fs.existsSync(fullPath)) {
       fullPath = path.join(careerDirectory, `${slug}.mdx`);

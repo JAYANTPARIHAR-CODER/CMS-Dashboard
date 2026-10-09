@@ -1,8 +1,8 @@
-import Translate from "@/components/shared/Translate";
 import { HomeIcon } from "lucide-react";
 import FONTS from "@/assets/fonts";
 import Link from "@/components/shared/LocalizedLink";
 import { FadeInOnLoad } from "@/components/shared/motion/GsapMotion";
+import Translate from "@/components/shared/Translate";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function communityFormComingSoon() {

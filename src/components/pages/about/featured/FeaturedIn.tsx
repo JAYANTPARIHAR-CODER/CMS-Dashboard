@@ -4,9 +4,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import FONTS from "@/assets/fonts";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import { FEATURED_IN } from "@/constants/pages/about/featured";
-import Translate from "@/components/shared/Translate";
 
 const FeaturedIn = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -56,7 +56,8 @@ const FeaturedIn = () => {
           <h1
             className={`${FONTS.microgrammaBold.className} text-4xl sm:text-5xl text-center`}
           >
-             <Translate text="Featured in" /> </h1>
+            <Translate text="Featured in" />{" "}
+          </h1>
         </div>
         <div className="w-full max-w-7xl h-[400px] flex items-center justify-center">
           {/* Placeholder to prevent layout shift */}
@@ -71,7 +72,8 @@ const FeaturedIn = () => {
         <h1
           className={`${FONTS.microgrammaBold.className} text-4xl sm:text-5xl text-center`}
         >
-           <Translate text="Featured in" /> </h1>
+          <Translate text="Featured in" />{" "}
+        </h1>
       </div>
 
       <div className="w-full max-w-7xl overflow-hidden relative px-4">

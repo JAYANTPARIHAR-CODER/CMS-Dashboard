@@ -69,12 +69,16 @@ export default function FAQMainClientLayout({
             <h1
               className={`${FONTS.microgrammaBold.className} text-4xl sm:text-5xl lg:text-6xl text-secondary leading-tight mb-6 uppercase tracking-widest`}
             >
-               <Translate text="Frequently Asked Questions" /> </h1>
+              <Translate text="Frequently Asked Questions" />{" "}
+            </h1>
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-3xl">
-               <Translate text="Explore answers to common questions about Obrive&apos;s
+              <Translate
+                text="Explore answers to common questions about Obrive&apos;s
                                         capabilities, digital product development, web design &amp;
                                         development, AI, AR, VR, MR, 3D design, Spatial Computing,
-                                        pricing, timelines, and collaboration models." /> </p>
+                                        pricing, timelines, and collaboration models."
+              />{" "}
+            </p>
           </div>
 
           {/* Content */}

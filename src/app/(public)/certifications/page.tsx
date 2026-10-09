@@ -1,10 +1,10 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 
 import { Calendar, CircleUser } from "lucide-react";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import FONTS from "@/assets/fonts";
+import Translate from "@/components/shared/Translate";
 import { useIsRTL } from "@/hooks/useIsRTL";
 
 // ==========================================

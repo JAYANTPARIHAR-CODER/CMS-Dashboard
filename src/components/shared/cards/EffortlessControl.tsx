@@ -1,12 +1,12 @@
 import Image from "next/image";
 import FONTS from "@/assets/fonts";
 import { OBPARK_IMAGES, OBPARK_IMAGES_META } from "@/assets/images";
+import Translate from "@/components/shared/Translate";
 import HoverAccordion from "../accordion/HoverAccordion";
 import AnimatedButton from "../buttons/AnimatedButton";
 import ObIcon from "../icons/ObIcon";
 import FullWidthSection from "../layout/FullWidthSection";
 import { FadeInOnView } from "../motion/GsapMotion";
-import Translate from "@/components/shared/Translate";
 
 const EffortlessControl = () => {
   return (
@@ -18,7 +18,8 @@ const EffortlessControl = () => {
               <h2
                 className={`${FONTS.microgrammaBold.className} text-3xl sm:text-4xl max-sm:text-center lg:text-[40px]`}
               >
-                 <Translate text="THE FUTURE OF MOBILITY IS SPATIAL." /> </h2>
+                <Translate text="THE FUTURE OF MOBILITY IS SPATIAL." />{" "}
+              </h2>
             </div>
           </FadeInOnView>
           <div className="flex flex-col lg:flex-row gap-10 justify-between items-start lg:items-start">
@@ -38,7 +39,8 @@ const EffortlessControl = () => {
                 <div className="flex flex-col gap-5">
                   <ObIcon />
                   <h4 className="text-lg sm:text-xl leading-8">
-                     <Translate text="OBPARK uses AR, spatial navigation and intelligent mobility technology to transform how people find, navigate, reserve and experience parking." /> </h4>
+                    <Translate text="OBPARK uses AR, spatial navigation and intelligent mobility technology to transform how people find, navigate, reserve and experience parking." />{" "}
+                  </h4>
                   <HoverAccordion
                     className="mt-4"
                     defaultOpen={0}
@@ -74,12 +76,18 @@ const EffortlessControl = () => {
                           <h3
                             className={`${FONTS.microgrammaBold.className} text-md`}
                           >
-                             <Translate text="FIND" /> </h3>
+                            <Translate text="FIND" />{" "}
+                          </h3>
                         ),
                         content: (
                           <p className="text-xs max-w-md leading-6">
-                             <Translate text="OBPARK turns parking discovery into a smarter, more informed first step of the journey." /> <br /><br />
-                            <strong> <Translate text="Find less. Drive smarter." /> </strong>
+                            <Translate text="OBPARK turns parking discovery into a smarter, more informed first step of the journey." />{" "}
+                            <br />
+                            <br />
+                            <strong>
+                              {" "}
+                              <Translate text="Find less. Drive smarter." />{" "}
+                            </strong>
                           </p>
                         ),
                       },
@@ -91,12 +99,18 @@ const EffortlessControl = () => {
                           <h3
                             className={`${FONTS.microgrammaBold.className} text-md`}
                           >
-                             <Translate text="NAVIGATE" /> </h3>
+                            <Translate text="NAVIGATE" />{" "}
+                          </h3>
                         ),
                         content: (
                           <p className="text-xs max-w-md leading-6">
-                             <Translate text="From entrances and ramps to parking zones and your final destination, OBPARK helps turn unfamiliar spaces into navigable experiences." /> <br /><br />
-                            <strong> <Translate text="From location to destination." /> </strong>
+                            <Translate text="From entrances and ramps to parking zones and your final destination, OBPARK helps turn unfamiliar spaces into navigable experiences." />{" "}
+                            <br />
+                            <br />
+                            <strong>
+                              {" "}
+                              <Translate text="From location to destination." />{" "}
+                            </strong>
                           </p>
                         ),
                       },
@@ -108,12 +122,18 @@ const EffortlessControl = () => {
                           <h3
                             className={`${FONTS.microgrammaBold.className} text-md`}
                           >
-                             <Translate text="RESERVE" /> </h3>
+                            <Translate text="RESERVE" />{" "}
+                          </h3>
                         ),
                         content: (
                           <p className="text-xs max-w-md leading-6">
-                             <Translate text="Discover and reserve available parking spaces in advance, helping drivers plan their journey with greater confidence and convenience." /> <br /><br />
-                            <strong> <Translate text="Know your space before you reach it." /> </strong>
+                            <Translate text="Discover and reserve available parking spaces in advance, helping drivers plan their journey with greater confidence and convenience." />{" "}
+                            <br />
+                            <br />
+                            <strong>
+                              {" "}
+                              <Translate text="Know your space before you reach it." />{" "}
+                            </strong>
                           </p>
                         ),
                       },
@@ -125,12 +145,18 @@ const EffortlessControl = () => {
                           <h3
                             className={`${FONTS.microgrammaBold.className} text-md`}
                           >
-                             <Translate text="EXPERIENCE" /> </h3>
+                            <Translate text="EXPERIENCE" />{" "}
+                          </h3>
                         ),
                         content: (
                           <p className="text-xs max-w-md leading-6">
-                             <Translate text="From car care and EV charging to mobility services, offers and digital commerce, OBPARK creates a connected ecosystem that extends beyond the parking space." /> <br /><br />
-                            <strong> <Translate text="Park. Discover. Connect. Experience." /> </strong>
+                            <Translate text="From car care and EV charging to mobility services, offers and digital commerce, OBPARK creates a connected ecosystem that extends beyond the parking space." />{" "}
+                            <br />
+                            <br />
+                            <strong>
+                              {" "}
+                              <Translate text="Park. Discover. Connect. Experience." />{" "}
+                            </strong>
                           </p>
                         ),
                       },
@@ -143,7 +169,8 @@ const EffortlessControl = () => {
                       href="https://www.obpark.in/"
                       aria-label="Learn more about ObPark AR navigation and parking solutions"
                     >
-                       <Translate text="EXPLORE OBPARK" /> </AnimatedButton>
+                      <Translate text="EXPLORE OBPARK" />{" "}
+                    </AnimatedButton>
                   </div>
                 </div>
               </div>

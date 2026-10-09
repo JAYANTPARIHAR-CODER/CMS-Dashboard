@@ -1,24 +1,37 @@
-import { GraphRelationship, GraphTraversalOptions, KnowledgeGraph } from './types';
+import type {
+  GraphRelationship,
+  GraphTraversalOptions,
+  KnowledgeGraph,
+} from "./types";
 
 export class GraphTraversal {
   constructor(private graph: KnowledgeGraph) {}
 
-  traverse(startEntityId: string, options: GraphTraversalOptions): { edges: GraphRelationship[], entities: string[] } {
+  traverse(
+    startEntityId: string,
+    options: GraphTraversalOptions,
+  ): { edges: GraphRelationship[]; entities: string[] } {
     const visitedEdges = new Set<string>();
     const visitedEntities = new Set<string>();
     const resultEdges: GraphRelationship[] = [];
     const resultEntities: string[] = [];
-    
+
     // Safety against missing entity
     if (!this.graph.entities[startEntityId]) {
       return { edges: [], entities: [] };
     }
 
-    const queue: { id: string, depth: number }[] = [{ id: startEntityId, depth: 0 }];
+    const queue: { id: string; depth: number }[] = [
+      { id: startEntityId, depth: 0 },
+    ];
     visitedEntities.add(startEntityId);
     resultEntities.push(startEntityId);
 
-    const confThreshold = options.confidenceThreshold || ['explicit', 'strong', 'supported'];
+    const confThreshold = options.confidenceThreshold || [
+      "explicit",
+      "strong",
+      "supported",
+    ];
 
     while (queue.length > 0) {
       // Respect maxResults
@@ -42,20 +55,27 @@ export class GraphTraversal {
 
           // In standard directional filtering, we might care about edge types.
           // Since we are traversing backwards too, we just ensure the edge logic is preserved.
-          if (options.relationshipTypes && !options.relationshipTypes.includes(edge.type)) {
+          if (
+            options.relationshipTypes &&
+            !options.relationshipTypes.includes(edge.type)
+          ) {
             continue;
           }
 
           const targetId = isReverse ? edge.from : edge.to;
-          
+
           if (options.entityTypeFilters && this.graph.entities[targetId]) {
-             if (!options.entityTypeFilters.includes(this.graph.entities[targetId].type)) {
-                continue;
-             }
+            if (
+              !options.entityTypeFilters.includes(
+                this.graph.entities[targetId].type,
+              )
+            ) {
+              continue;
+            }
           }
 
           const edgeKey = `${edge.from}|${edge.to}|${edge.type}`;
-          
+
           if (!visitedEdges.has(edgeKey)) {
             visitedEdges.add(edgeKey);
             resultEdges.push(edge);
@@ -75,7 +95,7 @@ export class GraphTraversal {
 
     return {
       edges: resultEdges,
-      entities: resultEntities
+      entities: resultEntities,
     };
   }
 }

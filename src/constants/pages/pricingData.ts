@@ -41,7 +41,8 @@ export const PRICING_STREAMS: ServiceStream[] = [
         id: "live-testing-90k",
         category: "Testing",
         name: "Live Testing Package",
-        description: "A ₹90,000 package for live testing Razorpay webhooks, Brevo emails, and payment interconnectivity.",
+        description:
+          "A ₹90,000 package for live testing Razorpay webhooks, Brevo emails, and payment interconnectivity.",
         priceINR: 90000,
         priceUSD: 1080,
         noCharges: true,
@@ -51,8 +52,8 @@ export const PRICING_STREAMS: ServiceStream[] = [
           { text: "Database Transaction Logging" },
         ],
         ctaText: "Test Payment",
-      }
-    ]
+      },
+    ],
   },
   {
     id: "immersive-spatial",

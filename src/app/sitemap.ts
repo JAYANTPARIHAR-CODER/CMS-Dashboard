@@ -14,53 +14,145 @@ import { getUseCaseSlugs } from "@/lib/use-cases";
 
 export const dynamic = "force-dynamic";
 
-type BasePath = { path: string; priority: number; changeFreq: any; isLegalOrSupport?: boolean };
+type BasePath = {
+  path: string;
+  priority: number;
+  changeFreq: any;
+  isLegalOrSupport?: boolean;
+};
 
 async function getAllBasePaths(): Promise<BasePath[]> {
   const basePaths: BasePath[] = [];
 
   // Static
-  ["", "/about", "/site-map", "/servicecharges", "/contact", "/global", "/community-forum", "/services", "/faq", "/resources"].forEach(p => basePaths.push({ path: p, priority: p === "" ? 1.0 : 0.8, changeFreq: p === "" ? "weekly" : "monthly" }));
+  [
+    "",
+    "/about",
+    "/site-map",
+    "/servicecharges",
+    "/contact",
+    "/global",
+    "/community-forum",
+    "/services",
+    "/faq",
+    "/resources",
+  ].forEach((p) =>
+    basePaths.push({
+      path: p,
+      priority: p === "" ? 1.0 : 0.8,
+      changeFreq: p === "" ? "weekly" : "monthly",
+    }),
+  );
 
   // Products
-  getProductSlugs().forEach(s => basePaths.push({ path: `/products/${s}`, priority: 0.9, changeFreq: "weekly" }));
+  getProductSlugs().forEach((s) =>
+    basePaths.push({
+      path: `/products/${s}`,
+      priority: 0.9,
+      changeFreq: "weekly",
+    }),
+  );
 
   // Solutions
-  getSolutionSlugs().forEach(s => basePaths.push({ path: `/services/${s}`, priority: 1.0, changeFreq: "weekly" }));
+  getSolutionSlugs().forEach((s) =>
+    basePaths.push({
+      path: `/services/${s}`,
+      priority: 1.0,
+      changeFreq: "weekly",
+    }),
+  );
 
   // Industries
-  getIndustrySlugs().forEach(s => basePaths.push({ path: `/industries/${s}`, priority: 0.9, changeFreq: "weekly" }));
+  getIndustrySlugs().forEach((s) =>
+    basePaths.push({
+      path: `/industries/${s}`,
+      priority: 0.9,
+      changeFreq: "weekly",
+    }),
+  );
 
   // Use Cases
-  getUseCaseSlugs().forEach(s => basePaths.push({ path: `/use-cases/${s}`, priority: 0.9, changeFreq: "weekly" }));
+  getUseCaseSlugs().forEach((s) =>
+    basePaths.push({
+      path: `/use-cases/${s}`,
+      priority: 0.9,
+      changeFreq: "weekly",
+    }),
+  );
 
   // Technology
-  getTechnologySlugs().forEach(s => basePaths.push({ path: `/technology/${s}`, priority: 0.9, changeFreq: "weekly" }));
+  getTechnologySlugs().forEach((s) =>
+    basePaths.push({
+      path: `/technology/${s}`,
+      priority: 0.9,
+      changeFreq: "weekly",
+    }),
+  );
 
   // Resources
   const caseStudySlugs = await getAllCaseStudySlugs();
   const { getAllBlogs } = await import("@/lib/blogs");
-  const { getAllCaseStudySlugs: getAllJsonCaseStudySlugs } = await import("@/lib/case-studies");
-  const allResourceSlugs = [...caseStudySlugs, ...getAllBlogs().map(b => b.slug), ...getAllJsonCaseStudySlugs()];
-  allResourceSlugs.filter(s => s !== "index").forEach(s => basePaths.push({ path: `/resources/${s}`, priority: 0.7, changeFreq: "monthly" }));
+  const { getAllCaseStudySlugs: getAllJsonCaseStudySlugs } = await import(
+    "@/lib/case-studies"
+  );
+  const allResourceSlugs = [
+    ...caseStudySlugs,
+    ...getAllBlogs().map((b) => b.slug),
+    ...getAllJsonCaseStudySlugs(),
+  ];
+  allResourceSlugs
+    .filter((s) => s !== "index")
+    .forEach((s) =>
+      basePaths.push({
+        path: `/resources/${s}`,
+        priority: 0.7,
+        changeFreq: "monthly",
+      }),
+    );
 
   // FAQ
   const faqSlugs = await getAllFAQSlugs();
-  faqSlugs.filter(s => s !== "index").forEach(s => basePaths.push({ path: `/faq/${s}`, priority: 0.6, changeFreq: "monthly" }));
+  faqSlugs
+    .filter((s) => s !== "index")
+    .forEach((s) =>
+      basePaths.push({
+        path: `/faq/${s}`,
+        priority: 0.6,
+        changeFreq: "monthly",
+      }),
+    );
 
   // Legal
   const legalSlugs = await getAllCompanyInfoSlugs("legal");
-  legalSlugs.filter(s => s !== "index").forEach(s => basePaths.push({ path: `/legal/${s}`, priority: 0.4, changeFreq: "yearly", isLegalOrSupport: true }));
+  legalSlugs
+    .filter((s) => s !== "index")
+    .forEach((s) =>
+      basePaths.push({
+        path: `/legal/${s}`,
+        priority: 0.4,
+        changeFreq: "yearly",
+        isLegalOrSupport: true,
+      }),
+    );
 
   // Support
   const supportSlugs = await getAllCompanyInfoSlugs("support");
-  supportSlugs.filter(s => s !== "index").forEach(s => basePaths.push({ path: `/support/${s}`, priority: 0.5, changeFreq: "monthly", isLegalOrSupport: true }));
+  supportSlugs
+    .filter((s) => s !== "index")
+    .forEach((s) =>
+      basePaths.push({
+        path: `/support/${s}`,
+        priority: 0.5,
+        changeFreq: "monthly",
+        isLegalOrSupport: true,
+      }),
+    );
 
   return basePaths;
 }
 
 const activeCountries = SUPPORTED_COUNTRIES.filter(
-  (code) => COUNTRIES[code].isProductionReady
+  (code) => COUNTRIES[code].isProductionReady,
 );
 
 const makeAlternates = (subpath: string) => {
@@ -82,7 +174,8 @@ const makeAlternates = (subpath: string) => {
       if (code === "us" && lang === "en") {
         langs[hrefLangKey] = `https://obrive.com/us/en${cleanSubpath}`;
       } else {
-        langs[hrefLangKey] = `https://obrive.com/${code}/${lang}${cleanSubpath}`;
+        langs[hrefLangKey] =
+          `https://obrive.com/${code}/${lang}${cleanSubpath}`;
       }
     }
   }
@@ -92,7 +185,8 @@ const makeAlternates = (subpath: string) => {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const headerList = await headers();
-  const host = headerList.get("x-forwarded-host") || headerList.get("host") || "";
+  const host =
+    headerList.get("x-forwarded-host") || headerList.get("host") || "";
   const isIndiaDomain = host.includes("obrive.in");
   const baseUrl = isIndiaDomain ? "https://obrive.in" : "https://obrive.com";
 

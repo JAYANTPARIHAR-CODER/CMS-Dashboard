@@ -5,6 +5,7 @@ import BlogRecommendations from "@/components/pages/resources/BlogRecommendation
 import ResourceBackButton from "@/components/pages/resources/ResourceBackButton";
 import ResourceWorkflowSteps from "@/components/pages/resources/ResourceWorkflowSteps";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
+import Translate from "@/components/shared/Translate";
 import {
   Accordion,
   AccordionContent,
@@ -14,7 +15,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { BlogCardContent } from "@/constants/pages/resources/blog-card";
 import type { Blog } from "@/lib/blogs";
-import Translate from "@/components/shared/Translate";
 
 interface BlogDetailProps {
   blog: Blog;

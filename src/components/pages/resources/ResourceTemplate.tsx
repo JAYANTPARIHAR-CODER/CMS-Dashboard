@@ -8,15 +8,14 @@ import {
   RESOURCES_BLOG_IMAGES,
   RESOURCES_BLOG_IMAGES_META,
 } from "@/assets/images";
+import GooglePreferredSource from "@/components/shared/GooglePreferredSource";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import type { CaseStudyMetadata } from "@/lib/mdx";
 import BlogRecommendations from "./BlogRecommendations";
 import ResourceBackButton from "./ResourceBackButton";
 import ResourceWorkflowSteps from "./ResourceWorkflowSteps";
-import Translate from "@/components/shared/Translate";
-import GooglePreferredSource from "@/components/shared/GooglePreferredSource";
-
 
 interface ResourceTemplateProps {
   metadata: CaseStudyMetadata;
@@ -113,7 +112,8 @@ export default function ResourceTemplate({
                     return (
                       <>
                         <span className={`${FONTS.microgrammaBold.className}`}>
-                           <Translate text="Disclaimer" /> </span>
+                          <Translate text="Disclaimer" />{" "}
+                        </span>
                         <Translate text={quote.slice(prefix.length)} />
                       </>
                     );
@@ -148,7 +148,6 @@ export default function ResourceTemplate({
               <div className="pt-2">
                 <GooglePreferredSource theme="light" />
               </div>
-
             </div>
           </div>
         </FullWidthSection>

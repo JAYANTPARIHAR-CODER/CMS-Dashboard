@@ -25,16 +25,16 @@ export default function CareerHeader({
       </h1>
       <div className="flex flex-col gap-2">
         <p className="text-sm leading-relaxed text-gray-700 max-w-3xl">
-           <Translate text="Location:" /> {location}
+          <Translate text="Location:" /> {location}
         </p>
         <p className="text-sm leading-relaxed text-gray-700 max-w-3xl">
-           <Translate text="Posted On:" /> {postedOn}
+          <Translate text="Posted On:" /> {postedOn}
         </p>
         <p className="text-sm leading-relaxed text-gray-700 max-w-3xl">
-           <Translate text="Employment Type:" /> {employmentType}
+          <Translate text="Employment Type:" /> {employmentType}
         </p>
         <p className="text-sm leading-relaxed text-gray-700 max-w-3xl">
-           <Translate text="Salary Range:" /> {salaryRange}
+          <Translate text="Salary Range:" /> {salaryRange}
         </p>
       </div>
     </div>

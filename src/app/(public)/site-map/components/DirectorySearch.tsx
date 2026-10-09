@@ -1,11 +1,11 @@
 "use client";
-import { useTranslation } from "@/context/TranslationContext";
-import Translate from "@/components/shared/Translate";
 import { useState } from "react";
 import FONTS from "@/assets/fonts";
 import Link from "@/components/shared/LocalizedLink";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
 import { FadeInOnView } from "@/components/shared/motion/GsapMotion";
+import Translate from "@/components/shared/Translate";
+import { useTranslation } from "@/context/TranslationContext";
 import type { DirectoryCategory } from "../directoryData";
 
 interface DirectorySearchProps {
@@ -20,19 +20,33 @@ export default function DirectorySearch({ categories }: DirectorySearchProps) {
 
   // Filter logic
   let _visiblePagesCount = 0;
-    const filteredCategories = categories.map((cat) => {
-      const catTitle = dict[cat.title] || cat.title;
-      const catDesc = dict[cat.description] || cat.description;
-      const filteredEntries = cat.entries.filter((entry) => {
-        const entryTitle = dict[entry.title] || entry.title;
-        const entryDesc = dict[entry.description] || entry.description;
-        const searchPool = (entryTitle + " " + entryDesc + " " + entry.category).toLowerCase();
-        const isMatch = !normalizedQuery || searchPool.includes(normalizedQuery) || entry.searchKeywords.toLowerCase().includes(normalizedQuery);
-        if (isMatch) _visiblePagesCount++;
-        return isMatch;
-      });
-      return { ...cat, translatedTitle: catTitle, translatedDesc: catDesc, entries: filteredEntries };
+  const filteredCategories = categories.map((cat) => {
+    const catTitle = dict[cat.title] || cat.title;
+    const catDesc = dict[cat.description] || cat.description;
+    const filteredEntries = cat.entries.filter((entry) => {
+      const entryTitle = dict[entry.title] || entry.title;
+      const entryDesc = dict[entry.description] || entry.description;
+      const searchPool = (
+        entryTitle +
+        " " +
+        entryDesc +
+        " " +
+        entry.category
+      ).toLowerCase();
+      const isMatch =
+        !normalizedQuery ||
+        searchPool.includes(normalizedQuery) ||
+        entry.searchKeywords.toLowerCase().includes(normalizedQuery);
+      if (isMatch) _visiblePagesCount++;
+      return isMatch;
     });
+    return {
+      ...cat,
+      translatedTitle: catTitle,
+      translatedDesc: catDesc,
+      entries: filteredEntries,
+    };
+  });
   return (
     <div className="w-full relative min-h-screen">
       {/* Sticky Search Bar */}
@@ -41,7 +55,12 @@ export default function DirectorySearch({ categories }: DirectorySearchProps) {
           <div className="flex gap-2.5 items-center max-w-2xl mx-auto">
             <input
               type="text"
-              placeholder={dict["Search the sitemap — e.g. augmented reality, automotive..."] || "Search the sitemap — e.g. augmented reality, automotive..."}
+              placeholder={
+                dict[
+                  "Search the sitemap — e.g. augmented reality, automotive..."
+                ] ||
+                "Search the sitemap — e.g. augmented reality, automotive..."
+              }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full h-[52px] bg-primary/5 border border-primary/20 rounded-full px-6 text-primary placeholder:text-primary/40 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/40 transition-all font-medium text-sm"
@@ -62,7 +81,8 @@ export default function DirectorySearch({ categories }: DirectorySearchProps) {
       {/* Directory Content */}
       <FullWidthSection backgroundColor="none" className="pt-2 pb-20">
         <div className="max-w-[1280px] mx-auto flex flex-col gap-12">
-          {filteredCategories.map((category) => (category.entries.length > 0 ? (
+          {filteredCategories.map((category) =>
+            category.entries.length > 0 ? (
               <FadeInOnView key={category.id}>
                 <section id={category.id} className="pt-8 mt-2 scroll-mt-32">
                   <div className="flex flex-col md:flex-row justify-between gap-6 mb-8">
@@ -106,7 +126,8 @@ export default function DirectorySearch({ categories }: DirectorySearchProps) {
                   </div>
                 </section>
               </FadeInOnView>
-            ) : null))}
+            ) : null,
+          )}
           {_visiblePagesCount === 0 && (
             <div className="py-20 text-center">
               <h3

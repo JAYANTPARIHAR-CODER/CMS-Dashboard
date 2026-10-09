@@ -1,4 +1,5 @@
 "use client";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import FONTS from "@/assets/fonts";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
-import { Eye, EyeOff } from "lucide-react";
 
 export default function ResetPassword() {
   const router = useRouter();
@@ -51,7 +51,10 @@ export default function ResetPassword() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        throw new Error(data?.message || "Failed to reset password. Token may be invalid or expired.");
+        throw new Error(
+          data?.message ||
+            "Failed to reset password. Token may be invalid or expired.",
+        );
       }
 
       setShowToast(true);
@@ -73,7 +76,9 @@ export default function ResetPassword() {
           <div className="mb-10">
             <WhiteLogo />
           </div>
-          <h1 className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl`}>
+          <h1
+            className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl`}
+          >
             Reset Password
           </h1>
           <p className="text-base lg:text-xl max-w-3xl">
@@ -85,7 +90,9 @@ export default function ResetPassword() {
       {/* RIGHT SIDE */}
       <div className="bg-accent flex flex-col items-center justify-center gap-12 px-6 py-10">
         <div className="text-center">
-          <h1 className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl uppercase`}>
+          <h1
+            className={`${FONTS.microgrammaBold.className} text-2xl lg:text-4xl uppercase`}
+          >
             New Password
           </h1>
         </div>
@@ -136,7 +143,7 @@ export default function ResetPassword() {
                 </button>
               </div>
             </div>
-            
+
             <div>
               <Label htmlFor="confirmPassword">Confirm Password</Label>
               <div className="relative mt-2">
@@ -161,7 +168,7 @@ export default function ResetPassword() {
             >
               {loading ? "Resetting..." : "Reset Password"}
             </Button>
-            
+
             <div className="text-center mt-6">
               <button
                 type="button"
@@ -174,7 +181,9 @@ export default function ResetPassword() {
           </form>
         </div>
       </div>
-      {showToast && <CustomToast show={showToast} message="Password reset successfully!" />}
+      {showToast && (
+        <CustomToast show={showToast} message="Password reset successfully!" />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import Translate from "@/components/shared/Translate";
 import type { Metadata } from "next";
 import FONTS from "@/assets/fonts";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
+import Translate from "@/components/shared/Translate";
 import DirectorySearch from "./components/DirectorySearch";
 import { getDirectoryData } from "./directoryData";
 

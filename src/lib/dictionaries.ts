@@ -1,6 +1,6 @@
 import "server-only";
-import { type LanguageCode } from "@/config/languages";
-import en from "@/dictionaries/en.json";
+import type { LanguageCode } from "@/config/languages";
+import type en from "@/dictionaries/en.json";
 
 export type Dictionary = typeof en;
 
@@ -24,12 +24,14 @@ const dictionaries = {
   ru: () => import("@/dictionaries/ru.json").then((module) => module.default),
 };
 
-export const getDictionary = async (locale: LanguageCode): Promise<Dictionary> => {
+export const getDictionary = async (
+  locale: LanguageCode,
+): Promise<Dictionary> => {
   const loader = dictionaries[locale];
   if (!loader) {
     return dictionaries.en();
   }
-  
+
   try {
     const dict = await loader();
     // STRICT VALIDATION: Return the localized dictionary exactly as-is.

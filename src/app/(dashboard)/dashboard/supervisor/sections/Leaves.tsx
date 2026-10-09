@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
+import VacationCalendarView from "@/components/dashboard/VacationCalendarView";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
-import VacationCalendarView from "@/components/dashboard/VacationCalendarView";
 
 export const dynamic = "force-dynamic";
 
@@ -69,15 +69,15 @@ const Leaves = () => {
       setLoading(true);
       const [leavesRes, empRes] = await Promise.all([
         apiFetch("/supervisor/leaves", { method: "GET" }),
-        apiFetch("/supervisor/employees", { method: "GET" })
+        apiFetch("/supervisor/employees", { method: "GET" }),
       ]);
       const leavesResult = await leavesRes.json();
       const empResult = await empRes.json();
-      
+
       if (empResult.success) {
         setEmployees(empResult.data || []);
       }
-      
+
       if (leavesResult.success) {
         const sortedLeaves = (leavesResult.data || []).sort(
           (a: LeaveRequest, b: LeaveRequest) => {
@@ -229,38 +229,43 @@ const Leaves = () => {
   // ── Compute per-employee leave summary ──────────────────────
   const ANNUAL_QUOTA = 18; // configurable annual leave days
 
-  const employeeSummaryMap: Record<number, { id: number; name: string; email: string; taken: number }> = {};
-  
+  const employeeSummaryMap: Record<
+    number,
+    { id: number; name: string; email: string; taken: number }
+  > = {};
+
   // 1. Initialize all employees in the map
-  employees.forEach(emp => {
+  employees.forEach((emp) => {
     employeeSummaryMap[emp.id] = {
       id: emp.id,
       name: emp.name || "Unknown",
       email: emp.email || "",
-      taken: 0
+      taken: 0,
     };
   });
 
   // 2. Add taken leaves
-  leaves.forEach(leave => {
+  leaves.forEach((leave) => {
     const uid = leave.users?.id;
     if (!uid) return;
-    
+
     // Ensure they exist in the map just in case a leave has a user not in the employees list
     if (!employeeSummaryMap[uid]) {
       employeeSummaryMap[uid] = {
         id: uid,
         name: leave.users?.name || "Unknown",
         email: leave.users?.email || "",
-        taken: 0
+        taken: 0,
       };
     }
-    
+
     // Only count approved leaves toward "taken"
     if (leave.status === "approved" && leave.start_date && leave.end_date) {
       const start = new Date(leave.start_date);
       const end = new Date(leave.end_date);
-      const days = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      const days =
+        Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) +
+        1;
       employeeSummaryMap[uid].taken += days;
     }
   });
@@ -281,7 +286,9 @@ const Leaves = () => {
           <button
             onClick={() => setViewMode("list")}
             className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "list" ? "bg-white text-gray-900 shadow" : "text-gray-500 hover:text-gray-900"
+              viewMode === "list"
+                ? "bg-white text-gray-900 shadow"
+                : "text-gray-500 hover:text-gray-900"
             }`}
           >
             List View
@@ -289,7 +296,9 @@ const Leaves = () => {
           <button
             onClick={() => setViewMode("calendar")}
             className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "calendar" ? "bg-white text-gray-900 shadow" : "text-gray-500 hover:text-gray-900"
+              viewMode === "calendar"
+                ? "bg-white text-gray-900 shadow"
+                : "text-gray-500 hover:text-gray-900"
             }`}
           >
             Calendar View
@@ -301,13 +310,13 @@ const Leaves = () => {
       <div className="mb-3 flex flex-col gap-3 lg:hidden">
         <div className="flex items-center justify-between">
           <button
-          type="button"
-          onClick={() => setIsLeaveListOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm"
-        >
-          <Menu className="h-4 w-4" />
-          Leave Requests
-        </button>
+            type="button"
+            onClick={() => setIsLeaveListOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm"
+          >
+            <Menu className="h-4 w-4" />
+            Leave Requests
+          </button>
           <span className="text-sm font-semibold text-[#1a472a]">
             {selectedLeave ? "Leave Details" : "Leaves"}
           </span>
@@ -316,7 +325,9 @@ const Leaves = () => {
           <button
             onClick={() => setViewMode("list")}
             className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "list" ? "bg-white text-gray-900 shadow" : "text-gray-500 hover:text-gray-900"
+              viewMode === "list"
+                ? "bg-white text-gray-900 shadow"
+                : "text-gray-500 hover:text-gray-900"
             }`}
           >
             List
@@ -324,7 +335,9 @@ const Leaves = () => {
           <button
             onClick={() => setViewMode("calendar")}
             className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "calendar" ? "bg-white text-gray-900 shadow" : "text-gray-500 hover:text-gray-900"
+              viewMode === "calendar"
+                ? "bg-white text-gray-900 shadow"
+                : "text-gray-500 hover:text-gray-900"
             }`}
           >
             Calendar
@@ -341,7 +354,6 @@ const Leaves = () => {
       ) : null}
 
       <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden lg:flex-row">
-
         {/* ── Employee Leave Summary (top on mobile, sidebar on desktop) ── */}
         {employeeSummary.length > 0 && (
           <div className="shrink-0 lg:w-56 xl:w-64">
@@ -359,7 +371,10 @@ const Leaves = () => {
                         {emp.name}
                       </p>
                       <span className="text-[10px] text-slate-500 font-medium shrink-0">
-                        {emp.taken}d taken · <span className="text-emerald-600">{remaining}d left</span>
+                        {emp.taken}d taken ·{" "}
+                        <span className="text-emerald-600">
+                          {remaining}d left
+                        </span>
                       </span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-[#F4F9FD] overflow-hidden">
@@ -400,9 +415,11 @@ const Leaves = () => {
 
             {/* Leave Requests List */}
             <div className="mb-4 hidden lg:block border-b border-gray-100 pb-3">
-              <h2 className="text-sm font-semibold text-[#1a472a] uppercase tracking-wider">Leave Requests</h2>
+              <h2 className="text-sm font-semibold text-[#1a472a] uppercase tracking-wider">
+                Leave Requests
+              </h2>
             </div>
-            
+
             <div className="space-y-2">
               {leaves.length === 0 ? (
                 <p className="text-center text-sm text-gray-500">
@@ -470,30 +487,45 @@ const Leaves = () => {
                 }))}
                 currentMonth={currentMonth}
                 setCurrentMonth={setCurrentMonth}
-                monthName={currentMonth.toLocaleString("default", { month: "long" })}
+                monthName={currentMonth.toLocaleString("default", {
+                  month: "long",
+                })}
                 daysArray={Array.from(
-                  { length: new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate() },
-                  (_, i) => i + 1
+                  {
+                    length: new Date(
+                      currentMonth.getFullYear(),
+                      currentMonth.getMonth() + 1,
+                      0,
+                    ).getDate(),
+                  },
+                  (_, i) => i + 1,
                 )}
                 getLeaveForDay={(empId, day) => {
                   const emp = employees.find((e) => e.id === empId);
                   if (!emp) return null;
-                  const target = Date.UTC(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+                  const target = Date.UTC(
+                    currentMonth.getFullYear(),
+                    currentMonth.getMonth(),
+                    day,
+                  );
                   const l = leaves.find((l) => {
-                    if (l.users?.id !== empId || !l.start_date || !l.end_date) return false;
+                    if (l.users?.id !== empId || !l.start_date || !l.end_date)
+                      return false;
                     const s = new Date(l.start_date).getTime();
                     const e = new Date(l.end_date).getTime();
                     return target >= s && target <= e;
                   });
-                  return l ? {
-                    id: l.id,
-                    user_id: emp.id,
-                    leave_type: l.leave_type || "vacation",
-                    start_date: l.start_date || "",
-                    end_date: l.end_date || "",
-                    status: l.status || "pending",
-                    reason: l.reason
-                  } : null;
+                  return l
+                    ? {
+                        id: l.id,
+                        user_id: emp.id,
+                        leave_type: l.leave_type || "vacation",
+                        start_date: l.start_date || "",
+                        end_date: l.end_date || "",
+                        status: l.status || "pending",
+                        reason: l.reason,
+                      }
+                    : null;
                 }}
               />
             </div>

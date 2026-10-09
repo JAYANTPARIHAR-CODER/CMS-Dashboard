@@ -1,9 +1,9 @@
 import Image from "next/image";
 import FONTS from "@/assets/fonts";
 import { IMAGES, IMAGES_META } from "@/assets/images";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import type { HOW_IT_WORK_TYPE } from "@/constants/pages/products/how-it-work";
-import Translate from "@/components/shared/Translate";
 
 type HowItWorksCardProps = HOW_IT_WORK_TYPE & {
   variant?: "default" | "right";

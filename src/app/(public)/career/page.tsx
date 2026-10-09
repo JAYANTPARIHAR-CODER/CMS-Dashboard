@@ -1,4 +1,3 @@
-import Translate from "@/components/shared/Translate";
 import type { Metadata } from "next";
 import Image from "next/image";
 import FONTS from "@/assets/fonts";
@@ -19,6 +18,7 @@ import {
   StaggerTiltBottomLeftOnScroll,
 } from "@/components/shared/motion/GsapMotion";
 import SmoothScrollProvider from "@/components/shared/motion/SmoothScrollProvider";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import { GIVING_BACK_CARD } from "@/constants/pages/career/giving-back-card";
 import { JOIN_TEAM_LIBRARY_CARD } from "@/constants/pages/career/library-card";
@@ -145,7 +145,9 @@ export default function JoinTeamPage() {
               className="uppercase text-[10px] cursor-pointer rounded-full"
               size={"lg"}
             >
-              <Link href="/resources"><Translate text="Visit Library" /></Link>
+              <Link href="/resources">
+                <Translate text="Visit Library" />
+              </Link>
             </Button>
           </div>
         </section>

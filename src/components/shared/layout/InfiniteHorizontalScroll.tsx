@@ -115,7 +115,6 @@ export const InfiniteHorizontalScroll =
 
         api.on("select", onSelect);
 
-
         return () => {
           api.off("select", onSelect);
         };

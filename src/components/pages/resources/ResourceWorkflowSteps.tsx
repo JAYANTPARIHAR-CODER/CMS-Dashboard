@@ -9,9 +9,9 @@ import {
   X,
 } from "lucide-react";
 import React from "react";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import CustomToast from "./components/Toast";
-import Translate from "@/components/shared/Translate";
 
 interface ResourceWorkflowStepsProps {
   steps: string[];
@@ -185,7 +185,9 @@ export default function ResourceWorkflowSteps({
                 aria-label={`Jump to ${step}`}
                 disabled={!hasTarget}
               >
-                <span><Translate text={step} /></span>
+                <span>
+                  <Translate text={step} />
+                </span>
               </button>
             );
           })}

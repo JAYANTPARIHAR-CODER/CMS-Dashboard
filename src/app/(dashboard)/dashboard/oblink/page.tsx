@@ -2,36 +2,40 @@
 
 import { motion } from "framer-motion";
 import {
+  Activity,
   LayoutDashboard,
   Link as LinkIcon,
   Menu,
   Settings,
   Target,
-  Activity,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import Header from "../employee/components/Header";
-import { useOblinkData } from "./useOblinkData";
 import { useDashboardData } from "../useDashboardData";
+import ActivitySection from "./sections/Activity";
 
 import OverviewSection from "./sections/Overview";
-import TargetsSection from "./sections/Targets";
 import PublishedLinksSection from "./sections/PublishedLinks";
-import SettingsSection from "./sections/Settings";
-import ActivitySection from "./sections/Activity";
 import ResearchAssetsSection from "./sections/ResearchAssets";
+import SettingsSection from "./sections/Settings";
+import TargetsSection from "./sections/Targets";
+import { useOblinkData } from "./useOblinkData";
 
 export const dynamic = "force-dynamic";
 
 export default function OblinkDashboard() {
   const router = useRouter();
-  
+
   // Fetch user role info using the standard dashboard data hook to verify admin
   const { user, me, loading: userLoading } = useDashboardData("admin");
-  const isAdmin = user?.role === "admin" || me?.role === "admin" || user?.role === "supervisor" || me?.role === "supervisor";
+  const isAdmin =
+    user?.role === "admin" ||
+    me?.role === "admin" ||
+    user?.role === "supervisor" ||
+    me?.role === "supervisor";
 
   // Fetch real OBLINK data
   const {
@@ -80,7 +84,9 @@ export default function OblinkDashboard() {
     return (
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl text-center shadow-sm">
-          <p className="font-bold text-base">Error loading OBLINK AI Dashboard</p>
+          <p className="font-bold text-base">
+            Error loading OBLINK AI Dashboard
+          </p>
           <p className="text-xs mt-1 mb-4">{oblinkError}</p>
           <button
             onClick={() => refetch()}
@@ -126,7 +132,10 @@ export default function OblinkDashboard() {
         </div>
 
         {/* Standard Obrive Header */}
-        <Header userName={user?.name || "Admin"} activeSection={activeSection.replace("-", " ")} />
+        <Header
+          userName={user?.name || "Admin"}
+          activeSection={activeSection.replace("-", " ")}
+        />
 
         {/* Sections */}
         <motion.div
@@ -138,12 +147,41 @@ export default function OblinkDashboard() {
         >
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <div className="flex-1 overflow-y-auto p-4 pb-36 scrollbar-hide w-full space-y-5">
-              {activeSection === "overview" && <OverviewSection stats={stats} health={health} targets={targets} settings={settings} onSettingsChange={refetch} />}
-              {activeSection === "targets" && <TargetsSection targets={targets} meta={targetsMeta} settings={settings} onPageChange={refetch} />}
+              {activeSection === "overview" && (
+                <OverviewSection
+                  stats={stats}
+                  health={health}
+                  targets={targets}
+                  settings={settings}
+                  onSettingsChange={refetch}
+                />
+              )}
+              {activeSection === "targets" && (
+                <TargetsSection
+                  targets={targets}
+                  meta={targetsMeta}
+                  settings={settings}
+                  onPageChange={refetch}
+                />
+              )}
               {activeSection === "research-assets" && <ResearchAssetsSection />}
-              {activeSection === "published-links" && <PublishedLinksSection links={links} meta={linksMeta} settings={settings} onPageChange={refetch} />}
-              {activeSection === "activity" && <ActivitySection events={events} />}
-              {activeSection === "settings" && <SettingsSection settings={settings} onSettingsChange={refetch} />}
+              {activeSection === "published-links" && (
+                <PublishedLinksSection
+                  links={links}
+                  meta={linksMeta}
+                  settings={settings}
+                  onPageChange={refetch}
+                />
+              )}
+              {activeSection === "activity" && (
+                <ActivitySection events={events} />
+              )}
+              {activeSection === "settings" && (
+                <SettingsSection
+                  settings={settings}
+                  onSettingsChange={refetch}
+                />
+              )}
             </div>
           </div>
         </motion.div>

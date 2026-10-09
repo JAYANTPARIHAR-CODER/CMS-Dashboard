@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { NAV_ICONS, NAV_ICONS_META } from "@/assets/images";
 import Link from "@/components/shared/LocalizedLink";
+import Translate from "@/components/shared/Translate";
 import { buttonVariants } from "@/components/ui/button";
 import {
   NavigationMenuContent,
@@ -10,7 +11,6 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import AnimatedNavLabel from "../AnimatedNavLabel";
-import Translate from "@/components/shared/Translate";
 
 export function CompanyDropdown() {
   const [isJoinHovered, setIsJoinHovered] = useState(false);
@@ -21,13 +21,20 @@ export function CompanyDropdown() {
         showChevron={false}
         className="text-[10px] hover:bg-transparent! focus:bg-transparent! active:bg-transparent! hover:font-extrabold transition-all duration-200 ease-in-out uppercase cursor-pointer hover:text-primary bg-transparent"
       >
-         <Translate text="Company" /> </NavigationMenuTrigger>
+        <Translate text="Company" />{" "}
+      </NavigationMenuTrigger>
       <NavigationMenuContent className="bg-primary! border-none p-6 min-w-[450px] min-h-[300px] md:w-[400px] absolute start-0 top-full mt-2 z-[60] rounded-md shadow-lg">
         <div>
-          <h3 className="text-white text-xs mb-2 w-2xl"> <Translate text="COMPANY" /> </h3>
+          <h3 className="text-white text-xs mb-2 w-2xl">
+            {" "}
+            <Translate text="COMPANY" />{" "}
+          </h3>
           <p className="text-accent text-[10px] pe-24 mb-4 uppercase">
-             <Translate text="Bringing Transparency and Efficiency to the World of Immersive
-                                  Technologies." /> </p>
+            <Translate
+              text="Bringing Transparency and Efficiency to the World of Immersive
+                                  Technologies."
+            />{" "}
+          </p>
 
           <div className="flex gap-4">
             <div className="relative text-accent/60 rounded-xl overflow-hidden min-w-[200px] h-52 text-xs pointer-events-none">
@@ -66,7 +73,8 @@ export function CompanyDropdown() {
                       variant: "link",
                     })} text-white text-xs !py-6 !px-2`}
                   >
-                     <Translate text="About Obrive" /> </Link>
+                    <Translate text="About Obrive" />{" "}
+                  </Link>
                 </AnimatedNavLabel>
               </div>
               <div className="flex items-center gap-3 border-b border-white/20">
@@ -77,7 +85,8 @@ export function CompanyDropdown() {
                       variant: "link",
                     })} text-white text-xs !py-6 !px-2`}
                   >
-                     <Translate text="Certifications" /> </Link>
+                    <Translate text="Certifications" />{" "}
+                  </Link>
                 </AnimatedNavLabel>
               </div>
               <div className="flex items-center gap-3 border-b border-white/20">
@@ -88,7 +97,8 @@ export function CompanyDropdown() {
                       variant: "link",
                     })} text-white text-xs !py-6 !px-2`}
                   >
-                     <Translate text="Client Login" /> </Link>
+                    <Translate text="Client Login" />{" "}
+                  </Link>
                 </AnimatedNavLabel>
               </div>
               <div className="flex items-center gap-3 border-b border-white/20">
@@ -99,7 +109,8 @@ export function CompanyDropdown() {
                       variant: "link",
                     })} text-white text-xs !py-6 !px-2`}
                   >
-                     <Translate text="Employee Login" /> </Link>
+                    <Translate text="Employee Login" />{" "}
+                  </Link>
                 </AnimatedNavLabel>
               </div>
               <div className="flex items-center gap-3 border-b border-white/20">
@@ -114,7 +125,8 @@ export function CompanyDropdown() {
                     onFocus={() => setIsJoinHovered(true)}
                     onBlur={() => setIsJoinHovered(false)}
                   >
-                     <Translate text="Join our Team" /> </Link>
+                    <Translate text="Join our Team" />{" "}
+                  </Link>
                 </AnimatedNavLabel>
               </div>
             </div>

@@ -1,9 +1,9 @@
 import { HomeIcon } from "lucide-react";
+import type { Metadata } from "next";
 import FONTS from "@/assets/fonts";
 import Link from "@/components/shared/LocalizedLink";
 import { FadeInOnLoad } from "@/components/shared/motion/GsapMotion";
 import { buttonVariants } from "@/components/ui/button";
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Page Not Found | Obrive",

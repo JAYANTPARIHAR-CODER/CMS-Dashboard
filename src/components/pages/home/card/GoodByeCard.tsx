@@ -21,7 +21,8 @@ const GoodByeCard = () => {
       <div className="bg-gradient overflow-hidden relative flex flex-col max-sm:-space-y-10 justify-between w-full sm:min-w-[1238px] rounded-xl min-h-[250px] sm:min-h-[300px] md:min-h-[361px]">
         <div className="flex px-4 sm:px-10 py-6 sm:py-6 flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
           <h2 className={`${FONTS.microgrammaBold.className} text-md`}>
-             <Translate text="FREE TO IMAGINE. BUILT TO EXPERIENCE" /> </h2>
+            <Translate text="FREE TO IMAGINE. BUILT TO EXPERIENCE" />{" "}
+          </h2>
           <FadeInOnView delay={0.2}>
             <AnimatedButton
               size={"lg"}
@@ -29,7 +30,8 @@ const GoodByeCard = () => {
               iconSize={16}
               arrowColor="primary"
             >
-               <Translate text="#FreeToImagine" /> </AnimatedButton>
+              <Translate text="#FreeToImagine" />{" "}
+            </AnimatedButton>
           </FadeInOnView>
         </div>
         <div className="flex flex-col gap-10 sm:flex-row justify-between">
@@ -38,7 +40,8 @@ const GoodByeCard = () => {
           </div>
           <div>
             <p className="text-start md:text-end text-xs w-full px-4 sm:px-10 py-6 max-w-full md:max-w-[500px] mt-2 md:mt-6 leading-6">
-               <Translate text="Technology should feel less like software—and more like reality. Obrive combines strategy, design, engineering and immersive technology to build experiences that work in the real world. Don't limit your business to what technology can do today. Imagine what's possible when the physical and digital worlds work together." /> </p>
+              <Translate text="Technology should feel less like software—and more like reality. Obrive combines strategy, design, engineering and immersive technology to build experiences that work in the real world. Don't limit your business to what technology can do today. Imagine what's possible when the physical and digital worlds work together." />{" "}
+            </p>
           </div>
 
           <div className="sm:hidden w-full px-4 mt-4">

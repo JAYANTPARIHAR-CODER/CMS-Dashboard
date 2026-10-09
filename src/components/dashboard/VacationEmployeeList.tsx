@@ -57,7 +57,8 @@ export default function VacationEmployeeList({
                     Pending
                   </span>
                   <span className="text-lg font-black text-amber-500">
-                    {employee.leaves?.filter(l => l.status === "pending").length || 0}
+                    {employee.leaves?.filter((l) => l.status === "pending")
+                      .length || 0}
                   </span>
                 </div>
                 <div className="flex flex-col items-center min-w-[80px]">

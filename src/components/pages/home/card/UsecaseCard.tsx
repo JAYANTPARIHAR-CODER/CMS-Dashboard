@@ -1,8 +1,8 @@
 import FONTS from "@/assets/fonts";
 import AnimatedButton from "@/components/shared/buttons/AnimatedButton";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import type { HomeCard } from "@/constants/pages/home/home-card";
-import Translate from "@/components/shared/Translate";
 
 export default function UsecaseCard({
   title,
@@ -36,7 +36,9 @@ export default function UsecaseCard({
         >
           <Translate text={title} />
         </h3>
-        <p className="text-xs sm:text-sm text-primary/80"><Translate text={description} /></p>
+        <p className="text-xs sm:text-sm text-primary/80">
+          <Translate text={description} />
+        </p>
         <AnimatedButton
           asChild
           size={"lg"}
@@ -45,7 +47,8 @@ export default function UsecaseCard({
           href={url}
           aria-label={`Learn more about ${title}`}
         >
-           <Translate text="Learn More" /> </AnimatedButton>
+          <Translate text="Learn More" />{" "}
+        </AnimatedButton>
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createCompanyInfoMDXComponents } from "@/components/pages/company-info/CompanyInfoMDXComponents";
 import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemplate";
-import { headers } from "next/headers";
-import { type LanguageCode } from "@/config/languages";
+import type { LanguageCode } from "@/config/languages";
 import {
   getAllCompanyInfoSlugs,
   getCompanyInfoBySlug,
@@ -32,7 +32,8 @@ export async function generateMetadata({
 }: SupportPageProps): Promise<Metadata> {
   const { slug } = await params;
   const headerList = await headers();
-  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const language =
+    (headerList.get("x-obrive-language") as LanguageCode) || "en";
   const supportDoc = await getCompanyInfoBySlug(slug, "support", language);
 
   if (!supportDoc) {
@@ -79,7 +80,8 @@ export async function generateMetadata({
 
 export default async function SupportPage({ params }: SupportPageProps) {
   const headerList = await headers();
-  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const language =
+    (headerList.get("x-obrive-language") as LanguageCode) || "en";
 
   const { slug } = await params;
   const supportDoc = await getCompanyInfoBySlug(slug, "support", language);

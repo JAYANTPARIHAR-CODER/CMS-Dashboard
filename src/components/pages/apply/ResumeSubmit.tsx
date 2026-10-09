@@ -3,8 +3,8 @@
 import type React from "react";
 import { useState } from "react";
 import FONTS from "@/assets/fonts";
-import { Input } from "@/components/ui/input";
 import Translate from "@/components/shared/Translate";
+import { Input } from "@/components/ui/input";
 
 const ResumeSubmit = ({
   props,
@@ -38,7 +38,8 @@ const ResumeSubmit = ({
         <h2
           className={`text-3xl ${FONTS.microgrammaBold.className} text-[#074139] mb-8`}
         >
-           <Translate text="Upload your resume..." /> </h2>
+          <Translate text="Upload your resume..." />{" "}
+        </h2>
 
         <label
           htmlFor="resume"
@@ -83,10 +84,16 @@ const ResumeSubmit = ({
           </svg>
 
           <p className="text-[#020303] text-sm">
-             <Translate text="Drag and drop your" /> {" "}
-            <span className={`${FONTS.microgrammaBold.className}`}> <Translate text="resume" /> </span>{" "}
-             <Translate text="(PDF or Word document) into this box or click to select a file to
-                                  upload." /> </p>
+            <Translate text="Drag and drop your" />{" "}
+            <span className={`${FONTS.microgrammaBold.className}`}>
+              {" "}
+              <Translate text="resume" />{" "}
+            </span>{" "}
+            <Translate
+              text="(PDF or Word document) into this box or click to select a file to
+                                  upload."
+            />{" "}
+          </p>
           <Input
             id="resume"
             type="file"

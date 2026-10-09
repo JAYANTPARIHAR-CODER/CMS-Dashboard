@@ -30,7 +30,9 @@ export default function BusinessBenefitsCard({
               >
                 <Translate text={item.title} />
               </h3>
-              <p className="text-xs max-w-md leading-5"><Translate text={item.description} /></p>
+              <p className="text-xs max-w-md leading-5">
+                <Translate text={item.description} />
+              </p>
             </div>
           );
         })}
@@ -44,7 +46,9 @@ export default function BusinessBenefitsCard({
                 height={ICONS_META.QUOTE_ICON.height}
                 className="w-13 h-13"
               />
-              <p className="text-[14px] max-sm:text-[10px]"><Translate text={bottomNote} /></p>
+              <p className="text-[14px] max-sm:text-[10px]">
+                <Translate text={bottomNote} />
+              </p>
             </div>
           </div>
         ) : null}

@@ -1,6 +1,6 @@
-import Translate from "@/components/shared/Translate";
 import FONTS from "@/assets/fonts";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
+import Translate from "@/components/shared/Translate";
 
 export default function CheckoutHero() {
   return (

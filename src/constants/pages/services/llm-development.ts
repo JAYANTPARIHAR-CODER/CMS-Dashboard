@@ -7,7 +7,10 @@ export const LLM_DEVELOPMENT_HERO = {
     "Build intelligent applications that understand language, retrieve knowledge, generate useful responses and automate complex workflows with Large Language Models. Obrive designs and develops LLM-powered solutions for businesses looking to integrate generative AI into products, platforms and enterprise workflows.",
   description2:
     "From LLM application development and RAG systems to AI assistants, intelligent search, document intelligence and enterprise automation, we build practical solutions around real business requirements. We combine AI strategy, software engineering, data architecture, model integration, retrieval systems and user experience to turn large language models into reliable business applications.",
-  ctaButtons: { primary: "Talk to an LLM Expert", secondary: "SCHEDULE A DEMO" },
+  ctaButtons: {
+    primary: "Talk to an LLM Expert",
+    secondary: "SCHEDULE A DEMO",
+  },
 };
 
 export const LLM_DEVELOPMENT_KEY_BENEFITS = [
@@ -58,13 +61,15 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
     id: "our-llm-services",
     title: "Our LLM Services",
     subtitle: "",
-    description: "Our LLM capabilities cover strategy, application development, RAG, AI agents, model integration, fine-tuning, prompt engineering, enterprise knowledge systems, document intelligence, AI search, automation, evaluation and production deployment.",
+    description:
+      "Our LLM capabilities cover strategy, application development, RAG, AI agents, model integration, fine-tuning, prompt engineering, enterprise knowledge systems, document intelligence, AI search, automation, evaluation and production deployment.",
     label: "",
     items: [],
     subSections: [
       {
         title: "LLM Strategy & Consulting",
-        description: "Every successful LLM project starts with the right problem, architecture and success criteria. We turn business requirements into a practical LLM adoption strategy.",
+        description:
+          "Every successful LLM project starts with the right problem, architecture and success criteria. We turn business requirements into a practical LLM adoption strategy.",
         items: [
           "AI use-case discovery",
           "LLM readiness assessment",
@@ -74,12 +79,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Cost and latency planning",
           "Security and privacy considerations",
           "Build-versus-buy analysis",
-          "Implementation roadmap"
-        ]
+          "Implementation roadmap",
+        ],
       },
       {
         title: "LLM Application Development",
-        description: "We develop custom applications that use language models to deliver intelligent user and employee experiences, integrating LLM capabilities into web, mobile and enterprise applications.",
+        description:
+          "We develop custom applications that use language models to deliver intelligent user and employee experiences, integrating LLM capabilities into web, mobile and enterprise applications.",
         items: [
           "AI assistants",
           "Conversational applications",
@@ -89,12 +95,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Knowledge assistants",
           "Customer support AI",
           "Internal productivity tools",
-          "AI-powered SaaS features"
-        ]
+          "AI-powered SaaS features",
+        ],
       },
       {
         title: "Retrieval-Augmented Generation (RAG)",
-        description: "RAG enables an LLM application to retrieve relevant information from approved knowledge sources before generating a response. We design RAG architectures for grounded, context-aware enterprise applications.",
+        description:
+          "RAG enables an LLM application to retrieve relevant information from approved knowledge sources before generating a response. We design RAG architectures for grounded, context-aware enterprise applications.",
         items: [
           "Document ingestion",
           "Chunking strategies",
@@ -105,12 +112,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Knowledge bases",
           "Source attribution",
           "Retrieval evaluation",
-          "Context optimization"
-        ]
+          "Context optimization",
+        ],
       },
       {
         title: "AI Agent Development",
-        description: "AI agents can combine language models with tools, APIs, business systems and workflows to complete multi-step tasks. We build agents around clearly defined tasks, controls and measurable outcomes.",
+        description:
+          "AI agents can combine language models with tools, APIs, business systems and workflows to complete multi-step tasks. We build agents around clearly defined tasks, controls and measurable outcomes.",
         items: [
           "Agent architecture",
           "Tool calling",
@@ -121,12 +129,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Human-in-the-loop workflows",
           "Permission controls",
           "Agent evaluation",
-          "Monitoring"
-        ]
+          "Monitoring",
+        ],
       },
       {
         title: "LLM Integration",
-        description: "We integrate leading language-model capabilities into existing products and platforms according to performance, cost, privacy and product requirements.",
+        description:
+          "We integrate leading language-model capabilities into existing products and platforms according to performance, cost, privacy and product requirements.",
         items: [
           "Model API integration",
           "Cloud AI platforms",
@@ -136,12 +145,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Fallback strategies",
           "Streaming responses",
           "Context management",
-          "Authentication and access control"
-        ]
+          "Authentication and access control",
+        ],
       },
       {
         title: "Fine-Tuning & Model Adaptation",
-        description: "Where appropriate, model adaptation can improve performance for specific tasks, terminology, formats or domain requirements.",
+        description:
+          "Where appropriate, model adaptation can improve performance for specific tasks, terminology, formats or domain requirements.",
         items: [
           "Dataset preparation",
           "Instruction tuning",
@@ -150,12 +160,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Evaluation datasets",
           "Model comparison",
           "Inference optimization",
-          "Version management"
-        ]
+          "Version management",
+        ],
       },
       {
         title: "Prompt Engineering",
-        description: "Well-designed prompts help applications provide consistent outputs for defined tasks. We develop reusable prompt strategies and evaluate them against real application requirements.",
+        description:
+          "Well-designed prompts help applications provide consistent outputs for defined tasks. We develop reusable prompt strategies and evaluate them against real application requirements.",
         items: [
           "System prompts",
           "Task prompts",
@@ -165,12 +176,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Context management",
           "Prompt testing",
           "Prompt versioning",
-          "Failure handling"
-        ]
+          "Failure handling",
+        ],
       },
       {
         title: "Enterprise Knowledge AI",
-        description: "Organizations hold valuable knowledge across documents and internal systems. We build controlled AI experiences around business knowledge and information access requirements.",
+        description:
+          "Organizations hold valuable knowledge across documents and internal systems. We build controlled AI experiences around business knowledge and information access requirements.",
         items: [
           "Enterprise knowledge assistants",
           "Policy assistants",
@@ -179,12 +191,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Document Q&A",
           "Knowledge search",
           "Cross-document reasoning",
-          "Permission-aware retrieval"
-        ]
+          "Permission-aware retrieval",
+        ],
       },
       {
         title: "Document Intelligence",
-        description: "LLMs can be combined with document processing to analyze large volumes of unstructured information. We design document workflows that connect extraction, reasoning and downstream business actions.",
+        description:
+          "LLMs can be combined with document processing to analyze large volumes of unstructured information. We design document workflows that connect extraction, reasoning and downstream business actions.",
         items: [
           "Document extraction",
           "Classification",
@@ -194,12 +207,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Report analysis",
           "Invoice and form processing",
           "Document comparison",
-          "Structured output generation"
-        ]
+          "Structured output generation",
+        ],
       },
       {
         title: "LLM-Powered Search",
-        description: "Traditional keyword search can struggle with natural-language questions and complex information needs. We build search experiences that help users find and understand relevant information faster.",
+        description:
+          "Traditional keyword search can struggle with natural-language questions and complex information needs. We build search experiences that help users find and understand relevant information faster.",
         items: [
           "Semantic search",
           "Conversational search",
@@ -208,12 +222,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Query rewriting",
           "Result summarization",
           "Source attribution",
-          "Enterprise search"
-        ]
+          "Enterprise search",
+        ],
       },
       {
         title: "LLM Automation",
-        description: "We identify repetitive language-intensive tasks where LLMs can support employees and workflows, connecting LLM capabilities with existing applications.",
+        description:
+          "We identify repetitive language-intensive tasks where LLMs can support employees and workflows, connecting LLM capabilities with existing applications.",
         items: [
           "Email automation",
           "Content classification",
@@ -222,12 +237,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Report generation",
           "Knowledge extraction",
           "Workflow routing",
-          "Customer communication"
-        ]
+          "Customer communication",
+        ],
       },
       {
         title: "LLM Evaluation & Optimization",
-        description: "AI applications need continuous evaluation rather than one-time testing. We create evaluation frameworks that help teams understand where an LLM application succeeds and where it needs improvement.",
+        description:
+          "AI applications need continuous evaluation rather than one-time testing. We create evaluation frameworks that help teams understand where an LLM application succeeds and where it needs improvement.",
         items: [
           "Response quality",
           "Groundedness",
@@ -238,12 +254,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Token usage",
           "Cost monitoring",
           "Safety testing",
-          "Regression testing"
-        ]
+          "Regression testing",
+        ],
       },
       {
         title: "AI Security & Governance",
-        description: "Enterprise AI requires appropriate controls around data, access, model usage and application behavior. We incorporate security and governance requirements into the architecture.",
+        description:
+          "Enterprise AI requires appropriate controls around data, access, model usage and application behavior. We incorporate security and governance requirements into the architecture.",
         items: [
           "Access controls",
           "Data handling",
@@ -253,12 +270,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Audit logging",
           "Model governance",
           "Human review",
-          "Usage monitoring"
-        ]
+          "Usage monitoring",
+        ],
       },
       {
         title: "Multimodal LLM Applications",
-        description: "Modern AI applications can work across more than text. We design multimodal experiences where the use case benefits from combining language with visual or document inputs.",
+        description:
+          "Modern AI applications can work across more than text. We design multimodal experiences where the use case benefits from combining language with visual or document inputs.",
         items: [
           "Image understanding",
           "Document vision",
@@ -266,12 +284,13 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Product analysis",
           "Multimodal assistants",
           "Image-to-text workflows",
-          "Structured extraction"
-        ]
+          "Structured extraction",
+        ],
       },
       {
         title: "LLM Deployment & MLOps",
-        description: "Production AI requires reliable infrastructure, monitoring and controlled deployment. We help teams operate LLM applications reliably as usage grows.",
+        description:
+          "Production AI requires reliable infrastructure, monitoring and controlled deployment. We help teams operate LLM applications reliably as usage grows.",
         items: [
           "Cloud deployment",
           "API architecture",
@@ -282,9 +301,9 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
           "Version control",
           "Model monitoring",
           "Cost monitoring",
-          "Performance optimization"
-        ]
-      }
+          "Performance optimization",
+        ],
+      },
     ],
     footer: "",
   },
@@ -300,10 +319,10 @@ export const LLM_DEVELOPMENT_SERVICE_SECTIONS = [
       "Production Focus: Design for reliability, monitoring, security, scalability and operational cost.",
       "Model Flexibility: Select models and architectures according to the specific requirements of the use case.",
       "Data-Aware Architecture: Connect AI applications to relevant enterprise information.",
-      "Scalable AI Foundation: Build architectures that can evolve as models, data, users and business requirements change."
+      "Scalable AI Foundation: Build architectures that can evolve as models, data, users and business requirements change.",
     ],
     footer: "",
-  }
+  },
 ];
 
 export const LLM_DEVELOPMENT_PROCESS_STEPS = [
@@ -348,20 +367,22 @@ export const LLM_DEVELOPMENT_PROCESS_STEPS = [
     title: "Deploy & Optimize",
     description:
       "Launch, monitor and continuously improve the system as usage and requirements evolve.",
-  }
+  },
 ];
 
 export const LLM_DEVELOPMENT_INDUSTRIES = [
   {
     id: "technology-saas",
     title: "Technology & SaaS",
-    description: "Integrate LLM features into existing products, SaaS platforms, and technology solutions."
+    description:
+      "Integrate LLM features into existing products, SaaS platforms, and technology solutions.",
   },
   {
     id: "financial-professional-services",
     title: "Financial & Professional Services",
-    description: "Build document intelligence, knowledge assistants, and automated workflows securely."
-  }
+    description:
+      "Build document intelligence, knowledge assistants, and automated workflows securely.",
+  },
 ];
 
 export const LLM_DEVELOPMENT_INDUSTRIES_CONTENT: SolutionIndustriesContent = {
@@ -376,7 +397,8 @@ export const LLM_DEVELOPMENT_INDUSTRIES_CONTENT: SolutionIndustriesContent = {
   globalDelivery: {
     title: "Global LLM Delivery",
     subtitle: "",
-    description: "We deploy scalable AI solutions across international markets.",
+    description:
+      "We deploy scalable AI solutions across international markets.",
     items: [],
   },
   technologyCapabilities: {
@@ -390,7 +412,7 @@ export const LLM_DEVELOPMENT_INDUSTRIES_CONTENT: SolutionIndustriesContent = {
       "Prompt Engineering",
       "Enterprise Integration",
       "Document Intelligence",
-      "MLOps & Deployment"
+      "MLOps & Deployment",
     ],
   },
   footerText: "Build AI That Understands Your Business.",
@@ -402,55 +424,65 @@ export const LLM_DEVELOPMENT_FAQS = [
     items: [
       {
         question: "What is an LLM?",
-        answer: "A Large Language Model (LLM) is an AI model trained on large amounts of data to understand and generate language. LLMs can power applications such as assistants, search, summarization, content generation, document analysis and workflow automation."
+        answer:
+          "A Large Language Model (LLM) is an AI model trained on large amounts of data to understand and generate language. LLMs can power applications such as assistants, search, summarization, content generation, document analysis and workflow automation.",
       },
       {
         question: "What is LLM development?",
-        answer: "LLM development involves designing and building applications that use large language models, including model integration, prompting, retrieval, data pipelines, application logic, evaluation, security and deployment."
-      }
-    ]
+        answer:
+          "LLM development involves designing and building applications that use large language models, including model integration, prompting, retrieval, data pipelines, application logic, evaluation, security and deployment.",
+      },
+    ],
   },
   {
     title: "Capabilities & Integrations",
     items: [
       {
         question: "What is RAG and why is it useful?",
-        answer: "Retrieval-Augmented Generation (RAG) connects an LLM application to relevant external information so responses can be grounded in approved knowledge sources. It is useful when an application needs access to private, current or domain-specific information."
+        answer:
+          "Retrieval-Augmented Generation (RAG) connects an LLM application to relevant external information so responses can be grounded in approved knowledge sources. It is useful when an application needs access to private, current or domain-specific information.",
       },
       {
         question: "Does every LLM application require fine-tuning?",
-        answer: "No. Many applications can achieve strong results through prompt engineering, retrieval, tool integration and good application architecture. Fine-tuning should be considered when there is a clear performance requirement that these approaches cannot address efficiently."
+        answer:
+          "No. Many applications can achieve strong results through prompt engineering, retrieval, tool integration and good application architecture. Fine-tuning should be considered when there is a clear performance requirement that these approaches cannot address efficiently.",
       },
       {
         question: "Can Obrive integrate LLMs into an existing application?",
-        answer: "Yes. Obrive can integrate language-model capabilities into web, mobile, SaaS and enterprise applications through APIs, model platforms and custom AI architectures."
+        answer:
+          "Yes. Obrive can integrate language-model capabilities into web, mobile, SaaS and enterprise applications through APIs, model platforms and custom AI architectures.",
       },
       {
         question: "Can LLMs work with company documents?",
-        answer: "Yes. RAG and document-intelligence architectures can allow applications to retrieve and reason over approved business documents and knowledge sources, subject to the appropriate access, privacy and security controls."
+        answer:
+          "Yes. RAG and document-intelligence architectures can allow applications to retrieve and reason over approved business documents and knowledge sources, subject to the appropriate access, privacy and security controls.",
       },
       {
         question: "Can Obrive build AI agents?",
-        answer: "Yes. Obrive develops AI agent architectures that can use tools, APIs and workflows to perform defined tasks with appropriate controls and human oversight."
-      }
-    ]
+        answer:
+          "Yes. Obrive develops AI agent architectures that can use tools, APIs and workflows to perform defined tasks with appropriate controls and human oversight.",
+      },
+    ],
   },
   {
     title: "Evaluation & Timelines",
     items: [
       {
         question: "How do you evaluate an LLM application?",
-        answer: "Evaluation can include response quality, groundedness, factuality, retrieval quality, task completion, latency, cost, safety and regression testing against representative use cases."
+        answer:
+          "Evaluation can include response quality, groundedness, factuality, retrieval quality, task completion, latency, cost, safety and regression testing against representative use cases.",
       },
       {
         question: "How long does LLM development take?",
-        answer: "Timelines vary by scope, data readiness, integrations and product complexity. A focused proof of concept can be developed before moving into production engineering and scale."
-      }
-    ]
-  }
+        answer:
+          "Timelines vary by scope, data readiness, integrations and product complexity. A focused proof of concept can be developed before moving into production engineering and scale.",
+      },
+    ],
+  },
 ];
 
 export const LLM_DEVELOPMENT_FAQS_META = {
   title: "Frequently Asked Questions",
-  description: "Find answers to common questions about our LLM development services."
+  description:
+    "Find answers to common questions about our LLM development services.",
 };

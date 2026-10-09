@@ -34,7 +34,9 @@ export default function EmployeesList(_props: EmployeesListProps) {
     description: "",
     type: "info",
   });
-  const [groupBy, setGroupBy] = useState<"none" | "department" | "job_title">("none");
+  const [groupBy, setGroupBy] = useState<"none" | "department" | "job_title">(
+    "none",
+  );
   const [currentUserRole, setCurrentUserRole] = useState<string>("");
 
   const fetchCurrentUser = useCallback(async () => {
@@ -177,9 +179,12 @@ export default function EmployeesList(_props: EmployeesListProps) {
 
   const handleImpersonate = async (employee: Employee) => {
     try {
-      const response = await apiFetch(`/supervisor/employees/${employee.id}/impersonate`, {
-        method: "POST",
-      });
+      const response = await apiFetch(
+        `/supervisor/employees/${employee.id}/impersonate`,
+        {
+          method: "POST",
+        },
+      );
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -192,7 +197,8 @@ export default function EmployeesList(_props: EmployeesListProps) {
       setAlertConfig({
         isOpen: true,
         title: "Impersonation Failed",
-        description: error instanceof Error ? error.message : "Failed to impersonate",
+        description:
+          error instanceof Error ? error.message : "Failed to impersonate",
         type: "error",
       });
     }
@@ -230,7 +236,7 @@ export default function EmployeesList(_props: EmployeesListProps) {
         </div>
 
         <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
-          {currentUserRole === 'super_admin' && (
+          {currentUserRole === "super_admin" && (
             <button
               type="button"
               onClick={() => handleImpersonate(employee)}
@@ -267,16 +273,20 @@ export default function EmployeesList(_props: EmployeesListProps) {
 
   const getGroupedEmployees = () => {
     if (groupBy === "none") return { "All Employees": employees };
-    
-    return employees.reduce((groups, emp) => {
-      let groupKey = "Uncategorized";
-      if (groupBy === "department" && emp.department) groupKey = emp.department;
-      if (groupBy === "job_title" && emp.job_title) groupKey = emp.job_title;
-      
-      if (!groups[groupKey]) groups[groupKey] = [];
-      groups[groupKey].push(emp);
-      return groups;
-    }, {} as Record<string, Employee[]>);
+
+    return employees.reduce(
+      (groups, emp) => {
+        let groupKey = "Uncategorized";
+        if (groupBy === "department" && emp.department)
+          groupKey = emp.department;
+        if (groupBy === "job_title" && emp.job_title) groupKey = emp.job_title;
+
+        if (!groups[groupKey]) groups[groupKey] = [];
+        groups[groupKey].push(emp);
+        return groups;
+      },
+      {} as Record<string, Employee[]>,
+    );
   };
 
   const groupedData = getGroupedEmployees();
@@ -291,14 +301,14 @@ export default function EmployeesList(_props: EmployeesListProps) {
             <h2 className="text-lg font-bold text-[#1a472a]">Team Members</h2>
           </div>
           <p className="text-sm text-gray-600">
-            {employees.length} employee{employees.length !== 1 ? "s" : ""} in your
-            team
+            {employees.length} employee{employees.length !== 1 ? "s" : ""} in
+            your team
           </p>
         </div>
-        
+
         <div className="flex items-center gap-2">
           <label className="text-xs font-bold text-[#1a472a]">Group By:</label>
-          <select 
+          <select
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value as any)}
             className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-[#1a472a]/20 bg-white text-gray-700"
@@ -331,7 +341,10 @@ export default function EmployeesList(_props: EmployeesListProps) {
             <div key={groupName} className="space-y-3">
               {groupBy !== "none" && (
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
-                  {groupName} <span className="ms-2 bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{groupEmployees.length}</span>
+                  {groupName}{" "}
+                  <span className="ms-2 bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                    {groupEmployees.length}
+                  </span>
                 </h3>
               )}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">

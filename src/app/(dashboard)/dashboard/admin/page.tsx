@@ -18,12 +18,12 @@ import Calender from "@/components/dashboard/Calender";
 import Sidebar from "@/components/dashboard/Sidebar";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
-import { useDashboardData } from "../useDashboardData";
 import Header from "../employee/components/Header";
 import NearestEvents from "../employee/components/NearestEvents";
 import Projects from "../employee/components/Projects";
 import WorkloadSection from "../employee/components/WorkloadSection";
 import Notes from "../employee/sections/Notes";
+import { useDashboardData } from "../useDashboardData";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +52,9 @@ export default function AdminDashboard() {
 
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
-  const [departmentUsers, setDepartmentUsers] = useState<Record<string, any[]>>({});
+  const [departmentUsers, setDepartmentUsers] = useState<Record<string, any[]>>(
+    {},
+  );
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
@@ -174,7 +176,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* Header */}
-        <Header userName={user?.name || "Admin"} activeSection={activeSection} />
+        <Header
+          userName={user?.name || "Admin"}
+          activeSection={activeSection}
+        />
 
         {/* DASHBOARD SECTION */}
         {activeSection === "dashboard" && (
@@ -187,7 +192,6 @@ export default function AdminDashboard() {
             {/* Center */}
             <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <div className="flex-1 overflow-y-auto p-4 pb-36 scrollbar-hide w-full space-y-5">
-
                 {/* Stat Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {statCards.map((card) => (
@@ -195,7 +199,9 @@ export default function AdminDashboard() {
                       key={card.label}
                       className="rounded-2xl bg-white border border-slate-100 shadow-sm p-4 flex flex-col gap-2"
                     >
-                      <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.bg}`}>
+                      <div
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.bg}`}
+                      >
                         <card.icon className={`h-4 w-4 ${card.color}`} />
                       </div>
                       <p className="text-2xl font-bold text-[#073933]">
@@ -205,7 +211,9 @@ export default function AdminDashboard() {
                           card.value
                         )}
                       </p>
-                      <p className="text-xs text-slate-500 font-medium">{card.label}</p>
+                      <p className="text-xs text-slate-500 font-medium">
+                        {card.label}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -234,9 +242,11 @@ export default function AdminDashboard() {
                                   (members.length /
                                     Math.max(
                                       1,
-                                      Math.max(...deptEntries.map(([, m]) => m.length))
+                                      Math.max(
+                                        ...deptEntries.map(([, m]) => m.length),
+                                      ),
                                     )) *
-                                    100
+                                    100,
                                 )}%`,
                               }}
                             />
@@ -267,7 +277,10 @@ export default function AdminDashboard() {
                         </thead>
                         <tbody className="divide-y divide-slate-50">
                           {stats.recentLogs.map((log: any, i: number) => (
-                            <tr key={i} className="hover:bg-[#F4F9FD]/60 transition">
+                            <tr
+                              key={i}
+                              className="hover:bg-[#F4F9FD]/60 transition"
+                            >
                               <td className="py-2 font-medium text-[#073933]">
                                 {log.user?.email || "—"}
                               </td>
@@ -304,7 +317,10 @@ export default function AdminDashboard() {
                   </span>
                 </div>
                 <div className="flex-1 overflow-y-auto p-3 scrollbar-hide">
-                  <NearestEvents events={events} setActiveSection={setActiveSection} />
+                  <NearestEvents
+                    events={events}
+                    setActiveSection={setActiveSection}
+                  />
                 </div>
               </div>
             </div>
@@ -333,36 +349,51 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
-                    {deptEntries.flatMap(([, members]) => members).map((u: any) => (
-                      <tr key={u.id} className="hover:bg-[#F4F9FD]/60 transition">
-                        <td className="py-3 ps-2">
-                          <div className="flex items-center gap-2">
-                            <div className="h-7 w-7 rounded-full bg-[#eef7ff] text-[#073933] flex items-center justify-center font-bold text-xs border border-slate-200 overflow-hidden">
-                              {u.avatar_url ? (
-                                <img src={u.avatar_url} alt={u.name} className="h-full w-full object-cover" />
-                              ) : (
-                                (u.name || "?").charAt(0).toUpperCase()
-                              )}
+                    {deptEntries
+                      .flatMap(([, members]) => members)
+                      .map((u: any) => (
+                        <tr
+                          key={u.id}
+                          className="hover:bg-[#F4F9FD]/60 transition"
+                        >
+                          <td className="py-3 ps-2">
+                            <div className="flex items-center gap-2">
+                              <div className="h-7 w-7 rounded-full bg-[#eef7ff] text-[#073933] flex items-center justify-center font-bold text-xs border border-slate-200 overflow-hidden">
+                                {u.avatar_url ? (
+                                  <img
+                                    src={u.avatar_url}
+                                    alt={u.name}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  (u.name || "?").charAt(0).toUpperCase()
+                                )}
+                              </div>
+                              <span className="font-semibold text-[#073933]">
+                                {u.name || "—"}
+                              </span>
                             </div>
-                            <span className="font-semibold text-[#073933]">{u.name || "—"}</span>
-                          </div>
-                        </td>
-                        <td className="py-3 text-slate-500">{u.email}</td>
-                        <td className="py-3 capitalize text-slate-600">{u.role}</td>
-                        <td className="py-3 text-slate-500">{u.department || "—"}</td>
-                        <td className="py-3">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
-                              u.status === "online"
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {u.status || "offline"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="py-3 text-slate-500">{u.email}</td>
+                          <td className="py-3 capitalize text-slate-600">
+                            {u.role}
+                          </td>
+                          <td className="py-3 text-slate-500">
+                            {u.department || "—"}
+                          </td>
+                          <td className="py-3">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
+                                u.status === "online"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-slate-100 text-slate-500"
+                              }`}
+                            >
+                              {u.status || "offline"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -370,7 +401,9 @@ export default function AdminDashboard() {
           </motion.div>
         )}
 
-        {activeSection === "projects" && <Projects projects={projects} variant="projects" />}
+        {activeSection === "projects" && (
+          <Projects projects={projects} variant="projects" />
+        )}
         {activeSection === "calender" && <Calender />}
         {activeSection === "sticky-notes" && <Notes />}
         {activeSection === "messenger" && <Messenger />}

@@ -1,5 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { sendPaymentConfirmationEmails, type OrderData } from "@/lib/email/payment-email";
+import {
+  type OrderData,
+  sendPaymentConfirmationEmails,
+} from "@/lib/email/payment-email";
 
 /**
  * GET /api/payments/test-email
@@ -44,7 +47,7 @@ export async function GET(req: NextRequest) {
         success: false,
         error: "Test email endpoint is disabled.",
       },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -55,7 +58,7 @@ export async function GET(req: NextRequest) {
   if (!suppliedKey || suppliedKey !== testSecret) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -112,14 +115,14 @@ export async function GET(req: NextRequest) {
           totalAmount_inr: "₹90,000",
         },
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Test email error:", error);
     return NextResponse.json(
       { success: false, error: message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

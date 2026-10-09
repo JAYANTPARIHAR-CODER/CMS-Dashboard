@@ -208,32 +208,32 @@ export default function Board({
         }
       >
         {columns.map((col) => {
-            const columnEl = (
-              <Column
-                column={col}
-                tasks={tasks.filter((t: any) => taskColumnId(t) === col.id)}
-                onDrop={handleDrop}
-                onDelete={handleDelete}
-                onDragStart={(task: BoardTask) => setDraggedTask(task)}
-                userId={userId}
-                handleAddCardOpen={
-                  shouldShowAddTask ? handleAddCardOpen : undefined
-                }
-                mode={mode}
-                showLabel={mode !== "tasks"}
-              />
+          const columnEl = (
+            <Column
+              column={col}
+              tasks={tasks.filter((t: any) => taskColumnId(t) === col.id)}
+              onDrop={handleDrop}
+              onDelete={handleDelete}
+              onDragStart={(task: BoardTask) => setDraggedTask(task)}
+              userId={userId}
+              handleAddCardOpen={
+                shouldShowAddTask ? handleAddCardOpen : undefined
+              }
+              mode={mode}
+              showLabel={mode !== "tasks"}
+            />
+          );
+
+          if (mode === "notes") {
+            return (
+              <div key={col.id} className={NOTES_COLUMN_SHELL}>
+                {columnEl}
+              </div>
             );
+          }
 
-            if (mode === "notes") {
-              return (
-                <div key={col.id} className={NOTES_COLUMN_SHELL}>
-                  {columnEl}
-                </div>
-              );
-            }
-
-            return <Fragment key={col.id}>{columnEl}</Fragment>;
-          })}
+          return <Fragment key={col.id}>{columnEl}</Fragment>;
+        })}
       </div>
 
       {mode === "tasks" ? (

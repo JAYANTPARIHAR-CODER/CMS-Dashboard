@@ -5,9 +5,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import FONTS from "@/assets/fonts";
 import { BACKGROUND_IMAGE, BACKGROUND_IMAGE_META } from "@/assets/images";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import { objectiveCardsData } from "@/constants/pages/about/object-frame";
-import Translate from "@/components/shared/Translate";
 import { useIsRTL } from "@/hooks/useIsRTL";
 
 export default function ObjectiveCarousel() {

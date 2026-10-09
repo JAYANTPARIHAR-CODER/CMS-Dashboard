@@ -1,15 +1,13 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import FONTS from "@/assets/fonts";
 import AnimatedButton from "@/components/shared/buttons/AnimatedButton";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
 import { FadeInOnView } from "@/components/shared/motion/GsapMotion";
+import Translate from "@/components/shared/Translate";
 import { PRICING_STREAMS } from "@/constants/pages/pricingData";
 import { useCountry } from "@/context/CountryContext";
-import { useEffect } from "react";
-
 
 const EXCHANGE_RATES: Record<string, number> = {
   USD: 1,
@@ -21,7 +19,7 @@ const EXCHANGE_RATES: Record<string, number> = {
   SAR: 3.75,
   QAR: 3.64,
   BHD: 0.38,
-  CHF: 0.90,
+  CHF: 0.9,
   SEK: 10.5,
   SGD: 1.35,
   AUD: 1.53,
@@ -58,7 +56,7 @@ export default function PricingSection() {
         maximumFractionDigits: 0,
       }).format(pkg.priceUSD);
     }
-    
+
     // If it's INR, use the hardcoded INR price.
     if (userCurrency === "INR") {
       return new Intl.NumberFormat("en-IN", {
@@ -67,11 +65,11 @@ export default function PricingSection() {
         maximumFractionDigits: 0,
       }).format(pkg.priceINR);
     }
-    
+
     // Otherwise calculate dynamically from USD
     const rate = EXCHANGE_RATES[userCurrency] || 1;
     const localValue = pkg.priceUSD * rate;
-    
+
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: userCurrency,
@@ -218,8 +216,7 @@ export default function PricingSection() {
                             suppressHydrationWarning
                             className="text-primary/50 text-xs mt-1"
                           >
-                            ≈{" "}
-                            {formatCurrency(pkg, !showUSD)}
+                            ≈ {formatCurrency(pkg, !showUSD)}
                             {pkg.isMonthly && "/mo"}
                           </div>
                         </div>

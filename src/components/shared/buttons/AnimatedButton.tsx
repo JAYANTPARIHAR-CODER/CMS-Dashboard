@@ -53,7 +53,7 @@ export default function AnimatedButton({
             height: iconSize,
           }}
         >
-          <RightAnimateIcon aria-hidden="true" color={arrowColor}  />
+          <RightAnimateIcon aria-hidden="true" color={arrowColor} />
         </span>
       )}
 
@@ -70,7 +70,7 @@ export default function AnimatedButton({
             marginInlineStart: 8,
           }}
         >
-          <RightAnimateIcon aria-hidden="true" color={arrowColor}  />
+          <RightAnimateIcon aria-hidden="true" color={arrowColor} />
         </span>
       )}
     </span>

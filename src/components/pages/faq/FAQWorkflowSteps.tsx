@@ -39,7 +39,9 @@ export default function FAQWorkflowSteps({
                 onClick={() => handleScrollToSection(targetId)}
                 aria-label={`Jump to ${step}`}
               >
-                <span><Translate text={step} /></span>
+                <span>
+                  <Translate text={step} />
+                </span>
               </button>
             );
           })}

@@ -130,9 +130,11 @@ export function StaggerTiltLeftOnView({
 
     const items = Array.from(el.children) as HTMLElement[];
     const ctx = gsap.context(() => {
-      const isRTL = typeof window !== 'undefined' && window.getComputedStyle(el).direction === 'rtl';
+      const isRTL =
+        typeof window !== "undefined" &&
+        window.getComputedStyle(el).direction === "rtl";
       const dirMultiplier = isRTL ? -1 : 1;
-      
+
       // prepare transform origin for a subtle pivot effect
       gsap.set(items, {
         transformOrigin: isRTL ? "right center" : "left center",
@@ -187,9 +189,11 @@ export function StaggerTiltBottomLeftOnScroll({
 
     const items = Array.from(el.children) as HTMLElement[];
     const ctx = gsap.context(() => {
-      const isRTL = typeof window !== 'undefined' && window.getComputedStyle(el).direction === 'rtl';
+      const isRTL =
+        typeof window !== "undefined" &&
+        window.getComputedStyle(el).direction === "rtl";
       const dirMultiplier = isRTL ? -1 : 1;
-      
+
       items.forEach((item, _index) => {
         gsap.set(item, {
           transformOrigin: isRTL ? "right bottom" : "left bottom",
@@ -393,9 +397,11 @@ export function StaggerSlideInCards({
     >();
 
     const ctx = gsap.context(() => {
-      const isRTL = typeof window !== 'undefined' && window.getComputedStyle(el).direction === 'rtl';
+      const isRTL =
+        typeof window !== "undefined" &&
+        window.getComputedStyle(el).direction === "rtl";
       const dirMultiplier = isRTL ? -1 : 1;
-      
+
       // set initial state for all cards
       gsap.set(cards, {
         transformOrigin: "center center",

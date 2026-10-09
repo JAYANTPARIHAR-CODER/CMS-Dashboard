@@ -1,5 +1,9 @@
-import { getBrevoClient, getSenderConfig, getNotificationConfig } from "./brevo";
 import { RATE_CONFIG } from "../payments/calculation";
+import {
+  getBrevoClient,
+  getNotificationConfig,
+  getSenderConfig,
+} from "./brevo";
 
 export interface OrderData {
   razorpayOrderId: string;
@@ -60,14 +64,13 @@ function buildBreakdownRows(orderData: OrderData) {
       ? `GST on Service (exempt per configured policy)`
       : `GST on Service (${RATE_CONFIG.serviceGstPct}%)`;
 
-  const gstinRow =
-    orderData.gstin
-      ? `
+  const gstinRow = orderData.gstin
+    ? `
     <tr>
       <td style="padding:10px;border:1px solid #eef7ff;"><strong>GSTIN:</strong></td>
       <td style="padding:10px;border:1px solid #eef7ff;">${orderData.gstin}</td>
     </tr>`
-      : "";
+    : "";
 
   return `
     <tr>
@@ -159,7 +162,9 @@ export const sendPaymentConfirmationEmails = async (orderData: OrderData) => {
         ],
         replyTo: { email: notification.email, name: "Obrive Support" },
       });
-      console.log(`Payment confirmation email sent to ${orderData.customerEmail}`);
+      console.log(
+        `Payment confirmation email sent to ${orderData.customerEmail}`,
+      );
     }
 
     // 2. Admin notification email
@@ -212,6 +217,9 @@ export const sendPaymentConfirmationEmails = async (orderData: OrderData) => {
     });
     console.log(`Admin payment notification sent to ${notification.email}`);
   } catch (error) {
-    console.error("Error sending payment confirmation emails via Brevo:", error);
+    console.error(
+      "Error sending payment confirmation emails via Brevo:",
+      error,
+    );
   }
 };

@@ -1,34 +1,45 @@
-import { Target, Link as LinkIcon, AlertTriangle, Activity, Play, Pause, Settings } from "lucide-react";
-import type { OblinkStats, OblinkHealth, OblinkTarget } from "../useOblinkData";
 import { formatDistanceToNow } from "date-fns";
+import {
+  Activity,
+  AlertTriangle,
+  Link as LinkIcon,
+  Pause,
+  Play,
+  Settings,
+  Target,
+} from "lucide-react";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
+import type { OblinkHealth, OblinkStats, OblinkTarget } from "../useOblinkData";
 
-export default function OverviewSection({ 
-  stats, 
+export default function OverviewSection({
+  stats,
   health,
   targets,
   settings,
-  onSettingsChange
-}: { 
-  stats: OblinkStats | null, 
-  health: OblinkHealth | null,
-  targets: OblinkTarget[],
-  settings?: any,
-  onSettingsChange?: () => void
+  onSettingsChange,
+}: {
+  stats: OblinkStats | null;
+  health: OblinkHealth | null;
+  targets: OblinkTarget[];
+  settings?: any;
+  onSettingsChange?: () => void;
 }) {
   const engineStatus = health?.status || "UNKNOWN";
   const isHealthy = engineStatus === "HEALTHY";
   const [isUpdating, setIsUpdating] = useState(false);
   const [batchSize, setBatchSize] = useState(settings?.BATCH_SIZE || 10);
-  
+
   const toggleEngine = async () => {
     try {
       setIsUpdating(true);
       const newPauseState = !settings.GLOBAL_PAUSE;
-      const res = await apiFetch('/oblink/settings/pause', {
-        method: 'POST',
-        body: JSON.stringify({ pause: newPauseState, batchSize: parseInt(batchSize) })
+      const res = await apiFetch("/oblink/settings/pause", {
+        method: "POST",
+        body: JSON.stringify({
+          pause: newPauseState,
+          batchSize: parseInt(batchSize),
+        }),
       });
       if (res.ok && onSettingsChange) {
         onSettingsChange();
@@ -39,14 +50,28 @@ export default function OverviewSection({
       setIsUpdating(false);
     }
   };
-  
+
   const statCards = [
     {
       label: "System Health",
       value: engineStatus,
       icon: Activity,
-      bg: engineStatus === "HEALTHY" ? "bg-emerald-50" : (engineStatus === "DEGRADED" ? "bg-orange-50" : (engineStatus === "PAUSED" ? "bg-blue-50" : "bg-red-50")),
-      color: engineStatus === "HEALTHY" ? "text-emerald-700" : (engineStatus === "DEGRADED" ? "text-orange-700" : (engineStatus === "PAUSED" ? "text-blue-700" : "text-red-700")),
+      bg:
+        engineStatus === "HEALTHY"
+          ? "bg-emerald-50"
+          : engineStatus === "DEGRADED"
+            ? "bg-orange-50"
+            : engineStatus === "PAUSED"
+              ? "bg-blue-50"
+              : "bg-red-50",
+      color:
+        engineStatus === "HEALTHY"
+          ? "text-emerald-700"
+          : engineStatus === "DEGRADED"
+            ? "text-orange-700"
+            : engineStatus === "PAUSED"
+              ? "text-blue-700"
+              : "text-red-700",
     },
     {
       label: "Active Targets",
@@ -87,12 +112,12 @@ export default function OverviewSection({
             key={card.label}
             className="rounded-2xl bg-white border border-slate-100 shadow-sm p-4 flex flex-col gap-2"
           >
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.bg}`}>
+            <div
+              className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.bg}`}
+            >
               <card.icon className={`h-4 w-4 ${card.color}`} />
             </div>
-            <p className={`text-2xl font-bold ${card.color}`}>
-              {card.value}
-            </p>
+            <p className={`text-2xl font-bold ${card.color}`}>{card.value}</p>
             <p className="text-xs text-slate-500 font-medium">{card.label}</p>
           </div>
         ))}
@@ -101,30 +126,38 @@ export default function OverviewSection({
       {/* Engine Status Details */}
       <div className="rounded-2xl bg-white border border-slate-100 shadow-sm p-5 space-y-4">
         <h2 className="text-xl font-bold text-[#073933]">Engine Status</h2>
-        
+
         <div className="flex items-center gap-3 bg-[#F4F9FD] p-4 rounded-xl border border-blue-100 justify-between flex-wrap">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <div className={`h-4 w-4 rounded-full ${isHealthy || settings?.GLOBAL_PAUSE === false ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
-              {(isHealthy || settings?.GLOBAL_PAUSE === false) && <div className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75"></div>}
+              <div
+                className={`h-4 w-4 rounded-full ${isHealthy || settings?.GLOBAL_PAUSE === false ? "bg-emerald-500" : "bg-red-500"}`}
+              ></div>
+              {(isHealthy || settings?.GLOBAL_PAUSE === false) && (
+                <div className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75"></div>
+              )}
             </div>
             <div>
               <p className="text-sm font-bold text-[#073933]">
                 OBLINK Background Workers
               </p>
               <p className="text-xs text-slate-500">
-                {settings?.GLOBAL_PAUSE === false ? "Workers are currently running and processing queues." : "Workers are paused or degraded."}
+                {settings?.GLOBAL_PAUSE === false
+                  ? "Workers are currently running and processing queues."
+                  : "Workers are paused or degraded."}
               </p>
             </div>
           </div>
-          
+
           {settings && (
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-sm">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Batch Size</span>
-                <input 
-                  type="number" 
-                  value={batchSize} 
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  Batch Size
+                </span>
+                <input
+                  type="number"
+                  value={batchSize}
                   onChange={(e) => setBatchSize(e.target.value)}
                   className="w-16 px-2 py-1 bg-slate-50 border border-slate-200 rounded text-sm text-center text-[#073933] font-bold"
                   min="1"
@@ -173,9 +206,21 @@ export default function OverviewSection({
               </thead>
               <tbody className="divide-y divide-slate-50">
                 {targets.slice(0, 5).map((target) => (
-                  <tr key={target.id} className="hover:bg-[#F4F9FD]/60 transition">
+                  <tr
+                    key={target.id}
+                    className="hover:bg-[#F4F9FD]/60 transition"
+                  >
                     <td className="py-2 font-medium text-[#073933] truncate max-w-[150px]">
-                      <a href={target.domain.startsWith('http') ? target.domain : `https://${target.domain}`} target="_blank" rel="noopener noreferrer" className="hover:underline text-blue-600">
+                      <a
+                        href={
+                          target.domain.startsWith("http")
+                            ? target.domain
+                            : `https://${target.domain}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline text-blue-600"
+                      >
                         {target.domain}
                       </a>
                     </td>
@@ -188,7 +233,9 @@ export default function OverviewSection({
                       </span>
                     </td>
                     <td className="py-2 text-slate-400">
-                      {formatDistanceToNow(new Date(target.created_at), { addSuffix: true })}
+                      {formatDistanceToNow(new Date(target.created_at), {
+                        addSuffix: true,
+                      })}
                     </td>
                   </tr>
                 ))}

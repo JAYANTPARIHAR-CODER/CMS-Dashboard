@@ -1,5 +1,5 @@
-import Translate from "@/components/shared/Translate";
 import Link from "@/components/shared/LocalizedLink";
+import Translate from "@/components/shared/Translate";
 import PricingHero from "./components/PricingHero";
 import PricingSection from "./components/PricingSection";
 

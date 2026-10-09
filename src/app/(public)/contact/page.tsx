@@ -23,22 +23,22 @@ export const metadata = {
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "name": "Obrive Industries",
-  "image": "https://obrive.com/api/og?title=Obrive+Industries",
+  name: "Obrive Industries",
+  image: "https://obrive.com/api/og?title=Obrive+Industries",
   "@id": "https://obrive.com",
-  "url": "https://obrive.com/contact",
-  "address": {
+  url: "https://obrive.com/contact",
+  address: {
     "@type": "PostalAddress",
-    "streetAddress": "Sree Gururaya Mansion, JP Nagar",
-    "addressLocality": "Bangalore",
-    "addressRegion": "Karnataka",
-    "addressCountry": "IN"
+    streetAddress: "Sree Gururaya Mansion, JP Nagar",
+    addressLocality: "Bangalore",
+    addressRegion: "Karnataka",
+    addressCountry: "IN",
   },
-  "geo": {
+  geo: {
     "@type": "GeoCoordinates",
-    "latitude": 12.9063,
-    "longitude": 77.5855
-  }
+    latitude: 12.9063,
+    longitude: 77.5855,
+  },
 };
 
 export default function ContactPage() {
@@ -46,7 +46,9 @@ export default function ContactPage() {
     <main className="w-full bg-background min-h-screen pt-20">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(localBusinessSchema),
+        }}
       />
       <ContactForm />
     </main>

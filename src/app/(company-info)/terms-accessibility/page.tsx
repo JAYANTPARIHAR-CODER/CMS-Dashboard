@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createCompanyInfoMDXComponents } from "@/components/pages/company-info/CompanyInfoMDXComponents";
 import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemplate";
+import type { LanguageCode } from "@/config/languages";
 import { getCompanyInfoBySlug, sharedMdxOptions } from "@/lib/mdx";
-import { headers } from "next/headers";
-import { type LanguageCode } from "@/config/languages";
 
 export const metadata: Metadata = {
   title: "Obrive Industries — Accessibility | Terms & Accessibility",
@@ -35,9 +35,14 @@ export const metadata: Metadata = {
 
 export default async function TermsAccessibilityPage() {
   const headerList = await headers();
-  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const language =
+    (headerList.get("x-obrive-language") as LanguageCode) || "en";
 
-  const legalDoc = await getCompanyInfoBySlug("accessibility", "legal", language);
+  const legalDoc = await getCompanyInfoBySlug(
+    "accessibility",
+    "legal",
+    language,
+  );
 
   if (!legalDoc) {
     notFound();

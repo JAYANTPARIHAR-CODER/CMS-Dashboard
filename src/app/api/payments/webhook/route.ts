@@ -1,13 +1,19 @@
-import { type NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { sendPaymentConfirmationEmails, type OrderData } from "@/lib/email/payment-email";
+import { type NextRequest, NextResponse } from "next/server";
+import {
+  type OrderData,
+  sendPaymentConfirmationEmails,
+} from "@/lib/email/payment-email";
 
 export async function POST(req: NextRequest) {
   try {
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
     if (!webhookSecret) {
       console.error("Webhook error: RAZORPAY_WEBHOOK_SECRET missing");
-      return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
+      return NextResponse.json(
+        { error: "Webhook not configured" },
+        { status: 503 },
+      );
     }
 
     const signature = req.headers.get("x-razorpay-signature");
@@ -33,7 +39,10 @@ export async function POST(req: NextRequest) {
     const payload = body.payload;
 
     if (!event || !payload) {
-      return NextResponse.json({ error: "Invalid payload format" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid payload format" },
+        { status: 400 },
+      );
     }
 
     const paymentEntity = payload.payment?.entity;
@@ -43,13 +52,16 @@ export async function POST(req: NextRequest) {
     const razorpayPaymentId = paymentEntity?.id;
 
     if (!razorpayOrderId) {
-      return NextResponse.json({ success: true, message: "Irrelevant event" }, { status: 200 });
+      return NextResponse.json(
+        { success: true, message: "Irrelevant event" },
+        { status: 200 },
+      );
     }
 
     if (event === "payment.captured" || event === "order.paid") {
       // Extract data from Razorpay notes instead of database!
       const notes = paymentEntity?.notes || orderEntity?.notes || {};
-      
+
       const orderData: OrderData = {
         razorpayOrderId: razorpayOrderId,
         razorpayPaymentId: razorpayPaymentId,
@@ -65,7 +77,10 @@ export async function POST(req: NextRequest) {
         gatewayFee: Number(notes.gatewayFee) || 0,
         gatewayFeeGst: Number(notes.gatewayFeeGst) || 0,
         gatewayCharges: Number(notes.gatewayCharges) || 0,
-        totalAmount: Number(notes.totalAmount) || (paymentEntity?.amount || orderEntity?.amount),
+        totalAmount:
+          Number(notes.totalAmount) ||
+          paymentEntity?.amount ||
+          orderEntity?.amount,
         // GSTIN and GST exemption status — stored in Razorpay notes by create-order
         gstin: notes.gstin || undefined,
         serviceGstExempt: notes.serviceGstExempt === "true",
@@ -73,13 +88,18 @@ export async function POST(req: NextRequest) {
 
       if (orderData.customerEmail) {
         await sendPaymentConfirmationEmails(orderData);
-        console.log(`Webhook sent confirmation email for order: ${razorpayOrderId}`);
+        console.log(
+          `Webhook sent confirmation email for order: ${razorpayOrderId}`,
+        );
       }
     }
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Webhook processing error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

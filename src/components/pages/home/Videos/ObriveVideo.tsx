@@ -117,7 +117,8 @@ export default function ObriveVideo() {
       >
         {/* Captions track for accessibility - video is decorative and muted by default */}
         <track kind="captions" srcLang="en" label="English" />
-         <Translate text="Your browser does not support the video tag." /> </video>
+        <Translate text="Your browser does not support the video tag." />{" "}
+      </video>
     </div>
   );
 }

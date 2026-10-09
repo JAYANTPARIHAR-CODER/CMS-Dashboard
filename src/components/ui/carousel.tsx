@@ -1,11 +1,11 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import * as React from "react";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -204,7 +204,9 @@ function CarouselPrevious({
       {...props}
     >
       <ArrowLeft />
-      <span className="sr-only"><Translate text="Previous slide" /></span>
+      <span className="sr-only">
+        <Translate text="Previous slide" />
+      </span>
     </Button>
   );
 }
@@ -234,7 +236,9 @@ function CarouselNext({
       {...props}
     >
       <ArrowRight />
-      <span className="sr-only"><Translate text="Next slide" /></span>
+      <span className="sr-only">
+        <Translate text="Next slide" />
+      </span>
     </Button>
   );
 }

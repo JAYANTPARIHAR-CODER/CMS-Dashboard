@@ -1,5 +1,5 @@
-import FONTS from "@/assets/fonts";
 import Link from "next/link";
+import FONTS from "@/assets/fonts";
 import Translate from "@/components/shared/Translate";
 
 import type { ServiceSubSection } from "@/types/services";

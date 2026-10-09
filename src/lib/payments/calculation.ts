@@ -101,7 +101,7 @@ export interface PaymentBreakdownOptions {
  */
 export function calculatePaymentBreakdown(
   baseAmountPaise: number,
-  options: PaymentBreakdownOptions = {}
+  options: PaymentBreakdownOptions = {},
 ): PaymentBreakdown {
   if (
     typeof baseAmountPaise !== "number" ||
@@ -109,7 +109,7 @@ export function calculatePaymentBreakdown(
     baseAmountPaise <= 0
   ) {
     throw new Error(
-      `calculatePaymentBreakdown: baseAmountPaise must be a positive integer (got ${baseAmountPaise})`
+      `calculatePaymentBreakdown: baseAmountPaise must be a positive integer (got ${baseAmountPaise})`,
     );
   }
 
@@ -120,10 +120,10 @@ export function calculatePaymentBreakdown(
     : Math.round((baseAmountPaise * SERVICE_GST_RATE_BP) / 10000);
 
   const gatewayFee = Math.round(
-    (baseAmountPaise * PAYMENT_GATEWAY_FEE_RATE_BP) / 10000
+    (baseAmountPaise * PAYMENT_GATEWAY_FEE_RATE_BP) / 10000,
   );
   const gatewayFeeGst = Math.round(
-    (gatewayFee * PAYMENT_GATEWAY_FEE_GST_RATE_BP) / 10000
+    (gatewayFee * PAYMENT_GATEWAY_FEE_GST_RATE_BP) / 10000,
   );
   const gatewayCharges = gatewayFee + gatewayFeeGst;
   const totalAmount = baseAmountPaise + serviceGst + gatewayCharges;

@@ -6,8 +6,8 @@ import {
   COUNTRIES,
   type CountryCode,
   DEFAULT_COUNTRY,
-  isValidCountryCode,
   getCountryConfig,
+  isValidCountryCode,
 } from "@/config/countries";
 import { isValidLanguageCode, type LanguageCode } from "@/config/languages";
 
@@ -19,7 +19,7 @@ export const config = {
 };
 
 function mapGeoCountryToSupported(
-  geoCountry?: string | null
+  geoCountry?: string | null,
 ): CountryCode | null {
   if (!geoCountry) return null;
   const upper = geoCountry.toUpperCase();
@@ -50,14 +50,13 @@ export function middleware(req: NextRequest) {
 
   if (!isBot && !geoOverrideCookie && !isIndiaDomain) {
     const rawGeo =
-      req.headers.get("x-vercel-ip-country") ||
-      req.headers.get("cf-ipcountry");
+      req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry");
     const detectedGeo = mapGeoCountryToSupported(rawGeo);
 
     if (detectedGeo === "in") {
       return NextResponse.redirect(
         new URL(`https://obrive.in${pathname}${search}`),
-        { status: 307 }
+        { status: 307 },
       );
     }
   }
@@ -66,22 +65,22 @@ export function middleware(req: NextRequest) {
   if (pathname === "/faqs") {
     return NextResponse.redirect(
       new URL(`${baseCanonicalDomain}/faq${search}`),
-      { status: 301 }
+      { status: 301 },
     );
   }
   if (firstSegment === "solutions") {
     const subpath = segments.slice(1).join("/");
     return NextResponse.redirect(
       new URL(`${baseCanonicalDomain}/services/${subpath}${search}`),
-      { status: 301 }
+      { status: 301 },
     );
   }
   if (pathname === "/coming-soon/mixed-reality") {
     return NextResponse.redirect(
       new URL(
-        `${baseCanonicalDomain}/services/mixed-reality-development${search}`
+        `${baseCanonicalDomain}/services/mixed-reality-development${search}`,
       ),
-      { status: 301 }
+      { status: 301 },
     );
   }
 
@@ -145,7 +144,7 @@ export function middleware(req: NextRequest) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(
     "x-obrive-country",
-    isIndiaDomain ? "in" : DEFAULT_COUNTRY
+    isIndiaDomain ? "in" : DEFAULT_COUNTRY,
   );
   requestHeaders.set("x-obrive-language", "en");
   requestHeaders.set("x-obrive-pathname", pathname);
@@ -156,4 +155,3 @@ export function middleware(req: NextRequest) {
     },
   });
 }
-

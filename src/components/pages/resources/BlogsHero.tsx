@@ -10,13 +10,17 @@ const BlogsHero = () => {
           <h1
             className={`${FONTS.microgrammaBold.className} text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-secondary`}
           >
-             <Translate text="AR, VR & Spatial Computing Resources" /> </h1>
+            <Translate text="AR, VR & Spatial Computing Resources" />{" "}
+          </h1>
           <p className="text-sm sm:text-base text-center max-w-3xl px-4 font-medium">
-             <Translate text="Stay ahead in the world of AR, VR, MR, and Spatial Computing with
+            <Translate
+              text="Stay ahead in the world of AR, VR, MR, and Spatial Computing with
                                   Obrive’s knowledge hub. Explore insightful articles, industry
                                   updates, and expert case studies covering retail, real estate,
                                   healthcare, manufacturing, and enterprise spatial computing
-                                  solutions." /> </p>
+                                  solutions."
+            />{" "}
+          </p>
         </div>
       </FullWidthSection>
     </section>

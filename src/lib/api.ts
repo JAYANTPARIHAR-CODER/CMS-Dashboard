@@ -54,11 +54,12 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
       return apiFetch(endpoint, { ...options, retry: false });
     } else {
       clearAuthStorage();
-      
+
       if (typeof window !== "undefined" && !isRedirecting) {
-        const isCommunityForum = window.location.pathname.startsWith("/community-forum");
+        const isCommunityForum =
+          window.location.pathname.startsWith("/community-forum");
         const isAuthMe = endpoint.includes("/auth/me");
-        
+
         if (!(isCommunityForum && isAuthMe)) {
           isRedirecting = true;
           window.location.href = "/login";

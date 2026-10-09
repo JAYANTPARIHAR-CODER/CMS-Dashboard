@@ -1,8 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { z } from "zod";
-import Image from "next/image";
 import supportImg from "@/assets/images/employee/illustration.png";
 
 const leaveSchema = z.object({
