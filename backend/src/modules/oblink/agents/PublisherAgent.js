@@ -62,13 +62,23 @@ class PublisherAgent {
 
       // 2.5. TARGET AUTHORIZATION & DOMAIN BLOCKLIST CHECK
       if (!target.authorization_status) {
-        throw new Error(`AUTH_FAILED: Target ${targetId} authorization_status is false.`);
+        throw new Error(
+          `AUTH_FAILED: Target ${targetId} authorization_status is false.`,
+        );
       }
       if (target.domain && target.domain.includes("dev-obrive-knowledge")) {
-        throw new Error(`AUTH_FAILED: Target ${targetId} domain is permanently invalid/blocked.`);
+        throw new Error(
+          `AUTH_FAILED: Target ${targetId} domain is permanently invalid/blocked.`,
+        );
       }
-      if (!target.account || !target.account.authorization_status || target.account.status !== "ACTIVE") {
-        throw new Error(`AUTH_FAILED: Associated publishing account for target ${targetId} is missing, unauthorized, or inactive.`);
+      if (
+        !target.account ||
+        !target.account.authorization_status ||
+        target.account.status !== "ACTIVE"
+      ) {
+        throw new Error(
+          `AUTH_FAILED: Associated publishing account for target ${targetId} is missing, unauthorized, or inactive.`,
+        );
       }
 
       // 3. AUTHORIZATION CHECK
@@ -194,7 +204,8 @@ class PublisherAgent {
         return;
       }
 
-      const { title, body, structuredContent } = await this._generateContent(target);
+      const { title, body, structuredContent } =
+        await this._generateContent(target);
 
       const rawSlug = structuredContent?.seo?.slug || title;
       const cleanSlug = rawSlug
@@ -265,9 +276,11 @@ class PublisherAgent {
         }
       }
 
-      const targetObriveUrl = (target.target_page && !target.target_page.includes("pantheonsite.io"))
-        ? target.target_page
-        : (contentPayload.structuredContent?.seo?.canonicalUrl || "https://obrive.com");
+      const targetObriveUrl =
+        target.target_page && !target.target_page.includes("pantheonsite.io")
+          ? target.target_page
+          : contentPayload.structuredContent?.seo?.canonicalUrl ||
+            "https://obrive.com";
 
       // Create Link Record BEFORE Verification
       const link = await prisma.oblink_links.create({
@@ -278,7 +291,9 @@ class PublisherAgent {
           anchor: contentPayload.structuredContent?.cta?.buttonText || "Obrive",
           status: "PUBLISHING",
           external_post_id: publishResult.externalPostId,
-          context: contentPayload.structuredContent ? JSON.stringify(contentPayload.structuredContent) : null,
+          context: contentPayload.structuredContent
+            ? JSON.stringify(contentPayload.structuredContent)
+            : null,
         },
       });
 
@@ -365,23 +380,38 @@ class PublisherAgent {
   }
 
   _planLayoutComposition(target, json) {
-    const fs = require('fs');
-    const path = require('path');
+    const fs = require("fs");
+    const path = require("path");
     let compositionRules = {};
     try {
-      compositionRules = JSON.parse(fs.readFileSync(path.join(__dirname, 'brain', 'layout_composition.json'), 'utf8'));
+      compositionRules = JSON.parse(
+        fs.readFileSync(
+          path.join(__dirname, "brain", "layout_composition.json"),
+          "utf8",
+        ),
+      );
     } catch (e) {
-      console.error("[PublisherAgent] Error reading layout_composition.json", e);
+      console.error(
+        "[PublisherAgent] Error reading layout_composition.json",
+        e,
+      );
     }
 
-    const topicStr = ((target.topic || "") + " " + (target.opportunity_type || "")).toLowerCase();
+    const topicStr = (
+      (target.topic || "") +
+      " " +
+      (target.opportunity_type || "")
+    ).toLowerCase();
     const archetypeName = json.archetype || "SERVICE_PAGE";
-    
+
     // 1. Try matching target topic keywords
     let matchedComposition = null;
     if (compositionRules.compositions) {
       for (const [key, comp] of Object.entries(compositionRules.compositions)) {
-        if (comp.matchKeywords && comp.matchKeywords.some(kw => topicStr.includes(kw))) {
+        if (
+          comp.matchKeywords &&
+          comp.matchKeywords.some((kw) => topicStr.includes(kw))
+        ) {
           matchedComposition = comp;
           break;
         }
@@ -390,11 +420,15 @@ class PublisherAgent {
 
     // 2. Fall back to archetype defaults if no keyword match
     if (!matchedComposition && compositionRules.archetypeDefaults) {
-      matchedComposition = compositionRules.archetypeDefaults[archetypeName] || compositionRules.archetypeDefaults["SERVICE_PAGE"];
+      matchedComposition =
+        compositionRules.archetypeDefaults[archetypeName] ||
+        compositionRules.archetypeDefaults["SERVICE_PAGE"];
     }
 
-    const heroVariant = json.hero?.variant || matchedComposition?.heroVariant || "split";
-    const ctaVariant = json.cta?.variant || matchedComposition?.ctaVariant || "split";
+    const heroVariant =
+      json.hero?.variant || matchedComposition?.heroVariant || "split";
+    const ctaVariant =
+      json.cta?.variant || matchedComposition?.ctaVariant || "split";
     const sectionVariantMap = matchedComposition?.sectionVariants || {};
 
     return { heroVariant, ctaVariant, sectionVariantMap };
@@ -405,28 +439,42 @@ class PublisherAgent {
     const knowledgeContext =
       await knowledgeRetrieval.getKnowledgeContext(target);
 
-    const fs = require('fs');
-    const path = require('path');
-    const brainDir = path.join(__dirname, 'brain');
-    
+    const fs = require("fs");
+    const path = require("path");
+    const brainDir = path.join(__dirname, "brain");
+
     let designSystem = {};
     let archetypes = {};
     let voiceRules = {};
     let genSchema = {};
     let layoutComposition = {};
     try {
-      designSystem = JSON.parse(fs.readFileSync(path.join(brainDir, 'design_system.json'), 'utf8'));
-      archetypes = JSON.parse(fs.readFileSync(path.join(brainDir, 'content_archetypes.json'), 'utf8'));
-      voiceRules = JSON.parse(fs.readFileSync(path.join(brainDir, 'voice_rules.json'), 'utf8'));
-      genSchema = JSON.parse(fs.readFileSync(path.join(brainDir, 'generation_schema.json'), 'utf8'));
-      layoutComposition = JSON.parse(fs.readFileSync(path.join(brainDir, 'layout_composition.json'), 'utf8'));
+      designSystem = JSON.parse(
+        fs.readFileSync(path.join(brainDir, "design_system.json"), "utf8"),
+      );
+      archetypes = JSON.parse(
+        fs.readFileSync(path.join(brainDir, "content_archetypes.json"), "utf8"),
+      );
+      voiceRules = JSON.parse(
+        fs.readFileSync(path.join(brainDir, "voice_rules.json"), "utf8"),
+      );
+      genSchema = JSON.parse(
+        fs.readFileSync(path.join(brainDir, "generation_schema.json"), "utf8"),
+      );
+      layoutComposition = JSON.parse(
+        fs.readFileSync(path.join(brainDir, "layout_composition.json"), "utf8"),
+      );
     } catch (e) {
-      console.error("[PublisherAgent] Missing Brain files, proceeding without them if possible", e);
+      console.error(
+        "[PublisherAgent] Missing Brain files, proceeding without them if possible",
+        e,
+      );
     }
 
-    const targetObriveUrl = (target.target_page && !target.target_page.includes("pantheonsite.io"))
-      ? target.target_page
-      : (knowledgeContext.approvedUrls?.[0] || "https://obrive.com");
+    const targetObriveUrl =
+      target.target_page && !target.target_page.includes("pantheonsite.io")
+        ? target.target_page
+        : knowledgeContext.approvedUrls?.[0] || "https://obrive.com";
 
     const prompt = `You are an expert SEO Content Writer for Obrive.
 Target Platform: ${target.platform}
@@ -493,12 +541,12 @@ ${JSON.stringify(genSchema, null, 2)}
     while (attempt < MAX_ATTEMPTS && !valid) {
       let currentPrompt = "";
       if (attempt === 0) {
-         currentPrompt = prompt;
+        currentPrompt = prompt;
       } else {
-         repairAttempts++;
-         currentPrompt = `You are an expert SEO Content Writer fixing incomplete or invalid JSON output.
+        repairAttempts++;
+        currentPrompt = `You are an expert SEO Content Writer fixing incomplete or invalid JSON output.
 The previous output had the following validation errors:
-${validationErrors.map(e => "- " + e).join("\n")}
+${validationErrors.map((e) => "- " + e).join("\n")}
 
 **RULES FOR REPAIR:**
 - Generate ONLY the missing or invalid fields specified in the errors, in JSON format.
@@ -518,50 +566,67 @@ Reject: ${voiceRules.guidelines?.reject?.join(", ")}
 Follow its section rules.
 `;
       }
-      
+
       let resText = "{}";
       try {
-        resText = await aiFallback.generateContentWithFallback(currentPrompt, { type: "json_object" }, groqOverride);
+        resText = await aiFallback.generateContentWithFallback(
+          currentPrompt,
+          { type: "json_object" },
+          groqOverride,
+        );
         let parsed = JSON.parse(resText);
-        
+
         if (parsed.error === "insufficient evidence") {
-          throw new Error(`INSUFFICIENT_EVIDENCE: ${parsed.reason || 'Not enough context facts provided'}`);
+          throw new Error(
+            `INSUFFICIENT_EVIDENCE: ${parsed.reason || "Not enough context facts provided"}`,
+          );
         }
-        
+
         if (attempt === 0) {
-           json = parsed;
+          json = parsed;
         } else {
-           json = this._mergeRepair(json, parsed);
+          json = this._mergeRepair(json, parsed);
         }
-        
-        validationErrors = this._validateContent(json, archetypes, knowledgeContext);
-        
+
+        validationErrors = this._validateContent(
+          json,
+          archetypes,
+          knowledgeContext,
+        );
+
         if (validationErrors.length === 0) {
-           valid = true;
+          valid = true;
         }
       } catch (err) {
-         if (err.message.includes('INSUFFICIENT_EVIDENCE')) {
-            throw err;
-         }
-         validationErrors = [`Completely malformed JSON or AI error: ${err.message}`];
-         if (attempt === 0) {
-            json = {};
-         }
+        if (err.message.includes("INSUFFICIENT_EVIDENCE")) {
+          throw err;
+        }
+        validationErrors = [
+          `Completely malformed JSON or AI error: ${err.message}`,
+        ];
+        if (attempt === 0) {
+          json = {};
+        }
       }
-      
+
       attempt++;
     }
 
     const metrics = {
-       firstPassSuccess: valid && repairAttempts === 0,
-       repairSuccess: valid && repairAttempts > 0,
-       finalFailureRate: valid ? 0 : 1,
-       repairAttempts: repairAttempts
+      firstPassSuccess: valid && repairAttempts === 0,
+      repairSuccess: valid && repairAttempts > 0,
+      finalFailureRate: valid ? 0 : 1,
+      repairAttempts: repairAttempts,
     };
-    console.log(`[PublisherAgent] Generation Metrics for Target ${target.id || 'N/A'}:`, metrics);
+    console.log(
+      `[PublisherAgent] Generation Metrics for Target ${target.id || "N/A"}:`,
+      metrics,
+    );
 
     if (!valid) {
-       throw new Error(`CONTENT_GENERATION_FAILED: Failed after ${repairAttempts} repair attempts. Errors: ${validationErrors.join(' | ')}`);
+      throw new Error(
+        `CONTENT_GENERATION_FAILED: Failed after ${repairAttempts} repair attempts. Errors: ${validationErrors.join(" | ")}`,
+      );
     }
 
     // Run Intelligent Page Composition Planner
@@ -570,7 +635,7 @@ Follow its section rules.
     // Integrate Renderers.js to build actual HTML
     const { renderContent } = require("../adapters/Renderers");
     const sectionsData = [];
-    
+
     if (json.hero) {
       sectionsData.push({
         type: "hero",
@@ -582,13 +647,19 @@ Follow its section rules.
           subheading: json.hero.subheading,
           ctaPrimary: json.hero.ctaPrimary,
           ctaSecondary: json.hero.ctaSecondary,
-          ctaLink: (json.hero.ctaLink && json.hero.ctaLink !== "#") ? json.hero.ctaLink : targetObriveUrl
-        }
+          ctaLink:
+            json.hero.ctaLink && json.hero.ctaLink !== "#"
+              ? json.hero.ctaLink
+              : targetObriveUrl,
+        },
       });
     }
-    
+
     for (const s of json.sections || []) {
-      const defaultVariant = layoutPlan.sectionVariantMap[s.type] || layoutPlan.sectionVariantMap.default || "card-grid";
+      const defaultVariant =
+        layoutPlan.sectionVariantMap[s.type] ||
+        layoutPlan.sectionVariantMap.default ||
+        "card-grid";
       const chosenVariant = s.variant || defaultVariant;
 
       sectionsData.push({
@@ -602,11 +673,11 @@ Follow its section rules.
           cards: s.cards,
           cases: s.cases,
           steps: s.steps,
-          links: s.links
-        }
+          links: s.links,
+        },
       });
     }
-    
+
     if (json.cta) {
       sectionsData.push({
         type: "cta",
@@ -616,121 +687,170 @@ Follow its section rules.
           heading: json.cta.heading,
           body: json.cta.body,
           buttonText: json.cta.buttonText,
-          link: (json.cta.link && json.cta.link !== "#") ? json.cta.link : targetObriveUrl
-        }
+          link:
+            json.cta.link && json.cta.link !== "#"
+              ? json.cta.link
+              : targetObriveUrl,
+        },
       });
     }
-    
+
     const renderedHtml = renderContent(sectionsData);
     const finalHtmlBody = renderedHtml;
 
-    return { title: json.seo?.title || "Generated Title", body: finalHtmlBody, structuredContent: json, metrics, layoutPlan };
+    return {
+      title: json.seo?.title || "Generated Title",
+      body: finalHtmlBody,
+      structuredContent: json,
+      metrics,
+      layoutPlan,
+    };
   }
-
-
 
   _mergeRepair(original, repair) {
-     const merged = { ...original };
-     for (const key of Object.keys(repair)) {
-        if (key === 'sections' && Array.isArray(repair.sections) && Array.isArray(merged.sections)) {
-           for (const rSec of repair.sections) {
-              const idx = merged.sections.findIndex(s => s.type === rSec.type);
-              if (idx !== -1) {
-                 merged.sections[idx] = { ...merged.sections[idx], ...rSec };
-              } else {
-                 merged.sections.push(rSec);
-              }
-           }
-        } else if (typeof repair[key] === 'object' && repair[key] !== null && !Array.isArray(repair[key])) {
-           merged[key] = { ...(merged[key] || {}), ...repair[key] };
-        } else {
-           merged[key] = repair[key];
+    const merged = { ...original };
+    for (const key of Object.keys(repair)) {
+      if (
+        key === "sections" &&
+        Array.isArray(repair.sections) &&
+        Array.isArray(merged.sections)
+      ) {
+        for (const rSec of repair.sections) {
+          const idx = merged.sections.findIndex((s) => s.type === rSec.type);
+          if (idx !== -1) {
+            merged.sections[idx] = { ...merged.sections[idx], ...rSec };
+          } else {
+            merged.sections.push(rSec);
+          }
         }
-     }
-     return merged;
+      } else if (
+        typeof repair[key] === "object" &&
+        repair[key] !== null &&
+        !Array.isArray(repair[key])
+      ) {
+        merged[key] = { ...(merged[key] || {}), ...repair[key] };
+      } else {
+        merged[key] = repair[key];
+      }
+    }
+    return merged;
   }
-
 
   _validateContent(json, archetypes, knowledgeContext) {
     const errors = [];
-    
+
     if (!json.archetype) {
-       errors.push("Missing 'archetype' field at root.");
+      errors.push("Missing 'archetype' field at root.");
     } else if (archetypes.archetypes && archetypes.archetypes[json.archetype]) {
-       const arch = archetypes.archetypes[json.archetype];
-       const requiredSections = arch.sections?.required || [];
-       const foundTypes = json.sections ? json.sections.map(s => s.type) : [];
-       for (const req of requiredSections) {
-         if (!foundTypes.includes(req) && !json[req]) {
-            errors.push(`Missing required section/field: '${req}' for archetype ${json.archetype}`);
-         }
-       }
-       if (arch.ctaRequirements && !json.cta) {
-          errors.push(`Missing 'cta' object`);
-       }
+      const arch = archetypes.archetypes[json.archetype];
+      const requiredSections = arch.sections?.required || [];
+      const foundTypes = json.sections ? json.sections.map((s) => s.type) : [];
+      for (const req of requiredSections) {
+        if (!foundTypes.includes(req) && !json[req]) {
+          errors.push(
+            `Missing required section/field: '${req}' for archetype ${json.archetype}`,
+          );
+        }
+      }
+      if (arch.ctaRequirements && !json.cta) {
+        errors.push(`Missing 'cta' object`);
+      }
     } else {
-       errors.push("Missing or invalid archetype.");
+      errors.push("Missing or invalid archetype.");
     }
 
     if (!json.sections || !Array.isArray(json.sections)) {
-       errors.push("Missing or invalid 'sections' array.");
+      errors.push("Missing or invalid 'sections' array.");
     } else {
-       json.sections.forEach((section, index) => {
-         if (!section.type || !section.heading || !section.body) {
-           errors.push(`Section at index ${index} missing type, heading, or body.`);
-         } else if (section.body.length < 60) {
-           errors.push(`Section '${section.type}' body is too short/shallow (min 60 chars required).`);
-         }
-       });
+      json.sections.forEach((section, index) => {
+        if (!section.type || !section.heading || !section.body) {
+          errors.push(
+            `Section at index ${index} missing type, heading, or body.`,
+          );
+        } else if (section.body.length < 60) {
+          errors.push(
+            `Section '${section.type}' body is too short/shallow (min 60 chars required).`,
+          );
+        }
+      });
     }
 
     if (json.hero) {
-        if (!json.hero.heading || json.hero.heading.trim().length < 8) {
-            errors.push("Hero section missing or has weak 'heading' (min 8 chars).");
-        }
-        if (!json.hero.subheading || json.hero.subheading.trim().length < 15) {
-            errors.push("Hero section missing or has weak 'subheading' (min 15 chars).");
-        }
+      if (!json.hero.heading || json.hero.heading.trim().length < 8) {
+        errors.push(
+          "Hero section missing or has weak 'heading' (min 8 chars).",
+        );
+      }
+      if (!json.hero.subheading || json.hero.subheading.trim().length < 15) {
+        errors.push(
+          "Hero section missing or has weak 'subheading' (min 15 chars).",
+        );
+      }
     } else {
-        errors.push("Missing 'hero' object.");
+      errors.push("Missing 'hero' object.");
     }
-    
+
     // Strict Archetype Dependencies Checking
     if (json.archetype === "SERVICE_PAGE") {
-       const capabilities = json.sections?.find(s => s.type === "capabilities");
-       if (!capabilities) {
-         errors.push("SERVICE_PAGE requires 'capabilities' section.");
-       } else if (!capabilities.items || capabilities.items.length < 3) {
-         errors.push("SERVICE_PAGE 'capabilities' section requires at least 3 items.");
-       }
+      const capabilities = json.sections?.find(
+        (s) => s.type === "capabilities",
+      );
+      if (!capabilities) {
+        errors.push("SERVICE_PAGE requires 'capabilities' section.");
+      } else if (!capabilities.items || capabilities.items.length < 3) {
+        errors.push(
+          "SERVICE_PAGE 'capabilities' section requires at least 3 items.",
+        );
+      }
     } else if (json.archetype === "USE_CASE") {
-       const useCasesSec = json.sections?.find(s => s.type === "useCases");
-       if (!useCasesSec) {
-         errors.push("USE_CASE requires 'useCases' section.");
-       } else if (!useCasesSec.items || useCasesSec.items.length < 2) {
-         errors.push("USE_CASE 'useCases' section requires at least 2 items/scenarios.");
-       }
+      const useCasesSec = json.sections?.find((s) => s.type === "useCases");
+      if (!useCasesSec) {
+        errors.push("USE_CASE requires 'useCases' section.");
+      } else if (!useCasesSec.items || useCasesSec.items.length < 2) {
+        errors.push(
+          "USE_CASE 'useCases' section requires at least 2 items/scenarios.",
+        );
+      }
     } else if (json.archetype === "CASE_STUDY") {
-       const requiredCaseSections = ["challenge", "approach", "outcome", "evidence"];
-       const foundSections = json.sections ? json.sections.map(s => s.type) : [];
-       for (const req of requiredCaseSections) {
-         if (!foundSections.includes(req)) {
-            errors.push(`CASE_STUDY requires '${req}' section.`);
-         }
-       }
+      const requiredCaseSections = [
+        "challenge",
+        "approach",
+        "outcome",
+        "evidence",
+      ];
+      const foundSections = json.sections
+        ? json.sections.map((s) => s.type)
+        : [];
+      for (const req of requiredCaseSections) {
+        if (!foundSections.includes(req)) {
+          errors.push(`CASE_STUDY requires '${req}' section.`);
+        }
+      }
     } else if (json.archetype === "ARTICLE") {
-       const requiredArticleSections = ["introduction", "bodyContent", "conclusion"];
-       const foundSections = json.sections ? json.sections.map(s => s.type) : [];
-       for (const req of requiredArticleSections) {
-         if (!foundSections.includes(req)) {
-            errors.push(`ARTICLE requires '${req}' section.`);
-         }
-       }
+      const requiredArticleSections = [
+        "introduction",
+        "bodyContent",
+        "conclusion",
+      ];
+      const foundSections = json.sections
+        ? json.sections.map((s) => s.type)
+        : [];
+      for (const req of requiredArticleSections) {
+        if (!foundSections.includes(req)) {
+          errors.push(`ARTICLE requires '${req}' section.`);
+        }
+      }
     }
 
     // Sources validation: "NO SOURCE = NO CLAIM"
-    if (!json.sources || !Array.isArray(json.sources) || json.sources.length === 0) {
-       errors.push("Missing 'sources' array: Grounding citations required for all generated content.");
+    if (
+      !json.sources ||
+      !Array.isArray(json.sources) ||
+      json.sources.length === 0
+    ) {
+      errors.push(
+        "Missing 'sources' array: Grounding citations required for all generated content.",
+      );
     }
 
     let fullText = json.seo?.title || "";
@@ -742,7 +862,11 @@ Follow its section rules.
       for (const s of json.sections) {
         fullText += " " + (s.heading || "") + " " + (s.body || "");
         if (s.items) {
-          fullText += " " + s.items.map(i => (i.title || "") + " " + (i.description || "")).join(" ");
+          fullText +=
+            " " +
+            s.items
+              .map((i) => (i.title || "") + " " + (i.description || ""))
+              .join(" ");
         }
       }
     }
@@ -766,13 +890,15 @@ Follow its section rules.
       /delve into/i,
       /\btapestry\b/i,
       /\bbeacon\b/i,
-      /\btestament\b/i
+      /\btestament\b/i,
     ];
 
     for (const pattern of bannedFillerPatterns) {
       const match = fullText.match(pattern);
       if (match) {
-        errors.push(`GENERATION_REJECTED: Contains forbidden generic AI filler: "${match[0]}"`);
+        errors.push(
+          `GENERATION_REJECTED: Contains forbidden generic AI filler: "${match[0]}"`,
+        );
       }
     }
 
@@ -781,7 +907,9 @@ Follow its section rules.
     if (json.hero?.heading) headingsToCheck.push(json.hero.heading);
     if (json.cta?.heading) headingsToCheck.push(json.cta.heading);
     if (json.sections && Array.isArray(json.sections)) {
-      json.sections.forEach(s => { if (s.heading) headingsToCheck.push(s.heading); });
+      json.sections.forEach((s) => {
+        if (s.heading) headingsToCheck.push(s.heading);
+      });
     }
 
     const forbiddenGenericHeadlines = [
@@ -796,25 +924,29 @@ Follow its section rules.
       /^getting started$/i,
       /^cutting-edge ai$/i,
       /^revolutionize your business$/i,
-      /^use case overview$/i
+      /^use case overview$/i,
     ];
 
     for (const h of headingsToCheck) {
       const trimmed = h.trim();
       if (trimmed.length < 8) {
-        errors.push(`GENERATION_REJECTED: Headline too short/vague: "${trimmed}"`);
+        errors.push(
+          `GENERATION_REJECTED: Headline too short/vague: "${trimmed}"`,
+        );
       }
       for (const genRegex of forbiddenGenericHeadlines) {
         if (genRegex.test(trimmed)) {
-          errors.push(`GENERATION_REJECTED: Generic/empty headline detected: "${trimmed}"`);
+          errors.push(
+            `GENERATION_REJECTED: Generic/empty headline detected: "${trimmed}"`,
+          );
         }
       }
     }
 
     const urlRegex = /(https?:\/\/[^\s"'<]+)/g;
-    let allUrls = (fullText.match(urlRegex) || []);
+    let allUrls = fullText.match(urlRegex) || [];
     if (json.internalLinks) {
-      allUrls = allUrls.concat(json.internalLinks.map(l => l.url));
+      allUrls = allUrls.concat(json.internalLinks.map((l) => l.url));
     }
     for (const foundUrl of allUrls) {
       const cleanUrl = foundUrl.replace(/[\.,\)]$/, "");
@@ -856,7 +988,7 @@ Follow its section rules.
         errors.push(`Unsupported claim detected relating to: ${pattern.type}`);
       }
     }
-    
+
     return errors;
   }
 
@@ -876,9 +1008,13 @@ Follow its section rules.
       const ObriveSecurity = require("../utils/security");
       let decryptedStr = null;
       try {
-        decryptedStr = ObriveSecurity.decryptCredential(target.account.encrypted_credentials);
+        decryptedStr = ObriveSecurity.decryptCredential(
+          target.account.encrypted_credentials,
+        );
       } catch (err) {
-        throw new Error(`CREDENTIAL_DECRYPTION_FAILED: Unable to decrypt target credentials. ${err.message}`);
+        throw new Error(
+          `CREDENTIAL_DECRYPTION_FAILED: Unable to decrypt target credentials. ${err.message}`,
+        );
       }
       if (decryptedStr) {
         try {
@@ -893,18 +1029,30 @@ Follow its section rules.
             appPassword: creds.application_password || creds.appPassword,
           };
         } catch (e) {
-          throw new Error("AUTH_FAILED: Malformed encrypted credentials format.");
+          throw new Error(
+            "AUTH_FAILED: Malformed encrypted credentials format.",
+          );
         }
       } else {
-        throw new Error("CREDENTIAL_DECRYPTION_FAILED: Decryption returned empty result.");
+        throw new Error(
+          "CREDENTIAL_DECRYPTION_FAILED: Decryption returned empty result.",
+        );
       }
     }
 
-    if (!adapterCredentials.baseUrl || !adapterCredentials.appPassword || !adapterCredentials.username) {
+    if (
+      !adapterCredentials.baseUrl ||
+      !adapterCredentials.appPassword ||
+      !adapterCredentials.username
+    ) {
       if (process.env.NODE_ENV === "production") {
-        throw new Error("AUTH_FAILED: Target URL or credentials missing for production publish. Falling back to dev defaults is strictly prohibited in production.");
+        throw new Error(
+          "AUTH_FAILED: Target URL or credentials missing for production publish. Falling back to dev defaults is strictly prohibited in production.",
+        );
       }
-      console.warn("[PublisherAgent] Missing credentials. Falling back to dev defaults.");
+      console.warn(
+        "[PublisherAgent] Missing credentials. Falling back to dev defaults.",
+      );
     }
 
     const WordpressRestAdapter = require("../adapters/WordpressRestAdapter");

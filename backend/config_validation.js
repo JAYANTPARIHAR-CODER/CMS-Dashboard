@@ -1,11 +1,7 @@
 require("dotenv").config();
 
 function validateConfig() {
-  const required = [
-    "DATABASE_URL",
-    "GROQ_API_KEY",
-    "GROQ_MODEL"
-  ];
+  const required = ["DATABASE_URL", "GROQ_API_KEY", "GROQ_MODEL"];
 
   // Optional but recommended for full functionality
   const recommended = [
@@ -16,7 +12,7 @@ function validateConfig() {
     "BREVO_API_KEY",
     "BREVO_SENDER_EMAIL",
     "BREVO_SENDER_NAME",
-    "PAYMENT_NOTIFICATION_EMAIL"
+    "PAYMENT_NOTIFICATION_EMAIL",
   ];
 
   const missingRequired = [];
@@ -35,12 +31,18 @@ function validateConfig() {
   }
 
   if (missingRecommended.length > 0) {
-    console.warn(`[WARN] Missing recommended environment variables: ${missingRecommended.join(", ")}`);
+    console.warn(
+      `[WARN] Missing recommended environment variables: ${missingRecommended.join(", ")}`,
+    );
   }
 
   if (missingRequired.length > 0) {
-    console.error(`[FATAL] Missing required environment variables: ${missingRequired.join(", ")}`);
-    console.error(`[FATAL] Server cannot start due to missing configuration. Exiting...`);
+    console.error(
+      `[FATAL] Missing required environment variables: ${missingRequired.join(", ")}`,
+    );
+    console.error(
+      `[FATAL] Server cannot start due to missing configuration. Exiting...`,
+    );
     process.exit(1);
   }
 }

@@ -2,7 +2,7 @@ const sanitizeHtml = require("sanitize-html");
 
 /**
  * Utility for generating clean, SEO-compliant slugs and canonical URLs for Obrive.
- * 
+ *
  * Rules:
  * - lowercase, hyphen-separated, readable, topic-specific
  * - NO trailing /svg or svg
@@ -19,7 +19,10 @@ function sanitizeSlug(input, fallbackTopic = "") {
   let slug = input;
 
   // 1. Remove trailing /svg, \svg, /html, /png, etc.
-  slug = slug.replace(/[\/\\](svg|png|jpg|jpeg|gif|webp|html|htm|php|xml)\b/gi, "");
+  slug = slug.replace(
+    /[\/\\](svg|png|jpg|jpeg|gif|webp|html|htm|php|xml)\b/gi,
+    "",
+  );
 
   // 2. Remove file extensions like .svg, .html, .png, .jpg, .webp
   slug = slug.replace(/\.(svg|png|jpg|jpeg|gif|webp|html|htm|php|xml)\b/gi, "");
@@ -40,12 +43,27 @@ function sanitizeSlug(input, fallbackTopic = "") {
   slug = slug.replace(/[\s_]+/g, "-");
 
   // 8. Remove isolated MIME/extension tokens like -svg-, -svg$, ^svg-
-  const mimeTokens = ["svg", "png", "jpg", "jpeg", "gif", "webp", "html", "htm", "php", "xml", "mime"];
+  const mimeTokens = [
+    "svg",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "html",
+    "htm",
+    "php",
+    "xml",
+    "mime",
+  ];
   for (const token of mimeTokens) {
     const regexMiddle = new RegExp(`-${token}-`, "g");
     const regexEnd = new RegExp(`-${token}$`, "g");
     const regexStart = new RegExp(`^${token}-`, "g");
-    slug = slug.replace(regexMiddle, "-").replace(regexEnd, "").replace(regexStart, "");
+    slug = slug
+      .replace(regexMiddle, "-")
+      .replace(regexEnd, "")
+      .replace(regexStart, "");
   }
 
   // 9. Deduplicate consecutive hyphens
@@ -90,7 +108,11 @@ function generateSlug(topic, title, rawSlug) {
  * Generate canonical URL using Obrive rules.
  */
 function generateCanonicalUrl(slug, obriveUrl) {
-  if (obriveUrl && typeof obriveUrl === "string" && obriveUrl.startsWith("https://obrive.com")) {
+  if (
+    obriveUrl &&
+    typeof obriveUrl === "string" &&
+    obriveUrl.startsWith("https://obrive.com")
+  ) {
     let clean = obriveUrl.trim();
     // Remove trailing /svg if present
     clean = clean.replace(/\/svg\/?$/i, "");
@@ -99,7 +121,7 @@ function generateCanonicalUrl(slug, obriveUrl) {
     }
     return clean;
   }
-  
+
   const cleanSlug = sanitizeSlug(slug);
   return `https://obrive.com/services/${cleanSlug}`;
 }

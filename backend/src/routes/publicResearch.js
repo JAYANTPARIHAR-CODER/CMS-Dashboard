@@ -15,13 +15,13 @@ router.get("/:slug", async (req, res) => {
       include: {
         statistics: {
           where: {
-            verificationStatus: { in: ["VERIFIED", "PENDING"] }
+            verificationStatus: { in: ["VERIFIED", "PENDING"] },
           },
           orderBy: {
-            id: 'asc'
-          }
-        }
-      }
+            id: "asc",
+          },
+        },
+      },
     });
 
     if (!asset || asset.status !== "PUBLISHED") {

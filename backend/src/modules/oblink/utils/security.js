@@ -11,17 +11,23 @@ function getSecretKey() {
   if (process.env.CREDENTIAL_SECRET_KEY) {
     const keyBuf = Buffer.from(process.env.CREDENTIAL_SECRET_KEY, "hex");
     if (keyBuf.length !== 32) {
-      throw new Error("Configuration Error: CREDENTIAL_SECRET_KEY must be exactly 32 bytes (64 hex characters).");
+      throw new Error(
+        "Configuration Error: CREDENTIAL_SECRET_KEY must be exactly 32 bytes (64 hex characters).",
+      );
     }
     return keyBuf;
   }
-  
+
   if (process.env.NODE_ENV === "production") {
-    throw new Error("Configuration Error: CREDENTIAL_SECRET_KEY is missing. It is required in production for credential encryption/decryption.");
+    throw new Error(
+      "Configuration Error: CREDENTIAL_SECRET_KEY is missing. It is required in production for credential encryption/decryption.",
+    );
   }
-  
+
   if (!ephemeralKey) {
-    console.warn("WARNING: CREDENTIAL_SECRET_KEY is not set. Using an ephemeral random key for development. Encrypted credentials will be lost on server restart.");
+    console.warn(
+      "WARNING: CREDENTIAL_SECRET_KEY is not set. Using an ephemeral random key for development. Encrypted credentials will be lost on server restart.",
+    );
     ephemeralKey = crypto.randomBytes(32);
   }
   return ephemeralKey;
@@ -38,11 +44,7 @@ class ObriveSecurity {
   static encryptCredential(text) {
     if (!text) return null;
     const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipheriv(
-      ALGORITHM,
-      getSecretKey(),
-      iv,
-    );
+    const cipher = crypto.createCipheriv(ALGORITHM, getSecretKey(), iv);
 
     let encrypted = cipher.update(text, "utf8", "hex");
     encrypted += cipher.final("hex");
@@ -66,11 +68,7 @@ class ObriveSecurity {
     const authTag = Buffer.from(parts[1], "hex");
     const encryptedText = parts[2];
 
-    const decipher = crypto.createDecipheriv(
-      ALGORITHM,
-      getSecretKey(),
-      iv,
-    );
+    const decipher = crypto.createDecipheriv(ALGORITHM, getSecretKey(), iv);
     decipher.setAuthTag(authTag);
 
     let decrypted = decipher.update(encryptedText, "hex", "utf8");

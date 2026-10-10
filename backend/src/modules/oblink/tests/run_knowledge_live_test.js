@@ -186,7 +186,16 @@ async function runTest() {
     for (let i = 0; i < mockTests.length; i++) {
       const test = mockTests[i];
       const mockGroqBad = {
-        models: { list: async () => ({ data: [{ id: process.env.GROQ_MODEL || "openai/gpt-oss-120b", active: true }] }) },
+        models: {
+          list: async () => ({
+            data: [
+              {
+                id: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+                active: true,
+              },
+            ],
+          }),
+        },
         chat: {
           completions: {
             create: async () => ({
@@ -239,7 +248,13 @@ async function runTest() {
     console.log("\n[6] TEST: Missing Groq Key / Invalid Model");
     const mockGroqInvalidModel = {
       models: { list: async () => ({ data: [{ id: "some-other-model" }] }) },
-      chat: { completions: { create: async () => { throw new Error("MODEL_UNAVAILABLE: model not found"); } } }
+      chat: {
+        completions: {
+          create: async () => {
+            throw new Error("MODEL_UNAVAILABLE: model not found");
+          },
+        },
+      },
     };
     try {
       await agentLive._generateContent(testTarget, mockGroqInvalidModel);

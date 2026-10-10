@@ -20,7 +20,10 @@ router.use(auth, authorize("admin", "supervisor"));
  */
 async function loadStaticKnowledgeBrain() {
   try {
-    const kbPath = path.join(__dirname, "../../../../../public/ai/knowledge.json");
+    const kbPath = path.join(
+      __dirname,
+      "../../../../../public/ai/knowledge.json",
+    );
     return await fs.readFile(kbPath, "utf-8");
   } catch (err) {
     console.error("Failed to load static knowledge brain:", err);
@@ -35,7 +38,7 @@ async function loadStaticKnowledgeBrain() {
 router.post("/pr-pack", prPackRateLimiter, async (req, res) => {
   try {
     const { journalistRequest } = req.body;
-    
+
     if (!journalistRequest || typeof journalistRequest !== "string") {
       return res.status(400).json({ error: "journalistRequest is required." });
     }
@@ -47,15 +50,15 @@ router.post("/pr-pack", prPackRateLimiter, async (req, res) => {
     // We only retrieve statistics from assets that are 'PUBLISHED' or 'READY' and have a 'VERIFIED' status.
     const verifiedAssets = await prisma.obrive_research_assets.findMany({
       where: {
-        status: { in: ["PUBLISHED", "READY"] }
+        status: { in: ["PUBLISHED", "READY"] },
       },
       include: {
         statistics: {
           where: {
-            verificationStatus: "VERIFIED"
-          }
-        }
-      }
+            verificationStatus: "VERIFIED",
+          },
+        },
+      },
     });
 
     const dbContext = JSON.stringify(verifiedAssets, null, 2);
@@ -98,13 +101,17 @@ OUTPUT JSON SCHEMA:
 }
 `;
 
-    const aiResponse = await generateContentWithFallback(prompt, { type: "json_object" });
+    const aiResponse = await generateContentWithFallback(prompt, {
+      type: "json_object",
+    });
     let parsedPack;
     try {
       parsedPack = JSON.parse(aiResponse);
     } catch (parseErr) {
       console.error("Groq JSON parse error:", parseErr);
-      return res.status(500).json({ error: "Failed to parse PR Pack from AI." });
+      return res
+        .status(500)
+        .json({ error: "Failed to parse PR Pack from AI." });
     }
 
     // Schema Validation
@@ -116,24 +123,32 @@ OUTPUT JSON SCHEMA:
       !Array.isArray(parsedPack.verifiedStatistics) ||
       !Array.isArray(parsedPack.relatedCanonicalUrls)
     ) {
-      return res.status(500).json({ error: "AI generated malformed output schema." });
+      return res
+        .status(500)
+        .json({ error: "AI generated malformed output schema." });
     }
 
     // URL Allowlist Enforcement
-    parsedPack.relatedCanonicalUrls = parsedPack.relatedCanonicalUrls.filter((url) => {
-      try {
-        const parsedUrl = new URL(url);
-        return parsedUrl.hostname === "obrive.com" || parsedUrl.hostname === "www.obrive.com";
-      } catch (e) {
-        return false; // exclude invalid URLs
-      }
-    });
+    parsedPack.relatedCanonicalUrls = parsedPack.relatedCanonicalUrls.filter(
+      (url) => {
+        try {
+          const parsedUrl = new URL(url);
+          return (
+            parsedUrl.hostname === "obrive.com" ||
+            parsedUrl.hostname === "www.obrive.com"
+          );
+        } catch (e) {
+          return false; // exclude invalid URLs
+        }
+      },
+    );
 
     return res.json(parsedPack);
-
   } catch (error) {
     console.error("PR Pack Generation Error:", error);
-    return res.status(500).json({ error: "Internal server error during PR pack generation." });
+    return res
+      .status(500)
+      .json({ error: "Internal server error during PR pack generation." });
   }
 });
 
@@ -146,10 +161,10 @@ router.get("/assets", async (req, res) => {
     const assets = await prisma.obrive_research_assets.findMany({
       include: {
         _count: {
-          select: { statistics: true }
-        }
+          select: { statistics: true },
+        },
       },
-      orderBy: { updated_at: 'desc' }
+      orderBy: { updated_at: "desc" },
     });
     return res.json(assets);
   } catch (err) {

@@ -98,11 +98,18 @@ exports.updateLeaveStatus = async (req, res) => {
     try {
       const userId = leave.users?.id || leave.user_id;
       if (userId) {
-        getIO().to(`user:${userId}`).emit("notification", {
-          title: "Leave Status Updated",
-          message: `Your leave request has been ${status}.`,
-          type: status === "approved" ? "success" : status === "rejected" ? "error" : "info"
-        });
+        getIO()
+          .to(`user:${userId}`)
+          .emit("notification", {
+            title: "Leave Status Updated",
+            message: `Your leave request has been ${status}.`,
+            type:
+              status === "approved"
+                ? "success"
+                : status === "rejected"
+                  ? "error"
+                  : "info",
+          });
       }
     } catch (err) {
       console.error("Socket emit failed", err);
@@ -142,21 +149,25 @@ exports.addUser = async (req, res) => {
 
 exports.impersonateEmployee = async (req, res) => {
   try {
-    if (req.user.role !== 'super_admin') {
-      return errorResponse(res, "High Privilege Operation: Only Super Admin can impersonate employees", 403);
+    if (req.user.role !== "super_admin") {
+      return errorResponse(
+        res,
+        "High Privilege Operation: Only Super Admin can impersonate employees",
+        403,
+      );
     }
     const { employeeId } = req.params;
     const result = await supervisorService.impersonateEmployee(
       req.user.id,
-      parseInt(employeeId, 10)
+      parseInt(employeeId, 10),
     );
-    
+
     const authCookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     };
-    
+
     // Set the new impersonated token
     res.cookie("accessToken", result.accessToken, authCookieOptions);
     successResponse(res, result, "Impersonation started successfully");
@@ -172,7 +183,7 @@ exports.exitImpersonation = async (req, res) => {
     }
     const result = await supervisorService.exitImpersonation(
       req.user.originalAdminId,
-      req.user.id
+      req.user.id,
     );
 
     const authCookieOptions = {

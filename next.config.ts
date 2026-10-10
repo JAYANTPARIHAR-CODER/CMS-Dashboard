@@ -218,7 +218,9 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    const backendUrl = process.env.BACKEND_INTERNAL_URL || (isDev ? "http://localhost:5000" : "");
+    const backendUrl =
+      process.env.BACKEND_INTERNAL_URL ||
+      (isDev ? "http://localhost:5000" : "");
 
     const expressRoutes = [
       "auth",

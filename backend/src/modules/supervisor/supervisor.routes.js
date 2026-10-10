@@ -48,10 +48,7 @@ router.post(
   zodValidate({ part: "params", schema: EmployeeIdParamSchema }),
   ctrl.impersonateEmployee,
 );
-router.post(
-  "/exit-impersonation",
-  ctrl.exitImpersonation,
-);
+router.post("/exit-impersonation", ctrl.exitImpersonation);
 
 // Project endpoints
 router.get("/projects", ctrl.getSupervisorProjects);

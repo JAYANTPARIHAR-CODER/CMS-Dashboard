@@ -188,7 +188,7 @@ exports.webhook = async (req, res) => {
     if (event === "payment.captured" || event === "order.paid") {
       // Extract data from Razorpay notes instead of database!
       const notes = paymentEntity?.notes || orderEntity?.notes || {};
-      
+
       const orderData = {
         razorpayOrderId: razorpayOrderId,
         razorpayPaymentId: razorpayPaymentId,
@@ -204,12 +204,17 @@ exports.webhook = async (req, res) => {
         gatewayFee: Number(notes.gatewayFee) || 0,
         gatewayFeeGst: Number(notes.gatewayFeeGst) || 0,
         gatewayCharges: Number(notes.gatewayCharges) || 0,
-        totalAmount: Number(notes.totalAmount) || (paymentEntity?.amount || orderEntity?.amount),
+        totalAmount:
+          Number(notes.totalAmount) ||
+          paymentEntity?.amount ||
+          orderEntity?.amount,
       };
 
       if (orderData.customerEmail) {
         await sendPaymentConfirmationEmails(orderData);
-        console.log(`Webhook sent confirmation email for order: ${razorpayOrderId}`);
+        console.log(
+          `Webhook sent confirmation email for order: ${razorpayOrderId}`,
+        );
       }
     }
 
@@ -236,13 +241,15 @@ exports.testEmail = async (req, res) => {
       packageId: "live-testing-100",
       packageName: "Live Testing Package",
       customerName: "Obrive Admin Test",
-      customerEmail: "yashveer@obrive.com", 
+      customerEmail: "yashveer@obrive.com",
       customerPhone: "8873394750",
     };
 
     await sendPaymentConfirmationEmails(orderData);
-    
-    return res.status(200).json({ success: true, message: "Test email triggered successfully!" });
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Test email triggered successfully!" });
   } catch (error) {
     console.error("Test email error:", error);
     return res.status(500).json({ success: false, error: error.message });

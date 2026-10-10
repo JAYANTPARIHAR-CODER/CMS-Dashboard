@@ -6,14 +6,21 @@ class WordpressRestAdapter extends BaseAdapter {
   constructor(credentials = {}) {
     super(credentials);
     const isProd = process.env.NODE_ENV === "production";
-    
-    this.baseUrl = credentials.baseUrl || (!isProd ? process.env.OBLINK_WP_DEV_URL : undefined);
-    this.username = credentials.username || (!isProd ? process.env.OBLINK_WP_DEV_USERNAME : undefined);
+
+    this.baseUrl =
+      credentials.baseUrl ||
+      (!isProd ? process.env.OBLINK_WP_DEV_URL : undefined);
+    this.username =
+      credentials.username ||
+      (!isProd ? process.env.OBLINK_WP_DEV_USERNAME : undefined);
     this.appPassword =
-      credentials.appPassword || (!isProd ? process.env.OBLINK_WP_DEV_APP_PASSWORD : undefined);
+      credentials.appPassword ||
+      (!isProd ? process.env.OBLINK_WP_DEV_APP_PASSWORD : undefined);
 
     if (isProd && (!this.baseUrl || !this.username || !this.appPassword)) {
-      throw new Error("AUTH_FAILED: Missing target URL or credentials in production.");
+      throw new Error(
+        "AUTH_FAILED: Missing target URL or credentials in production.",
+      );
     }
 
     if (this.baseUrl && this.baseUrl.endsWith("/")) {
@@ -188,8 +195,13 @@ class WordpressRestAdapter extends BaseAdapter {
       throw new Error("VERIFICATION_FAILED: No external URL provided.");
     }
 
-    if (/\/svg\/?$/i.test(result.externalUrl) || /\.svg\b/i.test(result.externalUrl)) {
-      throw new Error("VERIFICATION_FAILED: Published URL contains invalid trailing media token (/svg).");
+    if (
+      /\/svg\/?$/i.test(result.externalUrl) ||
+      /\.svg\b/i.test(result.externalUrl)
+    ) {
+      throw new Error(
+        "VERIFICATION_FAILED: Published URL contains invalid trailing media token (/svg).",
+      );
     }
 
     if (!result.externalUrl.startsWith("https://")) {

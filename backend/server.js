@@ -49,10 +49,22 @@ app.get("/api/health", async (_req, res) => {
     // Check DB
     await prisma.$queryRaw`SELECT 1`;
     // Optional: check queue if initialized. Since we might not have access to boss instance here easily, we'll assume DB is primary dependency for now, or check pg-boss tables.
-    const bossCheck = await prisma.$queryRaw`SELECT count(*) FROM pgboss.job LIMIT 1`;
-    res.json({ status: "OK", db: "CONNECTED", worker: "CHECKED", timestamp: new Date() });
+    const bossCheck =
+      await prisma.$queryRaw`SELECT count(*) FROM pgboss.job LIMIT 1`;
+    res.json({
+      status: "OK",
+      db: "CONNECTED",
+      worker: "CHECKED",
+      timestamp: new Date(),
+    });
   } catch (err) {
-    res.status(503).json({ status: "ERROR", error: "Dependencies unavailable", details: err.message });
+    res
+      .status(503)
+      .json({
+        status: "ERROR",
+        error: "Dependencies unavailable",
+        details: err.message,
+      });
   }
 });
 
@@ -155,7 +167,10 @@ app.use("/api/payments", require("./src/modules/payments/payment.routes"));
 
 // OBLINK AI ROUTES ─────────────────────────────────────────────
 app.use("/api/oblink", require("./src/modules/oblink/routes/dashboard"));
-app.use("/api/oblink/research", require("./src/modules/oblink/routes/research"));
+app.use(
+  "/api/oblink/research",
+  require("./src/modules/oblink/routes/research"),
+);
 app.use("/api/public/research", require("./src/routes/publicResearch"));
 
 // ── Error handler ─────────────────────────────────────────────
