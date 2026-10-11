@@ -35,13 +35,21 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords:
       "Top AR services, best virtual reality companies, AR VR development India, augmented reality agency Bangalore, spatial computing solutions, enterprise immersive technology, AR development global, VR development global, MR solutions enterprise, spatial computing studio, 3D design services international, immersive technology company, enterprise XR applications global, mixed reality development services, 3D visualization design studio, virtual showroom solutions global, digital twin services, immersive business solutions worldwide",
 
+    alternates: {
+      canonical: baseDomain,
+      languages: {
+        "x-default": "https://obrive.com",
+        en: "https://obrive.com",
+        "en-IN": "https://obrive.in",
+      },
+    },
     openGraph: {
       type: "website",
       url: baseDomain,
       title:
-        "Obrive | Top AR & VR Services Company in India & Global – Enterprise Immersive Solutions",
+        "Obrive | Enterprise AR, VR & Spatial Computing Solutions – Immersive Tech",
       description:
-        "Join Obrive in leading the immersive revolution: top-tier solutions in AR, VR, MR, spatial computing and 3D design for enterprises across India and globally in training, retail, real-estate, manufacturing and more.",
+        "Join Obrive in leading the immersive revolution: top-tier solutions in AR, VR, MR, spatial computing and 3D design for enterprises globally in training, retail, real-estate, manufacturing and more.",
       images: [
         {
           url: "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",
@@ -50,6 +58,15 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       siteName: "Obrive",
       locale: isIndia ? "en_IN" : "en",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Obrive | Enterprise AR, VR & Spatial Computing Solutions",
+      description:
+        "Enterprise immersive solutions in AR, VR, MR, spatial computing and 3D design for global industries.",
+      images: [
+        "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",
+      ],
     },
   };
 }
