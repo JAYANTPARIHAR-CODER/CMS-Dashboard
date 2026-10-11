@@ -1,5 +1,4 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 
 import FONTS from "@/assets/fonts";
 import FAQWorkflowSteps from "@/components/pages/faq/FAQWorkflowSteps";
@@ -7,6 +6,7 @@ import FAQAccordionSection, {
   FAQItem,
 } from "@/components/pages/faq/sections/FAQAccordionSection";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
+import Translate from "@/components/shared/Translate";
 
 interface FAQ {
   q: string;

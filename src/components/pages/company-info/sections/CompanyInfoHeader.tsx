@@ -44,7 +44,8 @@ export default function CompanyInfoHeader({
       {lastUpdated && (
         <div className="text-sm mt-10">
           <span className={`${FONTS.microgrammaBold.className}`}>
-             <Translate text="Last updated:" /> </span>{" "}
+            <Translate text="Last updated:" />{" "}
+          </span>{" "}
           {lastUpdated}
         </div>
       )}

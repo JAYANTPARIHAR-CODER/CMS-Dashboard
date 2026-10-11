@@ -1,18 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import FONTS from "@/assets/fonts";
 import Link from "@/components/shared/LocalizedLink";
+import Translate from "@/components/shared/Translate";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-
 import { SOCIAL_LINKS } from "@/constants/Footer";
 import { useCountry } from "@/context/CountryContext";
-import Translate from "@/components/shared/Translate";
-import { useEffect, useState } from "react";
 
 const contactCellBase =
   "border border-primary/30 rounded-lg text-xs text-sm hover:text-white transition-colors duration-500 relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-primary before:scale-y-0 before:origin-center hover:before:scale-y-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.19,1,0.22,1)] before:-z-10 z-10";
@@ -30,7 +29,7 @@ export default function FooterContact() {
   const offices = [
     "Bengaluru, Karnataka, India",
     "Mumbai, Maharashtra, India",
-    "Ahmedabad, Gujarat, India"
+    "Ahmedabad, Gujarat, India",
   ];
 
   return (
@@ -39,7 +38,8 @@ export default function FooterContact() {
         href="/contact"
         className={`border border-primary/40 py-2 px-3 font-semibold text-primary rounded-lg ${FONTS.microgrammaBold.className}`}
       >
-         <Translate text="Contact" /> </Link>
+        <Translate text="Contact" />{" "}
+      </Link>
       <div className={`${contactCellBase} p-3`} dir="ltr">
         +91-888-477-4300
       </div>
@@ -59,9 +59,15 @@ export default function FooterContact() {
       ))}
 
       {/* Fill remaining slots to maintain layout height if there are less than 3 offices */}
-      {offices.length < 3 && <div className={`${contactCellBase} p-3`}>&nbsp;</div>}
-      {offices.length < 2 && <div className={`${contactCellBase} p-3`}>&nbsp;</div>}
-      {offices.length === 0 && <div className={`${contactCellBase} p-3`}>&nbsp;</div>}
+      {offices.length < 3 && (
+        <div className={`${contactCellBase} p-3`}>&nbsp;</div>
+      )}
+      {offices.length < 2 && (
+        <div className={`${contactCellBase} p-3`}>&nbsp;</div>
+      )}
+      {offices.length === 0 && (
+        <div className={`${contactCellBase} p-3`}>&nbsp;</div>
+      )}
 
       <div className={`${contactCellBase} p-5`}></div>
 

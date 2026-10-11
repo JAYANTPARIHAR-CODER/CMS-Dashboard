@@ -1,16 +1,16 @@
 "use client";
-import { useTranslation } from "@/context/TranslationContext";
-import Translate from "@/components/shared/Translate";
 
 import { useSearchParams } from "next/navigation";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import FONTS from "@/assets/fonts";
+import Translate from "@/components/shared/Translate";
 import {
   PRICING_STREAMS,
   type PricingPackage,
 } from "@/constants/pages/pricingData";
+import { useTranslation } from "@/context/TranslationContext";
 import { apiFetch } from "@/lib/api";
 
 // Razorpay types
@@ -126,7 +126,8 @@ export default function CheckoutForm() {
   } | null>(null);
 
   // GSTIN verification state
-  const [gstinVerifyState, setGstinVerifyState] = useState<GstinVerifyState>("idle");
+  const [gstinVerifyState, setGstinVerifyState] =
+    useState<GstinVerifyState>("idle");
   const [gstinVerifyMessage, setGstinVerifyMessage] = useState<string>("");
 
   useEffect(() => {
@@ -554,23 +555,38 @@ export default function CheckoutForm() {
                           ? "border-green-500"
                           : "border-primary/10 focus:border-primary/30"
                     } rounded-xl px-4 py-3 text-sm text-primary outline-none transition-colors uppercase`}
-                    placeholder={dict["e.g. 29ABCDE1234F1Z5"] || "e.g. 29ABCDE1234F1Z5"}
+                    placeholder={
+                      dict["e.g. 29ABCDE1234F1Z5"] || "e.g. 29ABCDE1234F1Z5"
+                    }
                   />
-                  {(formData.gst ?? "").trim().length > 0 && gstinVerifyState !== "valid" && (
-                    <button
-                      type="button"
-                      onClick={handleVerifyGst}
-                      disabled={gstinVerifyState === "verifying" || isProcessing}
-                      className="shrink-0 px-4 py-3 rounded-xl bg-primary text-white text-xs font-bold transition-opacity disabled:opacity-50 hover:opacity-90"
-                    >
-                      {gstinVerifyState === "verifying" ? "..." : "Verify"}
-                    </button>
-                  )}
+                  {(formData.gst ?? "").trim().length > 0 &&
+                    gstinVerifyState !== "valid" && (
+                      <button
+                        type="button"
+                        onClick={handleVerifyGst}
+                        disabled={
+                          gstinVerifyState === "verifying" || isProcessing
+                        }
+                        className="shrink-0 px-4 py-3 rounded-xl bg-primary text-white text-xs font-bold transition-opacity disabled:opacity-50 hover:opacity-90"
+                      >
+                        {gstinVerifyState === "verifying" ? "..." : "Verify"}
+                      </button>
+                    )}
                 </div>
                 {gstinVerifyState === "valid" && (
                   <span className="flex items-center gap-1.5 text-green-600 text-xs mt-1.5">
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.5}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                     {gstinVerifyMessage}
                   </span>
@@ -593,7 +609,10 @@ export default function CheckoutForm() {
                 onChange={handleChange}
                 rows={3}
                 className={`w-full bg-primary/5 border ${errors.address ? "border-red-500" : "border-primary/10 focus:border-primary/30"} rounded-xl px-4 py-3 text-sm text-primary outline-none transition-colors resize-none`}
-                placeholder={dict["Full billing address for the invoice"] || "Full billing address for the invoice"}
+                placeholder={
+                  dict["Full billing address for the invoice"] ||
+                  "Full billing address for the invoice"
+                }
               />
               {errors.address && (
                 <span className="text-red-500 text-xs mt-1 block">
@@ -716,19 +735,30 @@ export default function CheckoutForm() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-primary/80">
-                    <span><Translate text="GST on Service @ 18%" /></span>
+                    <span>
+                      <Translate text="GST on Service @ 18%" />
+                    </span>
                     <span className="font-bold">
-                      {breakdown
-                        ? (
-                          breakdown.serviceGstExempt
-                            ? <span className="text-green-600">₹0 <span className="text-xs font-normal">(Exempt)</span></span>
-                            : formatINR(breakdown.serviceGst / 100)
+                      {breakdown ? (
+                        breakdown.serviceGstExempt ? (
+                          <span className="text-green-600">
+                            ₹0{" "}
+                            <span className="text-xs font-normal">
+                              (Exempt)
+                            </span>
+                          </span>
+                        ) : (
+                          formatINR(breakdown.serviceGst / 100)
                         )
-                        : formatINR(previewGst)}
+                      ) : (
+                        formatINR(previewGst)
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-primary/70 text-xs mt-2 pt-2 border-t border-primary/5">
-                    <span><Translate text="Payment Gateway Fee @ 2%" /></span>
+                    <span>
+                      <Translate text="Payment Gateway Fee @ 2%" />
+                    </span>
                     <span className="font-medium">
                       {breakdown
                         ? formatINR(breakdown.gatewayFee / 100)
@@ -736,7 +766,9 @@ export default function CheckoutForm() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-primary/70 text-xs">
-                    <span><Translate text="GST on Gateway Fee @ 18%" /></span>
+                    <span>
+                      <Translate text="GST on Gateway Fee @ 18%" />
+                    </span>
                     <span className="font-medium">
                       {breakdown
                         ? formatINR(breakdown.gatewayFeeGst / 100)
@@ -744,7 +776,9 @@ export default function CheckoutForm() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-primary/60 text-xs pb-2 border-b border-primary/5">
-                    <span><Translate text="Payment Gateway Charges" /></span>
+                    <span>
+                      <Translate text="Payment Gateway Charges" />
+                    </span>
                     <span className="font-medium">
                       {breakdown
                         ? formatINR(breakdown.gatewayCharges / 100)

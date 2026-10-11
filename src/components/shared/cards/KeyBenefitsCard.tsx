@@ -1,7 +1,7 @@
 import Image from "next/image";
 import FONTS from "@/assets/fonts";
-import type { KEY_BENEFITS_TYPE } from "@/constants/pages/key-benefits";
 import Translate from "@/components/shared/Translate";
+import type { KEY_BENEFITS_TYPE } from "@/constants/pages/key-benefits";
 
 export const KeyBenefitsCard = ({
   title,

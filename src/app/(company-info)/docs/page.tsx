@@ -5,17 +5,19 @@ import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemp
 
 export const metadata: Metadata = {
   title: "Documentation | Obrive Industries Private Limited",
-  description: "Obrive Documentation covering our technology ecosystem, spatial computing, AR, VR, AI, digital twins, and developer resources.",
+  description:
+    "Obrive Documentation covering our technology ecosystem, spatial computing, AR, VR, AI, digital twins, and developer resources.",
 };
 
 import { headers } from "next/headers";
-import { type LanguageCode } from "@/config/languages";
 import { notFound } from "next/navigation";
+import type { LanguageCode } from "@/config/languages";
 import { getCompanyInfoBySlug, sharedMdxOptions } from "@/lib/mdx";
 
 export default async function DocsPage() {
   const headerList = await headers();
-  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const language =
+    (headerList.get("x-obrive-language") as LanguageCode) || "en";
 
   const docsDoc = await getCompanyInfoBySlug("index", "docs", language);
 
@@ -28,9 +30,9 @@ export default async function DocsPage() {
   return (
     <div className="bg-white min-h-screen">
       <CompanyInfoTemplate metadata={{ title: "Documentation" }} type="docs">
-        <MDXRemote 
-          source={docsDoc.content} 
-          components={components} 
+        <MDXRemote
+          source={docsDoc.content}
+          components={components}
           options={sharedMdxOptions}
         />
       </CompanyInfoTemplate>

@@ -1,17 +1,28 @@
-import { Project, SyntaxKind } from 'ts-morph';
-import { translate } from '@vitalets/google-translate-api';
-import fs from 'fs';
-import path from 'path';
+import { Project, SyntaxKind } from "ts-morph";
+import { translate } from "@vitalets/google-translate-api";
+import fs from "fs";
+import path from "path";
 
 const project = new Project();
 project.addSourceFilesAtPaths([
-  'src/app/(public)/**/*.tsx',
-  'src/components/pages/**/*.tsx',
-  'src/components/shared/**/*.tsx',
+  "src/app/(public)/**/*.tsx",
+  "src/components/pages/**/*.tsx",
+  "src/components/shared/**/*.tsx",
 ]);
 
 const stringsToTranslate = new Set();
-const EXCLUDE_TERMS = ["Obrive", "Obpark", "Obcrew", "Obnavi", "Obnest", "Obmove", "AI", "AR", "VR", "MR"];
+const EXCLUDE_TERMS = [
+  "Obrive",
+  "Obpark",
+  "Obcrew",
+  "Obnavi",
+  "Obnest",
+  "Obmove",
+  "AI",
+  "AR",
+  "VR",
+  "MR",
+];
 
 function shouldTranslate(text) {
   text = text.trim();
@@ -22,14 +33,18 @@ function shouldTranslate(text) {
 }
 
 function escapeHtml(str) {
-  return str.replace(/"/g, '&quot;');
+  return str.replace(/"/g, "&quot;");
 }
 
 async function run() {
   const sourceFiles = project.getSourceFiles();
 
   for (const file of sourceFiles) {
-    if (file.getFilePath().includes('TranslationContext') || file.getFilePath().includes('Translate.tsx')) continue;
+    if (
+      file.getFilePath().includes("TranslationContext") ||
+      file.getFilePath().includes("Translate.tsx")
+    )
+      continue;
 
     let modified = false;
 
@@ -39,15 +54,21 @@ async function run() {
       const text = jsxText.getLiteralText().trim();
       if (shouldTranslate(text)) {
         stringsToTranslate.add(text);
-        
+
         // Ensure import exists
-        if (!file.getImportDeclaration(decl => decl.getModuleSpecifierValue() === '@/components/shared/Translate')) {
+        if (
+          !file.getImportDeclaration(
+            (decl) =>
+              decl.getModuleSpecifierValue() ===
+              "@/components/shared/Translate",
+          )
+        ) {
           file.addImportDeclaration({
-            defaultImport: 'Translate',
-            moduleSpecifier: '@/components/shared/Translate'
+            defaultImport: "Translate",
+            moduleSpecifier: "@/components/shared/Translate",
           });
         }
-        
+
         jsxText.replaceWithText(` <Translate text="${escapeHtml(text)}" /> `);
         modified = true;
       }
@@ -63,12 +84,28 @@ async function run() {
   for (const text of stringsToTranslate) {
     enDict[text] = text;
   }
-  
-  fs.writeFileSync('src/dictionaries/en.json', JSON.stringify(enDict, null, 2));
+
+  fs.writeFileSync("src/dictionaries/en.json", JSON.stringify(enDict, null, 2));
   console.log(`Extracted ${stringsToTranslate.size} strings.`);
 
   // Translation phase
-  const languages = ["hi", "ar", "es", "pt", "fr", "de", "nl", "sv", "it", "zh-CN", "ja", "ko", "ms", "id", "th"];
+  const languages = [
+    "hi",
+    "ar",
+    "es",
+    "pt",
+    "fr",
+    "de",
+    "nl",
+    "sv",
+    "it",
+    "zh-CN",
+    "ja",
+    "ko",
+    "ms",
+    "id",
+    "th",
+  ];
   const targetMap = { "zh-CN": "zh" }; // map for our locale codes
 
   for (const lang of languages) {
@@ -84,7 +121,10 @@ async function run() {
         dict[text] = text; // fallback
       }
     }
-    fs.writeFileSync(`src/dictionaries/${locale}.json`, JSON.stringify(dict, null, 2));
+    fs.writeFileSync(
+      `src/dictionaries/${locale}.json`,
+      JSON.stringify(dict, null, 2),
+    );
   }
 
   console.log("Done!");

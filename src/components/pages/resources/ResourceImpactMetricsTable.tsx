@@ -29,11 +29,13 @@ export default function ResourceImpactMetricsTable({
                   <th
                     className={`text-start px-6 py-3 font-semibold text-sm text-gray-800 border-e border-zinc-300 ${FONTS.microgrammaBold.className}`}
                   >
-                     <Translate text="Benefit" /> </th>
+                    <Translate text="Benefit" />{" "}
+                  </th>
                   <th
                     className={`text-start px-6 py-3 font-semibold text-sm text-gray-800 ${FONTS.microgrammaBold.className}`}
                   >
-                     <Translate text="Description" /> </th>
+                    <Translate text="Description" />{" "}
+                  </th>
                 </tr>
               </thead>
 

@@ -116,7 +116,8 @@ export default function TeamHero() {
             (card as HTMLElement).getAttribute("data-parallax") || "1",
           );
           // Flip direction for RTL
-          const translateX = -progress * PARALLAX_MULTIPLIER * parallaxSpeed * dirMultiplier;
+          const translateX =
+            -progress * PARALLAX_MULTIPLIER * parallaxSpeed * dirMultiplier;
 
           // Use gsap.set for immediate transform without creating tweens
           gsap.set(card, {

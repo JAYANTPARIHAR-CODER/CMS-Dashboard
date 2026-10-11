@@ -6,14 +6,28 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/private/", "/(auth)/", "/dashboard/", "/client/", "/profile/"],
+        disallow: [
+          "/api/",
+          "/admin/",
+          "/private/",
+          "/client-login",
+          "/employee-login",
+          "/forgot-password",
+          "/reset-password",
+          "/dashboard/",
+          "/client/",
+          "/profile/",
+        ],
       },
       {
         // Allow responsible AI search agents to index our canonical public AI endpoints
         userAgent: ["OAI-SearchBot", "GPTBot", "Google-Extended"],
         allow: ["/llms.txt", "/llms-full.txt", "/ai/knowledge.json"],
-      }
+      },
     ],
-    sitemap: ["https://obrive.com/sitemap.xml", "https://obrive.in/sitemap.xml"],
+    sitemap: [
+      "https://obrive.com/sitemap.xml",
+      "https://obrive.in/sitemap.xml",
+    ],
   };
 }

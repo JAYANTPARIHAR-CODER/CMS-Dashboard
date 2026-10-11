@@ -71,9 +71,9 @@ export default function AddTaskModal({
       setNoteDate(defaultDate);
     } else {
       setNoteDate((prev) =>
-        slots.some((s) => s.id === prev) 
-          ? prev 
-          : (slots.find((s: any) => s.isToday)?.id ?? slots[0]?.id ?? "")
+        slots.some((s) => s.id === prev)
+          ? prev
+          : (slots.find((s: any) => s.isToday)?.id ?? slots[0]?.id ?? ""),
       );
     }
   }, [isOpen, slots, defaultDate]);

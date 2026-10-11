@@ -3,9 +3,9 @@
 import FONTS from "@/assets/fonts";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
 import { FadeInOnView } from "@/components/shared/motion/GsapMotion";
+import Translate from "@/components/shared/Translate";
 import type { SolutionIndustriesContent } from "@/types/services";
 import SolutionServiceSection from "./components/SolutionServiceSection";
-import Translate from "@/components/shared/Translate";
 
 export function IndustriesTemplate({
   hero,
@@ -67,7 +67,9 @@ export function IndustriesTemplate({
                         className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-zinc-200/60 bg-white shadow-sm text-xs text-zinc-500 group-hover:border-primary/30 group-hover:text-zinc-700 transition-colors"
                       >
                         <div className="w-1 h-1 rounded-full bg-primary/40 group-hover:bg-primary"></div>
-                        <span className="leading-snug"><Translate text={item} /></span>
+                        <span className="leading-snug">
+                          <Translate text={item} />
+                        </span>
                       </li>
                     ))}
                 </ul>

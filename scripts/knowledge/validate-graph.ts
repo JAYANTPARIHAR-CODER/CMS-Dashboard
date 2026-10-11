@@ -1,16 +1,19 @@
-import fs from 'fs';
-import path from 'path';
-import { KnowledgeGraph } from '../../src/lib/knowledge/types';
+import fs from "fs";
+import path from "path";
+import { KnowledgeGraph } from "../../src/lib/knowledge/types";
 
 async function main() {
-  const graphPath = path.join(process.cwd(), 'src/data/obrive-knowledge-graph.json');
+  const graphPath = path.join(
+    process.cwd(),
+    "src/data/obrive-knowledge-graph.json",
+  );
   if (!fs.existsSync(graphPath)) {
-    console.error('Graph not found:', graphPath);
+    console.error("Graph not found:", graphPath);
     process.exit(1);
   }
 
-  const graph: KnowledgeGraph = JSON.parse(fs.readFileSync(graphPath, 'utf-8'));
-  
+  const graph: KnowledgeGraph = JSON.parse(fs.readFileSync(graphPath, "utf-8"));
+
   let errors = 0;
 
   // Validate edges
@@ -19,12 +22,14 @@ async function main() {
       console.error(`Edge from missing entity: ${edge.from}`);
       errors++;
     }
-    
-    // An edge might point to an unresolved entity which is fine if it was marked unresolved, 
+
+    // An edge might point to an unresolved entity which is fine if it was marked unresolved,
     // but graph-builder shouldn't create active graph nodes for unresolved things unless explicitly wanted.
     // In our logic, unresolved edges point to targets that aren't in `graph.entities`.
-    if (!graph.entities[edge.to] && edge.confidence !== 'unresolved') {
-      console.error(`Edge to missing active entity: ${edge.to} (marked as ${edge.confidence})`);
+    if (!graph.entities[edge.to] && edge.confidence !== "unresolved") {
+      console.error(
+        `Edge to missing active entity: ${edge.to} (marked as ${edge.confidence})`,
+      );
       errors++;
     }
 
@@ -43,7 +48,7 @@ async function main() {
     console.error(`Validation FAILED with ${errors} errors.`);
     process.exit(1);
   } else {
-    console.log('Graph validation passed.');
+    console.log("Graph validation passed.");
   }
 }
 

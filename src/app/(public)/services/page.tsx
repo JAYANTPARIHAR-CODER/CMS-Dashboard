@@ -1,12 +1,24 @@
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import FONTS from "@/assets/fonts";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import FONTS from "@/assets/fonts";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
-import { FadeInOnView, StaggerOnView } from "@/components/shared/motion/GsapMotion";
-import { MAIN_SERVICES_HERO, SERVICES_CATEGORIES } from "@/constants/pages/servicesData";
-import { DEFAULT_COUNTRY, getCountryConfig, isValidCountryCode, COUNTRIES, SUPPORTED_COUNTRIES } from "@/config/countries";
+import {
+  FadeInOnView,
+  StaggerOnView,
+} from "@/components/shared/motion/GsapMotion";
+import {
+  COUNTRIES,
+  DEFAULT_COUNTRY,
+  getCountryConfig,
+  isValidCountryCode,
+  SUPPORTED_COUNTRIES,
+} from "@/config/countries";
+import {
+  MAIN_SERVICES_HERO,
+  SERVICES_CATEGORIES,
+} from "@/constants/pages/servicesData";
 
 export async function generateMetadata(): Promise<Metadata> {
   const headerList = await headers();
@@ -16,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 
   const activeCountries = SUPPORTED_COUNTRIES.filter(
-    (code) => COUNTRIES[code].isProductionReady
+    (code) => COUNTRIES[code].isProductionReady,
   );
   const langs: Record<string, string> = {
     "x-default": "https://obrive.com/services",
@@ -75,7 +87,11 @@ export default function ServicesPage() {
       <FullWidthSection backgroundColor="none" className="pt-2 pb-24">
         <div className="max-w-[1280px] mx-auto flex flex-col gap-20">
           {SERVICES_CATEGORIES.map((category) => (
-            <section key={category.id} id={category.id} className="pt-10 scroll-mt-32">
+            <section
+              key={category.id}
+              id={category.id}
+              className="pt-10 scroll-mt-32"
+            >
               <FadeInOnView>
                 <div className="flex flex-col lg:flex-row justify-between gap-6 mb-10">
                   <div className="max-w-2xl">
@@ -110,7 +126,8 @@ export default function ServicesPage() {
                         </p>
                         {item.href && (
                           <div className="mt-6 flex items-center text-[11px] font-bold text-primary/40 group-hover:text-primary transition-colors uppercase tracking-widest">
-                            <Translate text="Learn more" /> <ArrowRight className="w-3 h-3 ms-1 transition-transform group-hover:translate-x-1" />
+                            <Translate text="Learn more" />{" "}
+                            <ArrowRight className="w-3 h-3 ms-1 transition-transform group-hover:translate-x-1" />
                           </div>
                         )}
                       </div>
@@ -118,7 +135,11 @@ export default function ServicesPage() {
 
                     if (item.href) {
                       return (
-                        <Link href={item.href} key={itemIdx} className="block h-full">
+                        <Link
+                          href={item.href}
+                          key={itemIdx}
+                          className="block h-full"
+                        >
                           {CardContent}
                         </Link>
                       );

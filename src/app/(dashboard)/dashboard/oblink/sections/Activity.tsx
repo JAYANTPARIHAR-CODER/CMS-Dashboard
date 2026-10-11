@@ -1,6 +1,6 @@
-import type { OblinkEvent } from "../useOblinkData";
 import { formatDistanceToNow } from "date-fns";
 import { Activity as ActivityIcon } from "lucide-react";
+import type { OblinkEvent } from "../useOblinkData";
 
 export default function ActivitySection({ events }: { events: OblinkEvent[] }) {
   if (!events || events.length === 0) {
@@ -39,21 +39,31 @@ export default function ActivitySection({ events }: { events: OblinkEvent[] }) {
             {events.map((event) => (
               <tr key={event.id} className="hover:bg-[#F4F9FD]/60 transition">
                 <td className="py-3 px-2">
-                  <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${
-                    event.event_type === 'ERROR' ? 'bg-red-100 text-red-700' :
-                    event.event_type === 'SUCCESS' ? 'bg-green-100 text-green-700' :
-                    event.event_type === 'WARNING' ? 'bg-orange-100 text-orange-700' :
-                    'bg-blue-100 text-blue-700'
-                  }`}>
+                  <span
+                    className={`px-2 py-1 rounded-full text-[10px] font-bold ${
+                      event.event_type === "ERROR"
+                        ? "bg-red-100 text-red-700"
+                        : event.event_type === "SUCCESS"
+                          ? "bg-green-100 text-green-700"
+                          : event.event_type === "WARNING"
+                            ? "bg-orange-100 text-orange-700"
+                            : "bg-blue-100 text-blue-700"
+                    }`}
+                  >
                     {event.event_type}
                   </span>
                 </td>
                 <td className="py-3 text-[#073933] text-xs font-medium break-words max-w-[400px]">
                   {/* Clean up message to ensure no secrets accidentally leak in view */}
-                  {(event.message || '').replace(/(password|secret|key|token)=[^&\s]+/gi, '$1=***')}
+                  {(event.message || "").replace(
+                    /(password|secret|key|token)=[^&\s]+/gi,
+                    "$1=***",
+                  )}
                 </td>
                 <td className="py-3 text-end px-2 text-slate-400 text-xs whitespace-nowrap">
-                  {formatDistanceToNow(new Date(event.created_at), { addSuffix: true })}
+                  {formatDistanceToNow(new Date(event.created_at), {
+                    addSuffix: true,
+                  })}
                 </td>
               </tr>
             ))}

@@ -3,8 +3,8 @@
 import { Alignment, Fit, Layout, useRive } from "@rive-app/react-canvas";
 import { useEffect, useRef } from "react";
 import FONTS from "@/assets/fonts";
-import AnimatedButton from "../buttons/AnimatedButton";
 import Translate from "@/components/shared/Translate";
+import AnimatedButton from "../buttons/AnimatedButton";
 
 type PrimaryFooterCardVariant = "default" | "small";
 

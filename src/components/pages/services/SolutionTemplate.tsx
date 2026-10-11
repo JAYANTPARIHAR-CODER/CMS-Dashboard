@@ -3,6 +3,7 @@ import { KeyBenefitsCard } from "@/components/shared/cards/KeyBenefitsCard";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
 import { InfiniteHorizontalScroll } from "@/components/shared/layout/InfiniteHorizontalScroll";
 import { FadeInOnView } from "@/components/shared/motion/GsapMotion";
+import Translate from "@/components/shared/Translate";
 import type {
   ServiceSection,
   SidebarLink,
@@ -10,7 +11,6 @@ import type {
 } from "@/types/services";
 import SolutionSidebarLayout from "./components/SolutionSidebarLayout";
 import WorkflowSection from "./components/WorkflowSection";
-import Translate from "@/components/shared/Translate";
 
 interface SolutionTemplateProps {
   slug: string;
@@ -55,7 +55,8 @@ export function SolutionTemplate({
               <div className="flex flex-col w-full max-w-[507px] items-start gap-2.5 pt-[25px] pb-2.5 px-2.5 relative self-stretch mt-[-1.00px] mb-[-1.00px] rounded-2xl border-[0.5px] border-solid border-primary/40 max-lg:max-w-none max-md:px-4 max-sm:px-3">
                 <div className="flex h-[58px] items-center gap-2.5 p-2.5 relative self-stretch w-full max-md:h-auto max-md:p-2">
                   <div className="relative w-fit mt-[-2.00px] font-normal text-sm text-zinc-500 max-md:text-xs">
-                     <Translate text="Overview" /> </div>
+                    <Translate text="Overview" />{" "}
+                  </div>
                 </div>
               </div>
 

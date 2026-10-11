@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Menu, Plus, Trash2, X, FolderOpen } from "lucide-react";
-import { useEffect, useState, useCallback } from "react";
+import { ArrowLeft, FolderOpen, Menu, Plus, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
@@ -61,8 +61,6 @@ const Projects = () => {
   useEffect(() => {
     fetchProjects();
   }, [fetchProjects]);
-
-
 
   const handleCreateProject = async (formData: {
     name: string;
@@ -270,7 +268,8 @@ const Projects = () => {
                   No Project Selected
                 </h3>
                 <p className="text-gray-500 mb-8">
-                  Select a project from the sidebar or create a new one to get started.
+                  Select a project from the sidebar or create a new one to get
+                  started.
                 </p>
                 <button
                   type="button"

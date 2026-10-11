@@ -1,18 +1,24 @@
-import fs from 'fs';
-import path from 'path';
-import { RetrievalEngine } from '../../src/lib/knowledge/retrieval';
+import fs from "fs";
+import path from "path";
+import { RetrievalEngine } from "../../src/lib/knowledge/retrieval";
 
 async function main() {
-  const graphPath = path.join(process.cwd(), 'src/data/obrive-knowledge-graph.json');
-  const dataPath = path.join(process.cwd(), 'src/data/internal-canonical-knowledge.json');
-  
+  const graphPath = path.join(
+    process.cwd(),
+    "src/data/obrive-knowledge-graph.json",
+  );
+  const dataPath = path.join(
+    process.cwd(),
+    "src/data/internal-canonical-knowledge.json",
+  );
+
   if (!fs.existsSync(graphPath) || !fs.existsSync(dataPath)) {
-    console.error('Graph or data not found');
+    console.error("Graph or data not found");
     process.exit(1);
   }
 
-  const graph = JSON.parse(fs.readFileSync(graphPath, 'utf-8'));
-  const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+  const graph = JSON.parse(fs.readFileSync(graphPath, "utf-8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
 
   const engine = new RetrievalEngine(graph, data.entities);
 
@@ -31,7 +37,7 @@ async function main() {
     "What is OBPARK?",
     "What does Obrive publicly say about OBCREW?",
     "What public pricing information exists?",
-    "How can someone contact Obrive?"
+    "How can someone contact Obrive?",
   ];
 
   console.log("=========================================");
@@ -42,7 +48,7 @@ async function main() {
     const result = engine.retrieve(q);
     console.log(`QUERY: ${result.query}`);
     console.log(`INTENT: ${result.intent}`);
-    console.log(`RESOLVED ENTITIES: ${result.resolvedEntities.join(', ')}`);
+    console.log(`RESOLVED ENTITIES: ${result.resolvedEntities.join(", ")}`);
     console.log(`EDGES TRAVERSED: ${result.relationshipsTraversed.length}`);
     console.log(`RETRIEVED ENTITIES: ${result.entities.length}`);
     console.log(`SOURCES: ${result.sources.length}`);
@@ -54,18 +60,24 @@ async function main() {
   console.log("2. ALL-SERVICES COMPLETENESS TEST");
   console.log("=========================================\n");
 
-  const services = graph.indexes.byEntityType['service'] || [];
-  console.log(`Testing ALL_RELATED_INFORMATION for ${services.length} services...`);
+  const services = graph.indexes.byEntityType["service"] || [];
+  console.log(
+    `Testing ALL_RELATED_INFORMATION for ${services.length} services...`,
+  );
 
   for (const s of services) {
-    const cleanS = s.includes(':') ? s.split(':').slice(1).join(':') : s;
-    const phrase = cleanS.split('-').join(' ');
+    const cleanS = s.includes(":") ? s.split(":").slice(1).join(":") : s;
+    const phrase = cleanS.split("-").join(" ");
     // query-resolver fallback mapping "what is <service> all"
     const result = engine.retrieve(`tell me everything about ${phrase}`);
-    
+
     // Check if it reached connected things
-    const targetTypes = new Set(result.relationshipsTraversed.map(e => e.type));
-    console.log(`[${s}] -> Found types: ${Array.from(targetTypes).join(', ') || 'none'}`);
+    const targetTypes = new Set(
+      result.relationshipsTraversed.map((e) => e.type),
+    );
+    console.log(
+      `[${s}] -> Found types: ${Array.from(targetTypes).join(", ") || "none"}`,
+    );
   }
 }
 

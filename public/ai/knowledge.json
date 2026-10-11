@@ -24266,9 +24266,6 @@
   "security": {
     "note": "Verified public info only. No dashboard/employee/private data.",
     "indiaExcluded": true,
-    "excludedScopes": [
-      "excluded_from_obrive_com",
-      "contact_info:in"
-    ]
+    "excludedScopes": ["excluded_from_obrive_com", "contact_info:in"]
   }
 }

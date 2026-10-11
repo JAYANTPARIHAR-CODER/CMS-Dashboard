@@ -2,12 +2,12 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useMemo, useRef, useState } from "react";
+import Translate from "@/components/shared/Translate";
 import { BlogCardContent } from "@/constants/pages/resources/blog-card";
 import ArticlesGrid from "./components/ArticlesGrid";
 import CustomPagination from "./components/CustomPagination";
 import FeaturedPopularSection from "./components/FeaturedPopularSection";
 import ResourcesFilter from "./components/ResourcesFilter";
-import Translate from "@/components/shared/Translate";
 
 const FILTER_KEYWORDS = {
   AR: ["ar", "augmented reality", "augmented"],
@@ -184,7 +184,14 @@ const ResourcesContentInner = () => {
 
 const ResourcesContent = () => {
   return (
-    <Suspense fallback={<div> <Translate text="Loading resources..." /> </div>}>
+    <Suspense
+      fallback={
+        <div>
+          {" "}
+          <Translate text="Loading resources..." />{" "}
+        </div>
+      }
+    >
       <ResourcesContentInner />
     </Suspense>
   );

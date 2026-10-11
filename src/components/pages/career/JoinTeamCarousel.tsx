@@ -4,8 +4,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { JOIN_TEAM_CARD } from "@/constants/pages/career/join-team-card";
-import JoinTeamCards from "./card/JoinTeamCards";
 import { useIsRTL } from "@/hooks/useIsRTL";
+import JoinTeamCards from "./card/JoinTeamCards";
 
 export default function JoinTeamCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);

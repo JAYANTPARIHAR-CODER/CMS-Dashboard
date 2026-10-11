@@ -118,7 +118,10 @@ export const MIXED_REALITY_DEVELOPMENT_SERVICE_SECTIONS = [
     footer: "",
     relatedLinks: [
       { label: "Enterprise Solutions", href: "/industries/enterprise" },
-      { label: "AR Product Visualization", href: "/use-cases/ar-product-visualization" }
+      {
+        label: "AR Product Visualization",
+        href: "/use-cases/ar-product-visualization",
+      },
     ],
   },
   {

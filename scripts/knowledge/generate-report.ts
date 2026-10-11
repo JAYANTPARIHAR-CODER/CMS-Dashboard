@@ -1,19 +1,52 @@
-import fs from 'fs';
-import path from 'path';
-import { globSync } from 'glob';
+import fs from "fs";
+import path from "path";
+import { globSync } from "glob";
 
 // --- SCHEMA DEFINITIONS ---
 
-export type EntityType = 'service' | 'product' | 'industry' | 'use_case' | 'technology' | 'case_study' | 'resource' | 'blog' | 'faq' | 'career' | 'legal' | 'support' | 'security' | 'pricing' | 'contact' | 'hardcoded_block' | 'ambiguous';
+export type EntityType =
+  | "service"
+  | "product"
+  | "industry"
+  | "use_case"
+  | "technology"
+  | "case_study"
+  | "resource"
+  | "blog"
+  | "faq"
+  | "career"
+  | "legal"
+  | "support"
+  | "security"
+  | "pricing"
+  | "contact"
+  | "hardcoded_block"
+  | "ambiguous";
 
 export interface SourceReference {
   file: string;
-  type: 'primary' | 'registry' | 'translation' | 'metadata' | 'json' | 'mdx' | 'hardcoded' | 'ui-reference';
+  type:
+    | "primary"
+    | "registry"
+    | "translation"
+    | "metadata"
+    | "json"
+    | "mdx"
+    | "hardcoded"
+    | "ui-reference";
 }
 
 export interface RelationshipProvenance {
   source: string;
-  method: 'exact-id' | 'exact-slug' | 'exact-title-match' | 'explicit-source-field' | 'explicit-page-link' | 'alias-match' | 'ambiguous' | 'unresolved';
+  method:
+    | "exact-id"
+    | "exact-slug"
+    | "exact-title-match"
+    | "explicit-source-field"
+    | "explicit-page-link"
+    | "alias-match"
+    | "ambiguous"
+    | "unresolved";
 }
 
 export interface Relationship {
@@ -36,7 +69,7 @@ export interface CanonicalEntity {
   metadata?: any;
   localization?: any;
   provenance: string;
-  status?: 'active' | 'ambiguous' | 'orphaned' | 'duplicate';
+  status?: "active" | "ambiguous" | "orphaned" | "duplicate";
 }
 
 // Global registry to catch duplicate IDs and validate relations
@@ -50,196 +83,212 @@ function register(entity: CanonicalEntity) {
 }
 
 // --- NORMALIZATION LOGIC ---
-const DATA_DIR = path.join(process.cwd(), 'src/data');
-const LIB_DIR = path.join(process.cwd(), 'src/lib');
-const CONST_SERVICES = path.join(process.cwd(), 'src/constants/pages/services');
+const DATA_DIR = path.join(process.cwd(), "src/data");
+const LIB_DIR = path.join(process.cwd(), "src/lib");
+const CONST_SERVICES = path.join(process.cwd(), "src/constants/pages/services");
 
 const readTsExports = (filePath: string) => {
-  const content = fs.readFileSync(filePath, 'utf-8');
-  const items = [...content.matchAll(/slug:\s*"([^"]+)"/g)].map(m => m[1]);
+  const content = fs.readFileSync(filePath, "utf-8");
+  const items = [...content.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
   return items;
 };
 
-const canonicalServices = readTsExports(path.join(LIB_DIR, 'services.ts'));
-const canonicalProducts = readTsExports(path.join(LIB_DIR, 'products.ts'));
-const canonicalIndustries = readTsExports(path.join(LIB_DIR, 'industries.ts'));
-const canonicalUseCases = readTsExports(path.join(LIB_DIR, 'use-cases.ts'));
-const canonicalTechnologies = readTsExports(path.join(LIB_DIR, 'technology.ts'));
+const canonicalServices = readTsExports(path.join(LIB_DIR, "services.ts"));
+const canonicalProducts = readTsExports(path.join(LIB_DIR, "products.ts"));
+const canonicalIndustries = readTsExports(path.join(LIB_DIR, "industries.ts"));
+const canonicalUseCases = readTsExports(path.join(LIB_DIR, "use-cases.ts"));
+const canonicalTechnologies = readTsExports(
+  path.join(LIB_DIR, "technology.ts"),
+);
 
-canonicalServices.forEach(slug => {
+canonicalServices.forEach((slug) => {
   register({
     id: slug,
-    type: 'service',
-    name: slug.replace(/-/g, ' '),
+    type: "service",
+    name: slug.replace(/-/g, " "),
     slug: slug,
     canonicalUrl: `https://obrive.com/services/${slug}`,
-    sourceRefs: [
-      { file: `src/lib/services.ts`, type: 'registry' }
-    ],
+    sourceRefs: [{ file: `src/lib/services.ts`, type: "registry" }],
     content: { __preserved: true },
     relationships: [],
-    provenance: "lib/services.ts registry"
+    provenance: "lib/services.ts registry",
   });
 });
 
-canonicalProducts.forEach(slug => {
+canonicalProducts.forEach((slug) => {
   register({
     id: slug,
-    type: 'product',
+    type: "product",
     name: slug,
     slug: slug,
     canonicalUrl: `https://obrive.com/products/${slug}`,
-    sourceRefs: [{ file: `src/lib/products.ts`, type: 'registry' }],
+    sourceRefs: [{ file: `src/lib/products.ts`, type: "registry" }],
     content: { __preserved: true },
     relationships: [],
-    provenance: "lib/products.ts registry"
+    provenance: "lib/products.ts registry",
   });
 });
 
-canonicalIndustries.forEach(slug => {
+canonicalIndustries.forEach((slug) => {
   register({
     id: slug,
-    type: 'industry',
+    type: "industry",
     name: slug,
     slug: slug,
     canonicalUrl: `https://obrive.com/industries/${slug}`,
-    sourceRefs: [{ file: `src/lib/industries.ts`, type: 'registry' }],
+    sourceRefs: [{ file: `src/lib/industries.ts`, type: "registry" }],
     content: { __preserved: true },
     relationships: [],
-    provenance: "lib/industries.ts registry"
+    provenance: "lib/industries.ts registry",
   });
 });
 
-canonicalUseCases.forEach(slug => {
+canonicalUseCases.forEach((slug) => {
   register({
     id: slug,
-    type: 'use_case',
+    type: "use_case",
     name: slug,
     slug: slug,
     canonicalUrl: `https://obrive.com/use-cases/${slug}`,
-    sourceRefs: [{ file: `src/lib/use-cases.ts`, type: 'registry' }],
+    sourceRefs: [{ file: `src/lib/use-cases.ts`, type: "registry" }],
     content: { __preserved: true },
     relationships: [],
-    provenance: "lib/use-cases.ts registry"
+    provenance: "lib/use-cases.ts registry",
   });
 });
 
-canonicalTechnologies.forEach(slug => {
+canonicalTechnologies.forEach((slug) => {
   register({
     id: slug,
-    type: 'technology',
+    type: "technology",
     name: slug,
     slug: slug,
     canonicalUrl: `https://obrive.com/technologies/${slug}`,
-    sourceRefs: [{ file: `src/lib/technology.ts`, type: 'registry' }],
+    sourceRefs: [{ file: `src/lib/technology.ts`, type: "registry" }],
     content: { __preserved: true },
     relationships: [],
-    provenance: "lib/technology.ts registry"
+    provenance: "lib/technology.ts registry",
   });
 });
 
 // OBCREW Discrepancy
 register({
-  id: 'obcrew',
-  type: 'ambiguous',
-  name: 'OBCREW',
-  slug: 'obcrew',
-  canonicalUrl: 'https://obrive.com/products/obcrew',
+  id: "obcrew",
+  type: "ambiguous",
+  name: "OBCREW",
+  slug: "obcrew",
+  canonicalUrl: "https://obrive.com/products/obcrew",
   sourceRefs: [
-    { file: 'src/app/(company-info)/docs/page.tsx', type: 'hardcoded' },
-    { file: 'src/constants/Footer.ts', type: 'ui-reference' }
+    { file: "src/app/(company-info)/docs/page.tsx", type: "hardcoded" },
+    { file: "src/constants/Footer.ts", type: "ui-reference" },
   ],
-  content: { description: 'workforce and operations platform' },
+  content: { description: "workforce and operations platform" },
   relationships: [],
   provenance: "Discovered via references, missing from registry",
-  status: 'ambiguous'
+  status: "ambiguous",
 });
 
 // AR 21 Industries Discrepancy
-const arContent = fs.readFileSync(path.join(CONST_SERVICES, 'ar-development.ts'), 'utf-8');
-const arIndustriesMatches = [...arContent.matchAll(/id:\s*"([^"]+)"/g)].map(m => m[1]);
+const arContent = fs.readFileSync(
+  path.join(CONST_SERVICES, "ar-development.ts"),
+  "utf-8",
+);
+const arIndustriesMatches = [...arContent.matchAll(/id:\s*"([^"]+)"/g)].map(
+  (m) => m[1],
+);
 
-const arIndustryResolutions = arIndustriesMatches.map(id => {
+const arIndustryResolutions = arIndustriesMatches.map((id) => {
   return {
     id,
     hasCanonicalMatch: canonicalIndustries.includes(id),
-    status: canonicalIndustries.includes(id) ? 'mapped' : 'unmapped-candidate'
+    status: canonicalIndustries.includes(id) ? "mapped" : "unmapped-candidate",
   };
 });
 
 // Case Studies Normalization
-const caseStudies = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'case-studies.json'), 'utf-8'));
+const caseStudies = JSON.parse(
+  fs.readFileSync(path.join(DATA_DIR, "case-studies.json"), "utf-8"),
+);
 caseStudies.forEach((cs: any, idx: number) => {
   const id = `case-study-${idx + 1}`;
-  
+
   const rels: Relationship[] = [];
-  
-  const matchService = canonicalServices.find(s => s.replace(/-/g, ' ').toLowerCase() === cs.service.toLowerCase());
+
+  const matchService = canonicalServices.find(
+    (s) => s.replace(/-/g, " ").toLowerCase() === cs.service.toLowerCase(),
+  );
   rels.push({
     from: id,
-    type: 'related-service',
-    to: matchService || 'UNRESOLVED',
+    type: "related-service",
+    to: matchService || "UNRESOLVED",
     provenance: {
-      source: 'src/data/case-studies.json',
-      method: matchService ? 'exact-title-match' : 'unresolved'
+      source: "src/data/case-studies.json",
+      method: matchService ? "exact-title-match" : "unresolved",
     },
-    originalValue: cs.service
+    originalValue: cs.service,
   });
 
   register({
     id,
-    type: 'case_study',
-    name: cs.title || `Case Study ${idx+1}`,
+    type: "case_study",
+    name: cs.title || `Case Study ${idx + 1}`,
     slug: id,
     canonicalUrl: `https://obrive.com/case-studies/${id}`,
-    sourceRefs: [{ file: 'src/data/case-studies.json', type: 'json' }],
+    sourceRefs: [{ file: "src/data/case-studies.json", type: "json" }],
     content: cs,
     relationships: rels,
-    provenance: 'case-studies.json'
+    provenance: "case-studies.json",
   });
 });
 
 // FAQs
-const solutionFaqs = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'solution-faqs.json'), 'utf-8'));
+const solutionFaqs = JSON.parse(
+  fs.readFileSync(path.join(DATA_DIR, "solution-faqs.json"), "utf-8"),
+);
 let faqCount = 0;
-Object.keys(solutionFaqs).forEach(serviceSlug => {
+Object.keys(solutionFaqs).forEach((serviceSlug) => {
   const categories = solutionFaqs[serviceSlug];
-  Object.keys(categories).forEach(cat => {
+  Object.keys(categories).forEach((cat) => {
     categories[cat].forEach((faq: any, i: number) => {
       const faqId = `faq-${serviceSlug}-${i}`;
       faqCount++;
       register({
         id: faqId,
-        type: 'faq',
+        type: "faq",
         name: faq.q,
         slug: faqId,
         canonicalUrl: ``,
-        sourceRefs: [{ file: 'src/data/solution-faqs.json', type: 'json' }],
+        sourceRefs: [{ file: "src/data/solution-faqs.json", type: "json" }],
         content: faq,
-        relationships: [{
-          from: faqId,
-          type: 'belongs-to',
-          to: serviceSlug,
-          provenance: { source: 'src/data/solution-faqs.json', method: 'exact-slug' }
-        }],
-        provenance: 'solution-faqs.json'
+        relationships: [
+          {
+            from: faqId,
+            type: "belongs-to",
+            to: serviceSlug,
+            provenance: {
+              source: "src/data/solution-faqs.json",
+              method: "exact-slug",
+            },
+          },
+        ],
+        provenance: "solution-faqs.json",
       });
     });
   });
 });
 
-const mdxFiles = globSync('src/content/**/*.mdx', { cwd: process.cwd() });
+const mdxFiles = globSync("src/content/**/*.mdx", { cwd: process.cwd() });
 mdxFiles.forEach((file, idx) => {
   register({
     id: `mdx-${idx}`,
-    type: 'ambiguous',
+    type: "ambiguous",
     name: path.basename(file),
-    slug: path.basename(file, '.mdx'),
-    canonicalUrl: '',
-    sourceRefs: [{ file, type: 'mdx' }],
+    slug: path.basename(file, ".mdx"),
+    canonicalUrl: "",
+    sourceRefs: [{ file, type: "mdx" }],
     content: { __preserved: true },
     relationships: [],
-    provenance: 'glob content/**/*.mdx'
+    provenance: "glob content/**/*.mdx",
   });
 });
 
@@ -280,7 +329,7 @@ All fields have been preserved without loss in the \`content\` property of the C
 ### 6 & 19. AR 21 Industries Discrepancy
 Found 21 industries in \`src/constants/pages/services/ar-development.ts\`.
 Matches against Canonical 8:
-${arIndustryResolutions.map(r => `- ${r.id}: ${r.status}`).join('\n')}
+${arIndustryResolutions.map((r) => `- ${r.id}: ${r.status}`).join("\n")}
 
 ### 14. Hardcoded Business Knowledge Mapping
 Provisional ownership blocks assigned to:
@@ -338,5 +387,8 @@ export interface CanonicalEntity {
 Run \`npm run build\` and \`npx tsc --noEmit\` directly.
 `;
 
-fs.writeFileSync(path.join(process.cwd(), 'OBRIVE_AI_KNOWLEDGE_BRAIN_PHASE_2.md'), report);
-console.log('Report successfully generated!');
+fs.writeFileSync(
+  path.join(process.cwd(), "OBRIVE_AI_KNOWLEDGE_BRAIN_PHASE_2.md"),
+  report,
+);
+console.log("Report successfully generated!");

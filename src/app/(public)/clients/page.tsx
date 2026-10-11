@@ -1,10 +1,11 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 
+import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import FONTS from "@/assets/fonts";
+import Translate from "@/components/shared/Translate";
 
 const CLIENT_FILENAMES = [
   "Goldman_Sachs.png",
@@ -80,10 +81,12 @@ function ClientCard({
       <div className="absolute inset-0 rounded-2xl ring-1 ring-primary/10 opacity-0 group-hover:opacity-100 group-hover:shadow-[0_8px_32px_-4px_rgba(7,57,51,0.18)] transition-all duration-300 pointer-events-none" />
 
       {/* Card */}
-      <div className="w-full bg-white border border-gray-100 rounded-2xl p-5 shadow-sm group-hover:shadow-lg transition-shadow duration-300 flex items-center justify-center min-h-[140px]">
-        <img
+      <div className="w-full relative bg-white border border-gray-100 rounded-2xl p-5 shadow-sm group-hover:shadow-lg transition-shadow duration-300 flex items-center justify-center min-h-[140px]">
+        <Image
           src={img.url}
           alt={img.alt}
+          width={200}
+          height={100}
           className="w-full h-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />

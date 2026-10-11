@@ -1,6 +1,6 @@
 import FONTS from "@/assets/fonts";
-import { BENEFITS_TABLE } from "@/constants/pages/services/workflow-steps";
 import Translate from "@/components/shared/Translate";
+import { BENEFITS_TABLE } from "@/constants/pages/services/workflow-steps";
 
 export interface BenefitItem {
   benefit?: string;
@@ -23,11 +23,13 @@ const BenefitsTable = ({ data = BENEFITS_TABLE }: BenefitsTableProps) => {
                 <th
                   className={`text-start px-6 py-3 font-semibold text-sm text-gray-800 border-e border-zinc-300 ${FONTS.microgrammaBold.className}`}
                 >
-                   <Translate text="Benefit" /> </th>
+                  <Translate text="Benefit" />{" "}
+                </th>
                 <th
                   className={`text-start px-6 py-3 font-semibold text-sm text-gray-800 ${FONTS.microgrammaBold.className}`}
                 >
-                   <Translate text="Description" /> </th>
+                  <Translate text="Description" />{" "}
+                </th>
               </tr>
             </thead>
 

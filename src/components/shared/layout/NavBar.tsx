@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/shared/LocalizedLink";
 import { FadeInOnLoad } from "@/components/shared/motion/GsapMotion";
+import Translate from "@/components/shared/Translate";
 import {
   Accordion,
   AccordionContent,
@@ -19,7 +20,6 @@ import { MOBILE_NAV_STRUCTURE } from "@/constants/navigation";
 import { useCountry } from "@/context/CountryContext";
 import { useTranslation } from "@/context/TranslationContext";
 import AnimatedButton from "../buttons/AnimatedButton";
-import Translate from "@/components/shared/Translate";
 import PrimaryLogo from "../logo/PrimaryLogo";
 import { CaseStudiesDropdown } from "./dropdowns/CaseStudiesDropdown";
 import { CompanyDropdown } from "./dropdowns/CompanyDropdown";
@@ -99,9 +99,12 @@ export default function NavBar({ backgroundColor = "white" }: NavBarProps) {
   const [_isScrolled, setIsScrolled] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const { countryConfig, suggestedCountry, isBannerDismissed, country } = useCountry();
+  const { countryConfig, suggestedCountry, isBannerDismissed, country } =
+    useCountry();
   const { t } = useTranslation();
-  const isBannerVisible = Boolean(suggestedCountry && !isBannerDismissed && suggestedCountry !== country);
+  const isBannerVisible = Boolean(
+    suggestedCountry && !isBannerDismissed && suggestedCountry !== country,
+  );
   const calendlyUrl =
     countryConfig?.calendlyUrl ||
     "https://calendly.com/obrive-inc/talk-to-ob-experts";
@@ -275,9 +278,9 @@ export default function NavBar({ backgroundColor = "white" }: NavBarProps) {
     <>
       {/* Mobile Fixed Toggle Button - only render after mount */}
       {isMounted && isMobile && (
-        <div 
+        <div
           className="fixed end-4 z-[110] md:hidden transition-all duration-300"
-          style={{ top: isBannerVisible ? '60px' : '16px' }}
+          style={{ top: isBannerVisible ? "60px" : "16px" }}
         >
           <button
             className="flex items-center justify-center p-3 bg-white/90 backdrop-blur-md rounded-full shadow-lg border border-gray-200"
@@ -292,7 +295,7 @@ export default function NavBar({ backgroundColor = "white" }: NavBarProps) {
       )}
 
       <header
-        style={{ top: isBannerVisible ? '44px' : '0px' }}
+        style={{ top: isBannerVisible ? "44px" : "0px" }}
         className={`${
           isMobile
             ? "absolute start-0 end-0 w-full z-50"
@@ -315,8 +318,12 @@ export default function NavBar({ backgroundColor = "white" }: NavBarProps) {
               className="relative flex items-center justify-between overflow-visible"
               style={{
                 height: isMobile ? "70px" : progressiveValues.height,
-                paddingInlineStart: isMobile ? "16px" : progressiveValues.paddingX,
-                paddingInlineEnd: isMobile ? "56px" : progressiveValues.paddingX,
+                paddingInlineStart: isMobile
+                  ? "16px"
+                  : progressiveValues.paddingX,
+                paddingInlineEnd: isMobile
+                  ? "56px"
+                  : progressiveValues.paddingX,
                 zIndex: 20,
               }}
             >
@@ -397,8 +404,12 @@ export default function NavBar({ backgroundColor = "white" }: NavBarProps) {
                 className="relative flex items-center justify-between overflow-visible"
                 style={{
                   height: isMobile ? "70px" : progressiveValues.height,
-                  paddingInlineStart: isMobile ? "16px" : progressiveValues.paddingX,
-                  paddingInlineEnd: isMobile ? "56px" : progressiveValues.paddingX,
+                  paddingInlineStart: isMobile
+                    ? "16px"
+                    : progressiveValues.paddingX,
+                  paddingInlineEnd: isMobile
+                    ? "56px"
+                    : progressiveValues.paddingX,
                   zIndex: 20,
                 }}
               >

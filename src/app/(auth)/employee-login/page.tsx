@@ -1,4 +1,5 @@
 "use client";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import FONTS from "@/assets/fonts";
@@ -9,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
-import { Eye, EyeOff } from "lucide-react";
 
 export default function EmployeeLogin() {
   const router = useRouter();
@@ -175,7 +175,10 @@ export default function EmployeeLogin() {
                 </button>
               </div>
               <div className="flex justify-end mt-2">
-                <a href="/forgot-password" className="text-xs text-primary hover:underline font-medium">
+                <a
+                  href="/forgot-password"
+                  className="text-xs text-primary hover:underline font-medium"
+                >
                   Forgot Password?
                 </a>
               </div>

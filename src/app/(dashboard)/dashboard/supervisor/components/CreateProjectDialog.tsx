@@ -2,13 +2,18 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { apiFetch } from "@/lib/api";
 
-import { z } from "zod";
-
 const projectSchema = z.object({
-  name: z.string().min(3, "Project name must be at least 3 characters").max(100, "Project name is too long"),
-  projectId: z.string().min(3, "Project ID is required").max(50, "Project ID is too long"),
+  name: z
+    .string()
+    .min(3, "Project name must be at least 3 characters")
+    .max(100, "Project name is too long"),
+  projectId: z
+    .string()
+    .min(3, "Project ID is required")
+    .max(50, "Project ID is too long"),
   description: z.string().max(1000, "Description is too long").optional(),
   status: z.string().max(100, "Status is too long").optional(),
   priority: z.enum(["low", "medium", "high"] as const),

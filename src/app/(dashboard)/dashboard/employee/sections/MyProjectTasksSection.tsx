@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Circle, Clock3, X, ClipboardList } from "lucide-react";
+import { CheckCircle2, Circle, ClipboardList, Clock3, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ProjectItem } from "@/components/dashboard/ProjectCard";
 import { apiFetch } from "@/lib/api";
@@ -171,112 +171,114 @@ const MyProjectTasksSection = ({ project }: Props) => {
 
               return (
                 <motion.div layout key={task.id}>
-                <div
-                  onClick={() => setSelectedTask(task)}
-                  className="cursor-pointer rounded-2xl bg-white px-4 py-4 sm:px-5 scrollbar-hide"
-                >
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 ">
-                    <div>
-                      <p className="text-[11px] text-gray-500">Task Title</p>
-                      <p className="text-xs font-medium text-gray-800">
-                        {task.title}
-                      </p>
-                    </div>
+                  <div
+                    onClick={() => setSelectedTask(task)}
+                    className="cursor-pointer rounded-2xl bg-white px-4 py-4 sm:px-5 scrollbar-hide"
+                  >
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 ">
+                      <div>
+                        <p className="text-[11px] text-gray-500">Task Title</p>
+                        <p className="text-xs font-medium text-gray-800">
+                          {task.title}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-[11px] text-gray-500">Task ID</p>
-                      <p className="text-xs font-medium text-gray-800">
-                        {task.task_number}
-                      </p>
-                    </div>
+                      <div>
+                        <p className="text-[11px] text-gray-500">Task ID</p>
+                        <p className="text-xs font-medium text-gray-800">
+                          {task.task_number}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-[11px] text-gray-500">Created At</p>
-                      <p className="text-xs font-medium text-gray-800">
-                        {formatDateTime(task.created_at)}
-                      </p>
-                    </div>
+                      <div>
+                        <p className="text-[11px] text-gray-500">Created At</p>
+                        <p className="text-xs font-medium text-gray-800">
+                          {formatDateTime(task.created_at)}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-[11px] text-gray-500">Deadline</p>
-                      <p className="text-xs font-medium text-gray-800">
-                        {formatDateTime(task.deadline)}
-                      </p>
-                    </div>
+                      <div>
+                        <p className="text-[11px] text-gray-500">Deadline</p>
+                        <p className="text-xs font-medium text-gray-800">
+                          {formatDateTime(task.deadline)}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-[11px] text-gray-500">Status</p>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${status.pill}`}
-                      >
-                        {status.label}
-                      </span>
+                      <div>
+                        <p className="text-[11px] text-gray-500">Status</p>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${status.pill}`}
+                        >
+                          {status.label}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* EXPANDED */}
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="bg-white px-4 pb-4 rounded-b-2xl"
-                    >
-                      <label htmlFor="" className="font-bold text-[]">
-                        Description
-                      </label>
-                      <p className="text-sm text-gray-600 mt-3">
-                        {task.description}
-                      </p>
-
-                      {/* RECENT ACTIVITY */}
-                      <div className="mt-6">
-                        <p className="text-xs text-gray-500 mb-2">
-                          Recent Activity
+                  {/* EXPANDED */}
+                  <AnimatePresence>
+                    {isActive && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="bg-white px-4 pb-4 rounded-b-2xl"
+                      >
+                        <label htmlFor="" className="font-bold text-[]">
+                          Description
+                        </label>
+                        <p className="text-sm text-gray-600 mt-3">
+                          {task.description}
                         </p>
 
-                        <div className="space-y-3">
-                          {/* dummy users */}
-                          {[
-                            {
-                              name: "Oscar Holloway",
-                              role: "UI/UX",
-                              text: "Updated task UI",
-                              img: "https://i.pravatar.cc/40?img=1",
-                            },
-                            {
-                              name: "Emily Tyler",
-                              role: "Copywriter",
-                              text: "Added content changes",
-                              img: "https://i.pravatar.cc/40?img=2",
-                            },
-                          ].map((u, i) => (
-                            <div key={i} className="flex gap-3 items-start">
-                              <img
-                                src={u.img}
-                                className="w-8 h-8 rounded-full"
-                              />
-                              <div>
-                                <p className="text-sm font-medium">{u.name}</p>
-                                <p className="text-[11px] text-gray-500">
-                                  {u.role}
-                                </p>
-                                <p className="text-sm bg-gray-100 px-3 py-1 rounded mt-1">
-                                  {u.text}
-                                </p>
+                        {/* RECENT ACTIVITY */}
+                        <div className="mt-6">
+                          <p className="text-xs text-gray-500 mb-2">
+                            Recent Activity
+                          </p>
+
+                          <div className="space-y-3">
+                            {/* dummy users */}
+                            {[
+                              {
+                                name: "Oscar Holloway",
+                                role: "UI/UX",
+                                text: "Updated task UI",
+                                img: "https://i.pravatar.cc/40?img=1",
+                              },
+                              {
+                                name: "Emily Tyler",
+                                role: "Copywriter",
+                                text: "Added content changes",
+                                img: "https://i.pravatar.cc/40?img=2",
+                              },
+                            ].map((u, i) => (
+                              <div key={i} className="flex gap-3 items-start">
+                                <img
+                                  src={u.img}
+                                  className="w-8 h-8 rounded-full"
+                                />
+                                <div>
+                                  <p className="text-sm font-medium">
+                                    {u.name}
+                                  </p>
+                                  <p className="text-[11px] text-gray-500">
+                                    {u.role}
+                                  </p>
+                                  <p className="text-sm bg-gray-100 px-3 py-1 rounded mt-1">
+                                    {u.text}
+                                  </p>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })
           )}
         </div>
       </div>

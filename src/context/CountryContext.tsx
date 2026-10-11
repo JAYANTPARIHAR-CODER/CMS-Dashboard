@@ -17,9 +17,9 @@ import {
   isValidCountryCode,
 } from "@/config/countries";
 import {
-  type LanguageCode,
-  isValidLanguageCode,
   getLanguageConfig,
+  isValidLanguageCode,
+  type LanguageCode,
 } from "@/config/languages";
 
 interface CountryContextType {
@@ -53,7 +53,7 @@ export function CountryProvider({
 
   const [country, setCountry] = useState<CountryCode>(initialCountry);
   const [language, setLanguage] = useState<LanguageCode>(
-    initialLanguage || getCountryConfig(initialCountry).defaultLanguage
+    initialLanguage || getCountryConfig(initialCountry).defaultLanguage,
   );
   const [suggestedCountry] = useState<CountryCode | null>(
     initialSuggestedCountry,
@@ -122,7 +122,11 @@ export function CountryProvider({
 
     let currentPath = pathname || "/";
     const segments = currentPath.split("/").filter(Boolean);
-    if (segments.length >= 2 && isValidCountryCode(segments[0]) && isValidLanguageCode(segments[1])) {
+    if (
+      segments.length >= 2 &&
+      isValidCountryCode(segments[0]) &&
+      isValidLanguageCode(segments[1])
+    ) {
       currentPath = "/" + segments.slice(2).join("/");
     } else if (segments.length >= 1 && isValidCountryCode(segments[0])) {
       currentPath = "/" + segments.slice(1).join("/");
@@ -142,7 +146,11 @@ export function CountryProvider({
 
     let currentPath = pathname || "/";
     const segments = currentPath.split("/").filter(Boolean);
-    if (segments.length >= 2 && isValidCountryCode(segments[0]) && isValidLanguageCode(segments[1])) {
+    if (
+      segments.length >= 2 &&
+      isValidCountryCode(segments[0]) &&
+      isValidLanguageCode(segments[1])
+    ) {
       currentPath = "/" + segments.slice(2).join("/");
     } else if (segments.length >= 1 && isValidCountryCode(segments[0])) {
       currentPath = "/" + segments.slice(1).join("/");

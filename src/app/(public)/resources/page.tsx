@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import BlogsHero from "@/components/pages/resources/BlogsHero";
 import ResourcesContent from "@/components/pages/resources/ResourcesContent";
-import { BlogCardContent } from "@/constants/pages/resources/blog-card";
 import GooglePreferredSource from "@/components/shared/GooglePreferredSource";
-
+import { BlogCardContent } from "@/constants/pages/resources/blog-card";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://obrive.com"),
@@ -156,4 +155,3 @@ export default function Blogs() {
     </main>
   );
 }
-

@@ -120,7 +120,7 @@ export default function Sidebar({
                 <button
                   type="button"
                   onClick={() => {
-                    router.push('/dashboard/oblink');
+                    router.push("/dashboard/oblink");
                     onMobileClose?.();
                   }}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-emerald-700 bg-emerald-50 font-bold transition-all duration-200 hover:bg-emerald-100"
@@ -261,7 +261,7 @@ export default function Sidebar({
 
             <button
               type="button"
-              onClick={() => router.push('/dashboard/oblink')}
+              onClick={() => router.push("/dashboard/oblink")}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-emerald-700 bg-emerald-50 font-bold transition-all duration-200 hover:bg-emerald-100 cursor-pointer"
             >
               <span className="text-sm">OBLINK AI Dashboard</span>

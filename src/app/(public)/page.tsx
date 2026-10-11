@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import dynamic from "next/dynamic";
+import { headers } from "next/headers";
 import Image from "next/image";
-import { getDictionary } from "@/lib/dictionaries";
-import type { LanguageCode } from "@/config/languages";
 import FONTS from "@/assets/fonts";
 import { BACKGROUND_IMAGE, BACKGROUND_IMAGE_META } from "@/assets/images";
 import BlogCard from "@/components/pages/home/card/BlogCard";
@@ -20,21 +18,23 @@ import {
   StaggerTiltBottomLeftOnScroll,
 } from "@/components/shared/motion/GsapMotion";
 import SmoothScrollProvider from "@/components/shared/motion/SmoothScrollProvider";
-import { Button } from "@/components/ui/button";
-import { HOME_CARD, HOME_CARD_BLOG } from "@/constants/pages/home/home-card";
 import Translate from "@/components/shared/Translate";
+import { Button } from "@/components/ui/button";
+import type { LanguageCode } from "@/config/languages";
+import { HOME_CARD, HOME_CARD_BLOG } from "@/constants/pages/home/home-card";
+import { getDictionary } from "@/lib/dictionaries";
 
 // Dynamic imports for performance optimization
 const HomepageRiveAnimation = dynamic(
   () =>
     import("@/components/pages/home/HomepageRiveAnimation").then(
-      (mod) => mod.HomepageRiveAnimation
+      (mod) => mod.HomepageRiveAnimation,
     ),
   {
     loading: () => (
       <div className="h-[340px] w-full animate-pulse bg-primary/5 rounded-lg" />
     ),
-  }
+  },
 );
 
 const GoodByeCard = dynamic(
@@ -43,7 +43,7 @@ const GoodByeCard = dynamic(
     loading: () => (
       <div className="h-[400px] w-full animate-pulse bg-primary/5 rounded-lg" />
     ),
-  }
+  },
 );
 
 const VideoCardObrive = dynamic(
@@ -75,7 +75,8 @@ const EffortlessControl = dynamic(
 
 export async function generateMetadata(): Promise<Metadata> {
   const headerList = await headers();
-  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const language =
+    (headerList.get("x-obrive-language") as LanguageCode) || "en";
   const dictionary = await getDictionary(language);
   const t = (key: string) => (dictionary as Record<string, string>)[key] || key;
 
@@ -85,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("Top AR & VR Services Company in India & Global | Obrive"),
 
     description: t(
-      "Obrive is a top immersive technology company delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprises across India and globally."
+      "Obrive is a top immersive technology company delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprises across India and globally.",
     ),
 
     keywords: [
@@ -125,7 +126,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: "https://obrive.com/",
       title: t("Obrive – AR, VR, MR & Spatial Computing Solutions"),
       description: t(
-        "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation."
+        "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation.",
       ),
       siteName: "Obrive",
       locale: "en_IN",
@@ -135,7 +136,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: t("Obrive – AR, VR, MR & Spatial Computing Solutions"),
       description: t(
-        "Immersive technology company in Bangalore delivering AR, VR, MR and 3D visualization solutions."
+        "Immersive technology company in Bangalore delivering AR, VR, MR and 3D visualization solutions.",
       ),
     },
 
@@ -172,7 +173,9 @@ export default function Home() {
                 <h1
                   className={`${FONTS.microgrammaBold.className} text-4xl sm:text-5xl md:text-5xl lg:text-6xl text-secondary`}
                 >
-                  <span className="sr-only">Top AR & VR Services Company in India & Global </span>
+                  <span className="sr-only">
+                    Top AR & VR Services Company in India & Global{" "}
+                  </span>
                   <Translate text="Owning the Future" />
                 </h1>
               </FadeInOnLoad>
@@ -217,7 +220,10 @@ export default function Home() {
           <FullWidthSection backgroundColor="accent" className="py-6">
             <FadeInOnView>
               <div className="flex flex-col sm:flex-row pb-8 border-b-2 border-primary/40 sm:items-center max-sm:items-start justify-between w-full gap-4">
-                <Link href="/resources" aria-label="Read latest news and updates on AR and VR technology">
+                <Link
+                  href="/resources"
+                  aria-label="Read latest news and updates on AR and VR technology"
+                >
                   <Button
                     className="uppercase bg-accent cursor-pointer rounded-lg text-xs"
                     variant={"outline"}
@@ -249,9 +255,15 @@ export default function Home() {
                     <h2
                       className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl lg:text-4xl leading-tight`}
                     >
-                      <Translate text="THE WORLD IS BECOMING SPATIAL." /> <span className="text-[30px]"><Translate text="Screens are becoming environments. Products are becoming experiences. Buildings are becoming intelligent. Cities are becoming interactive. And businesses are moving beyond the flat digital world." /></span>
+                      <Translate text="THE WORLD IS BECOMING SPATIAL." />{" "}
+                      <span className="text-[30px]">
+                        <Translate text="Screens are becoming environments. Products are becoming experiences. Buildings are becoming intelligent. Cities are becoming interactive. And businesses are moving beyond the flat digital world." />
+                      </span>
                     </h2>
-                    <Link href="/about" aria-label="Learn more about Obrive's enterprise AR and VR services">
+                    <Link
+                      href="/about"
+                      aria-label="Learn more about Obrive's enterprise AR and VR services"
+                    >
                       <Button
                         className="uppercase text-xs cursor-pointer"
                         variant={"outline"}

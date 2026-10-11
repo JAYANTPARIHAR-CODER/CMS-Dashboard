@@ -1,4 +1,8 @@
-import { getBrevoClient, getSenderConfig, getNotificationConfig } from "./brevo";
+import {
+  getBrevoClient,
+  getNotificationConfig,
+  getSenderConfig,
+} from "./brevo";
 
 export interface ContactData {
   name: string;

@@ -1,5 +1,5 @@
-import Translate from "@/components/shared/Translate";
 import { Suspense } from "react";
+import Translate from "@/components/shared/Translate";
 import CheckoutForm from "./components/CheckoutForm";
 import CheckoutHero from "./components/CheckoutHero";
 

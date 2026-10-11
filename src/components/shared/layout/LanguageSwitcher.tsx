@@ -1,11 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Languages } from "lucide-react";
-import { getLanguageConfig, type LanguageCode } from "@/config/languages";
-import { useCountry } from "@/context/CountryContext";
+import { usePathname } from "next/navigation";
 import { isValidCountryCode } from "@/config/countries";
-import { isValidLanguageCode } from "@/config/languages";
+import {
+  getLanguageConfig,
+  isValidLanguageCode,
+  type LanguageCode,
+} from "@/config/languages";
+import { useCountry } from "@/context/CountryContext";
 
 export default function LanguageSwitcher() {
   const { countryConfig, language, switchLanguage } = useCountry();
@@ -19,7 +22,11 @@ export default function LanguageSwitcher() {
     isValidLanguageCode(segments[1]);
 
   // Also hide if there's only one language option
-  if (!isLocalizedRoute || !countryConfig.supportedLanguages || countryConfig.supportedLanguages.length <= 1) {
+  if (
+    !isLocalizedRoute ||
+    !countryConfig.supportedLanguages ||
+    countryConfig.supportedLanguages.length <= 1
+  ) {
     return null;
   }
 

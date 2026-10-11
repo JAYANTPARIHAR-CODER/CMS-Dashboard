@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import CookiePopup from "@/components/shared/cookies/cookies";
@@ -5,15 +6,14 @@ import PublicLayout from "@/components/shared/layout/PublicLayout";
 import {
   type CountryCode,
   DEFAULT_COUNTRY,
-  isValidCountryCode,
   getCountryConfig,
+  isValidCountryCode,
 } from "@/config/countries";
+import type { LanguageCode } from "@/config/languages";
+import { getTranslationStatus } from "@/config/translations";
 import { CountryProvider } from "@/context/CountryContext";
 import { TranslationProvider } from "@/context/TranslationContext";
-import { type LanguageCode } from "@/config/languages";
-import { getTranslationStatus } from "@/config/translations";
 import { getDictionary } from "@/lib/dictionaries";
-import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   const headerList = await headers();
@@ -22,7 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ? (countryHeader as CountryCode)
     : DEFAULT_COUNTRY;
   const languageHeader = headerList.get("x-obrive-language");
-  const language: LanguageCode = (languageHeader as LanguageCode) || getCountryConfig(country).defaultLanguage;
+  const language: LanguageCode =
+    (languageHeader as LanguageCode) ||
+    getCountryConfig(country).defaultLanguage;
   const pathname = headerList.get("x-obrive-pathname") || "/";
 
   let internalRoute = pathname;
@@ -54,7 +56,9 @@ export default async function LayoutPublic({
   const suggestedCountry = null;
 
   const languageHeader = headerList.get("x-obrive-language");
-  const language: LanguageCode = (languageHeader as LanguageCode) || getCountryConfig(country).defaultLanguage;
+  const language: LanguageCode =
+    (languageHeader as LanguageCode) ||
+    getCountryConfig(country).defaultLanguage;
 
   const dictionary = await getDictionary(language);
 

@@ -11,7 +11,7 @@ export const API_ROUTES = {
     LOGOUT: "/auth/logout",
     ME: "/auth/me",
   },
-  
+
   // Work Sessions & Timers
   WORK_SESSIONS: {
     HEARTBEAT: "/work-sessions/heartbeat",

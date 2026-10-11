@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
 interface HeartbeatData {
@@ -113,7 +113,6 @@ export const useHeartbeat = () => {
   }, [startHeartbeat, startLocalTimer]);
 
   // LOCAL TIMER - updates every 1 second for smooth UI
-
 
   const endSession = async () => {
     if (!sessionIdRef.current) return;

@@ -1,9 +1,9 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createCompanyInfoMDXComponents } from "@/components/pages/company-info/CompanyInfoMDXComponents";
 import CompanyInfoTemplate from "@/components/pages/company-info/CompanyInfoTemplate";
-import { headers } from "next/headers";
-import { type LanguageCode } from "@/config/languages";
+import type { LanguageCode } from "@/config/languages";
 import {
   getAllCompanyInfoSlugs,
   getCompanyInfoBySlug,
@@ -27,7 +27,8 @@ export async function generateStaticParams() {
 
 export default async function SecurityPage({ params }: SecurityPageProps) {
   const headerList = await headers();
-  const language = (headerList.get("x-obrive-language") as LanguageCode) || "en";
+  const language =
+    (headerList.get("x-obrive-language") as LanguageCode) || "en";
 
   const { slug } = await params;
   const securityDoc = await getCompanyInfoBySlug(slug, "security", language);

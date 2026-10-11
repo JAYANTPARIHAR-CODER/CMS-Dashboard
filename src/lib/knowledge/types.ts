@@ -1,4 +1,9 @@
-export type ConfidenceLevel = 'explicit' | 'strong' | 'supported' | 'ambiguous' | 'unresolved';
+export type ConfidenceLevel =
+  | "explicit"
+  | "strong"
+  | "supported"
+  | "ambiguous"
+  | "unresolved";
 
 export type RelationshipProvenance = {
   sourceFile: string;
@@ -34,20 +39,20 @@ export type KnowledgeGraph = {
 };
 
 export type QuestionIntent =
-  | 'service_overview'
-  | 'service_detail'
-  | 'industry_overview'
-  | 'product_overview'
-  | 'use_case_overview'
-  | 'technology_overview'
-  | 'case_study_lookup'
-  | 'faq_lookup'
-  | 'pricing_lookup'
-  | 'contact_lookup'
-  | 'company_lookup'
-  | 'relationship_lookup'
-  | 'all_related_information'
-  | 'unknown';
+  | "service_overview"
+  | "service_detail"
+  | "industry_overview"
+  | "product_overview"
+  | "use_case_overview"
+  | "technology_overview"
+  | "case_study_lookup"
+  | "faq_lookup"
+  | "pricing_lookup"
+  | "contact_lookup"
+  | "company_lookup"
+  | "relationship_lookup"
+  | "all_related_information"
+  | "unknown";
 
 export type QueryResolution = {
   query: string;

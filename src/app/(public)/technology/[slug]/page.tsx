@@ -7,20 +7,20 @@ import { getTechnologyData, getTechnologySlugs } from "@/lib/technology";
 
 function getAlternates(slug: string) {
   const activeCountries = SUPPORTED_COUNTRIES.filter(
-    (code) => COUNTRIES[code].isProductionReady
+    (code) => COUNTRIES[code].isProductionReady,
   );
   const langs: Record<string, string> = {
     "x-default": `https://obrive.com/technology/${slug}`,
   };
   for (const code of activeCountries) {
-    langs[COUNTRIES[code].hreflang] = `https://obrive.com/${code}/technology/${slug}`;
+    langs[COUNTRIES[code].hreflang] =
+      `https://obrive.com/${code}/technology/${slug}`;
   }
   return {
     canonical: `https://obrive.com/technology/${slug}`,
     languages: langs,
   };
 }
-
 
 interface TechnologyPageProps {
   params: Promise<{
@@ -74,27 +74,27 @@ export default async function TechnologyPage({ params }: TechnologyPageProps) {
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
-            "itemListElement": [
+            itemListElement: [
               {
                 "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": "https://obrive.com"
+                position: 1,
+                name: "Home",
+                item: "https://obrive.com",
               },
               {
                 "@type": "ListItem",
-                "position": 2,
-                "name": "Technology",
-                "item": "https://obrive.com/technology"
+                position: 2,
+                name: "Technology",
+                item: "https://obrive.com/technology",
               },
               {
                 "@type": "ListItem",
-                "position": 3,
-                "name": technologyData.hero.title,
-                "item": `https://obrive.com/technology/${slug}`
-              }
-            ]
-          }
+                position: 3,
+                name: technologyData.hero.title,
+                item: `https://obrive.com/technology/${slug}`,
+              },
+            ],
+          },
         ])}
       </Script>
       <SolutionTemplate

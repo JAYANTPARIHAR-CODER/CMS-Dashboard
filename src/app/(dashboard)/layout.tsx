@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import LocationPermissionGate from "@/components/dashboard/LocationPermissionGate";
 import ImpersonationBanner from "@/components/dashboard/ImpersonationBanner";
+import LocationPermissionGate from "@/components/dashboard/LocationPermissionGate";
 import { SocketProvider } from "@/context/SocketContext";
 import { TimerProvider } from "@/context/TimerContext";
 

@@ -45,8 +45,14 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
     headers,
   });
 
-  //  If access token expired (usually 401)
-  if (response.status === 401 && retry) {
+  // If access token expired (usually 401, but NOT on login/register endpoints)
+  const isAuthEndpoint =
+    endpoint.includes("/auth/login") ||
+    endpoint.includes("/auth/register") ||
+    endpoint.includes("/auth/forgot-password") ||
+    endpoint.includes("/auth/reset-password");
+
+  if (response.status === 401 && retry && !isAuthEndpoint) {
     const refreshed = await refreshAccessToken();
 
     if (refreshed) {
@@ -54,11 +60,12 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
       return apiFetch(endpoint, { ...options, retry: false });
     } else {
       clearAuthStorage();
-      
+
       if (typeof window !== "undefined" && !isRedirecting) {
-        const isCommunityForum = window.location.pathname.startsWith("/community-forum");
+        const isCommunityForum =
+          window.location.pathname.startsWith("/community-forum");
         const isAuthMe = endpoint.includes("/auth/me");
-        
+
         if (!(isCommunityForum && isAuthMe)) {
           isRedirecting = true;
           window.location.href = "/login";

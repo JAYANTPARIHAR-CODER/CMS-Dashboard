@@ -17,10 +17,10 @@ import {
   StaggerItem,
   StaggerOnView,
 } from "@/components/shared/motion/Motion";
+import Translate from "@/components/shared/Translate";
 import type { ProductData } from "@/lib/products";
 import { AnimatedRiveSection } from "./AnimatedRiveSection";
 import { ProductSectionIcon } from "./ProductSectionIcon";
-import Translate from "@/components/shared/Translate";
 
 interface ProductTemplateProps extends ProductData {}
 
@@ -117,7 +117,8 @@ export function ProductTemplate({
                   <h1
                     className={`${FONTS.microgrammaBold.className} text-primary max-sm:text-center text-5xl max-md:text-3xl`}
                   >
-                     <Translate text="What Makes Us Different." /> </h1>
+                    <Translate text="What Makes Us Different." />{" "}
+                  </h1>
                   <p className="text-primary text-center w-[840px] max-[888px]:w-full max-[888px]:px-6 text-md tracking-wider">
                     <Translate text={whatMakesDifferentDescription} />
                   </p>
@@ -158,7 +159,9 @@ export function ProductTemplate({
                         {section.title && <Translate text={section.title} />}
                       </h3>
                       {section.description && (
-                        <p className="text-center"><Translate text={section.description} /></p>
+                        <p className="text-center">
+                          <Translate text={section.description} />
+                        </p>
                       )}
                     </div>
                   </div>

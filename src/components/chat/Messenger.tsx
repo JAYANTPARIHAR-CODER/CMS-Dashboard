@@ -1,5 +1,4 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 import { format } from "date-fns";
 import {
   ArrowDown,
@@ -25,9 +24,10 @@ import {
   XCircle,
 } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDashboardData } from "@/app/(dashboard)/dashboard/useDashboardData";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
+import Translate from "@/components/shared/Translate";
 import { useSocket } from "@/context/SocketContext";
 import { apiFetch } from "@/lib/api";
 
@@ -146,21 +146,26 @@ export default function Messenger() {
     }, 100);
   }, []);
 
-  const fetchMessages = useCallback(async (convId: number) => {
-    try {
-      const response = await apiFetch(`/chat/conversations/${convId}/messages`);
-      if (response.ok) {
-        const res = await response.json();
-        setMessages(Array.isArray(res.data) ? res.data : []);
-        scrollToBottom();
-      } else {
+  const fetchMessages = useCallback(
+    async (convId: number) => {
+      try {
+        const response = await apiFetch(
+          `/chat/conversations/${convId}/messages`,
+        );
+        if (response.ok) {
+          const res = await response.json();
+          setMessages(Array.isArray(res.data) ? res.data : []);
+          scrollToBottom();
+        } else {
+          setMessages([]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch messages", error);
         setMessages([]);
       }
-    } catch (error) {
-      console.error("Failed to fetch messages", error);
-      setMessages([]);
-    }
-  }, [scrollToBottom]);
+    },
+    [scrollToBottom],
+  );
 
   const markAsRead = useCallback(async (convId: number) => {
     try {
@@ -174,15 +179,6 @@ export default function Messenger() {
       console.error("Failed to mark as read", error);
     }
   }, []);
-
-
-
-
-
-
-
-
-
 
   useEffect(() => {
     notificationSound.current = new Audio(
@@ -326,7 +322,6 @@ export default function Messenger() {
       socket.emit("typing_stop", activeConversation.id);
     }
   };
-
 
   const handleStartDirectMessage = async (userId: number) => {
     try {
@@ -563,7 +558,9 @@ export default function Messenger() {
       {/* Sidebar - Conversations */}
       <div className="w-80 flex flex-col border-e border-b-2 border-gray-100 bg-white">
         <div className="p-4 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-gray-800"><Translate text="Conversations" /></h2>
+          <h2 className="text-sm font-bold text-gray-800">
+            <Translate text="Conversations" />
+          </h2>
           <div className="flex gap-2">
             <button
               onClick={() => setShowUserSearch(true)}
@@ -815,7 +812,9 @@ export default function Messenger() {
       {showDetails && activeConversation && (
         <div className="w-80 border-s border-gray-100 bg-white flex flex-col animate-in slide-in-from-right duration-300">
           <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="font-bold text-gray-800"><Translate text="Details" /></h3>
+            <h3 className="font-bold text-gray-800">
+              <Translate text="Details" />
+            </h3>
             <button
               onClick={() => setShowDetails(false)}
               className="p-1.5 hover:bg-gray-100 rounded-full text-gray-400"

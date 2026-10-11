@@ -24,11 +24,13 @@ const cookieParser = require("cookie-parser");
 // ── Middleware ───────────────────────────────────────────────
 app.use(helmet());
 app.use(cors({
-  origin: [
-                process.env.CLIENT_URL || 'http://localhost:3000',
-                "https://obrive.in",
-                "https://www.obrive.in",
-        ],
+    origin: [
+      process.env.CLIENT_URL || "http://localhost:3000",
+      "https://obrive.in",
+      "https://www.obrive.in",
+      "https://obrive.com",
+      "https://www.obrive.com"
+    ],
     credentials: true,
   }),
 ); // Allow cookies to be sent from frontend domains, multiple origins for testing with different frontends

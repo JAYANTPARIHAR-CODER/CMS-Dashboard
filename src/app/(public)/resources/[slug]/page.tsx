@@ -26,7 +26,7 @@ import { resolveResourceMetadata } from "@/lib/metadata-resolvers";
 
 export async function generateMetadata(props: any): Promise<Metadata> {
   const { slug } = await props.params;
-  const headersList = await import("next/headers").then(m => m.headers());
+  const headersList = await import("next/headers").then((m) => m.headers());
   const languageCode = headersList.get("x-obrive-language") || "en";
   return resolveResourceMetadata(slug, languageCode);
 }

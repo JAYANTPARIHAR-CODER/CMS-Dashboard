@@ -7,20 +7,20 @@ import { getIndustryData, getIndustrySlugs } from "@/lib/industries";
 
 function getAlternates(slug: string) {
   const activeCountries = SUPPORTED_COUNTRIES.filter(
-    (code) => COUNTRIES[code].isProductionReady
+    (code) => COUNTRIES[code].isProductionReady,
   );
   const langs: Record<string, string> = {
     "x-default": `https://obrive.com/industries/${slug}`,
   };
   for (const code of activeCountries) {
-    langs[COUNTRIES[code].hreflang] = `https://obrive.com/${code}/industries/${slug}`;
+    langs[COUNTRIES[code].hreflang] =
+      `https://obrive.com/${code}/industries/${slug}`;
   }
   return {
     canonical: `https://obrive.com/industries/${slug}`,
     languages: langs,
   };
 }
-
 
 interface IndustryPageProps {
   params: Promise<{
@@ -74,27 +74,27 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
-            "itemListElement": [
+            itemListElement: [
               {
                 "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": "https://obrive.com"
+                position: 1,
+                name: "Home",
+                item: "https://obrive.com",
               },
               {
                 "@type": "ListItem",
-                "position": 2,
-                "name": "Industries",
-                "item": "https://obrive.com/industries"
+                position: 2,
+                name: "Industries",
+                item: "https://obrive.com/industries",
               },
               {
                 "@type": "ListItem",
-                "position": 3,
-                "name": industryData.hero.title,
-                "item": `https://obrive.com/industries/${slug}`
-              }
-            ]
-          }
+                position: 3,
+                name: industryData.hero.title,
+                item: `https://obrive.com/industries/${slug}`,
+              },
+            ],
+          },
         ])}
       </Script>
       <SolutionTemplate

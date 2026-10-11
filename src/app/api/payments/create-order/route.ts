@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     if (!packageId) {
       return NextResponse.json(
         { success: false, error: "Package ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     if (!packageDetails) {
       return NextResponse.json(
         { success: false, error: "Invalid package ID" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -129,8 +129,11 @@ export async function POST(req: NextRequest) {
     } catch (err) {
       console.error(err);
       return NextResponse.json(
-        { success: false, error: "Payment service is temporarily unavailable." },
-        { status: 503 }
+        {
+          success: false,
+          error: "Payment service is temporarily unavailable.",
+        },
+        { status: 503 },
       );
     }
 
@@ -179,13 +182,13 @@ export async function POST(req: NextRequest) {
         gstinVerified: gstinFormatValid,
         gstin: validatedGstin,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     console.error("Payment create order error:", error);
     return NextResponse.json(
       { success: false, error: "Unable to create payment order." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

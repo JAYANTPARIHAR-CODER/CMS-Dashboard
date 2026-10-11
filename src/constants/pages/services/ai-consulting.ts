@@ -167,7 +167,10 @@ export const AI_CONSULTING_SERVICE_SECTIONS = [
     footer: "",
     relatedLinks: [
       { label: "Enterprise Solutions", href: "/industries/enterprise" },
-      { label: "Manufacturing Applications", href: "/industries/manufacturing" }
+      {
+        label: "Manufacturing Applications",
+        href: "/industries/manufacturing",
+      },
     ],
   },
   {

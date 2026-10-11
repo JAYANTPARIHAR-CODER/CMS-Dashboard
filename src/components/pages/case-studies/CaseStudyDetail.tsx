@@ -1,5 +1,6 @@
 import FONTS from "@/assets/fonts";
 import ResourceTemplate from "@/components/pages/resources/ResourceTemplate";
+import Translate from "@/components/shared/Translate";
 import {
   Accordion,
   AccordionContent,
@@ -8,7 +9,6 @@ import {
 } from "@/components/ui/accordion";
 import type { CaseStudy } from "@/lib/case-studies";
 import type { CaseStudyMetadata } from "@/lib/mdx";
-import Translate from "@/components/shared/Translate";
 
 interface CaseStudyDetailProps {
   caseStudy: CaseStudy;
@@ -35,7 +35,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
           <h2
             className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
           >
-             <Translate text="Overview" /> </h2>
+            <Translate text="Overview" />{" "}
+          </h2>
           <div>
             <p className="text-gray-700 leading-relaxed text-sm sm:text-base lg:text-lg">
               <Translate text={caseStudy.overview} />
@@ -48,7 +49,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
             <h2
               className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
             >
-               <Translate text="The Challenge" /> </h2>
+              <Translate text="The Challenge" />{" "}
+            </h2>
             <div>
               <p className="text-gray-700 leading-relaxed text-sm sm:text-base lg:text-lg">
                 <Translate text={caseStudy.challenge} />
@@ -62,7 +64,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
             <h2
               className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
             >
-               <Translate text="Solution Architecture" /> </h2>
+              <Translate text="Solution Architecture" />{" "}
+            </h2>
             <div>
               <ul className="list-disc list-inside ps-0 space-y-3">
                 {caseStudy.architecture.map((arch, idx) => (
@@ -86,7 +89,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
             <h2
               className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
             >
-               <Translate text="Deliverables" /> </h2>
+              <Translate text="Deliverables" />{" "}
+            </h2>
             <div>
               <ul className="list-disc list-inside ps-0 space-y-2">
                 {caseStudy.deliverables.map((item, idx) => (
@@ -107,7 +111,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
             <h2
               className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
             >
-               <Translate text="Technology Stack" /> </h2>
+              <Translate text="Technology Stack" />{" "}
+            </h2>
             <div className="flex flex-wrap gap-2">
               {caseStudy.techStack
                 .flatMap((stack) => stack.split(", "))
@@ -128,7 +133,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
             <h2
               className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
             >
-               <Translate text="Impact & Outcomes" /> </h2>
+              <Translate text="Impact & Outcomes" />{" "}
+            </h2>
             <div>
               <ul className="list-disc list-inside ps-0 space-y-4">
                 {caseStudy.impacts.map((impact, idx) => (
@@ -152,7 +158,8 @@ export default function CaseStudyDetail({ caseStudy }: CaseStudyDetailProps) {
             <h2
               className={`${FONTS.microgrammaBold.className} text-2xl md:text-3xl mb-4 mt-6`}
             >
-               <Translate text="Frequently Asked Questions" /> </h2>
+              <Translate text="Frequently Asked Questions" />{" "}
+            </h2>
             <Accordion type="single" collapsible className="w-full">
               {caseStudy.faqs.map((faq, idx) => (
                 <AccordionItem key={idx} value={`faq-${idx}`}>

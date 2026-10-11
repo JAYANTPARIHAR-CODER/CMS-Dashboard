@@ -24,7 +24,10 @@ export default function FAQAccordionSection({
   children,
 }: FAQAccordionSectionProps) {
   return (
-    <section className="mb-6" id={typeof title === 'string' ? slugify(title) : undefined}>
+    <section
+      className="mb-6"
+      id={typeof title === "string" ? slugify(title) : undefined}
+    >
       {title && <p className="text-base mb-4 text-gray-700">{title}</p>}
 
       <div className="border border-zinc-800 rounded-xl overflow-hidden">

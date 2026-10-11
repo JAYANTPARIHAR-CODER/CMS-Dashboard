@@ -8,9 +8,9 @@ import { CONTENT_MARKETING_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/
 import { GEO_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/geo-service";
 import { LLM_DEVELOPMENT_INDUSTRIES_CONTENT } from "@/constants/pages/services/llm-development";
 import { MIXED_REALITY_DEVELOPMENT_INDUSTRIES } from "@/constants/pages/services/mixed-reality-development";
-import { OBCREW_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/obcrew-service";
 import { MOBILE_APP_DESIGN_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/mobile-app-design-service";
 import { MOBILE_APP_DEVELOPMENT_INDUSTRIES_CONTENT } from "@/constants/pages/services/mobile-app-development";
+import { OBCREW_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/obcrew-service";
 import { SEO_SERVICE_INDUSTRIES_CONTENT } from "@/constants/pages/services/seo-service";
 import { SPATIAL_COMPUTING_INDUSTRIES } from "@/constants/pages/services/spatial-computing-development";
 import { VR_DEVELOPMENT_INDUSTRIES } from "@/constants/pages/services/vr-development";

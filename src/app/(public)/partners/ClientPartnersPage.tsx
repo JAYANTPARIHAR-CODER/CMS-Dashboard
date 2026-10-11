@@ -1,58 +1,115 @@
 "use client";
-import Translate from "@/components/shared/Translate";
 
 import Image from "next/image";
 import FONTS from "@/assets/fonts";
+import ResourceWorkflowSteps from "@/components/pages/resources/ResourceWorkflowSteps";
+import AnimatedButton from "@/components/shared/buttons/AnimatedButton";
 import FullWidthSection from "@/components/shared/layout/FullWidthSection";
 import { InfiniteHorizontalScroll } from "@/components/shared/layout/InfiniteHorizontalScroll";
-import AnimatedButton from "@/components/shared/buttons/AnimatedButton";
+import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
-import ResourceWorkflowSteps from "@/components/pages/resources/ResourceWorkflowSteps";
 import {
   WHITE_LABEL_HERO,
-  WHITE_LABEL_SERVICE_SECTIONS,
   WHITE_LABEL_PROCESS_STEPS,
+  WHITE_LABEL_SERVICE_SECTIONS,
   WHITE_LABEL_SIDEBAR_LINKS,
 } from "@/constants/pages/services/white-label-partnerships";
 
 export default function PartnersPage() {
-  const capabilities = WHITE_LABEL_SERVICE_SECTIONS.find(s => s.id === "our-capabilities");
-  const partnershipModels = WHITE_LABEL_SERVICE_SECTIONS.find(s => s.id === "partnership-models");
-  const commercialStructure = WHITE_LABEL_SERVICE_SECTIONS.find(s => s.id === "commercial-structure");
+  const capabilities = WHITE_LABEL_SERVICE_SECTIONS.find(
+    (s) => s.id === "our-capabilities",
+  );
+  const partnershipModels = WHITE_LABEL_SERVICE_SECTIONS.find(
+    (s) => s.id === "partnership-models",
+  );
+  const commercialStructure = WHITE_LABEL_SERVICE_SECTIONS.find(
+    (s) => s.id === "commercial-structure",
+  );
 
   const partnerCards = [
-    { eyebrow: "AGENCIES", title: "Expand your service portfolio", description: "Offer advanced technology without building a large specialist team." },
-    { eyebrow: "CONSULTANTS", title: "Turn strategy into delivery", description: "Bring your transformation recommendations to life with an experienced technology layer." },
-    { eyebrow: "TECH COMPANIES", title: "Add specialist capabilities", description: "Fill delivery gaps across AI, 3D, immersive technology and product engineering." },
-    { eyebrow: "BUSINESSES", title: "Extend your internal team", description: "Access dedicated capabilities for projects that require specialist execution." },
+    {
+      eyebrow: "AGENCIES",
+      title: "Expand your service portfolio",
+      description:
+        "Offer advanced technology without building a large specialist team.",
+    },
+    {
+      eyebrow: "CONSULTANTS",
+      title: "Turn strategy into delivery",
+      description:
+        "Bring your transformation recommendations to life with an experienced technology layer.",
+    },
+    {
+      eyebrow: "TECH COMPANIES",
+      title: "Add specialist capabilities",
+      description:
+        "Fill delivery gaps across AI, 3D, immersive technology and product engineering.",
+    },
+    {
+      eyebrow: "BUSINESSES",
+      title: "Extend your internal team",
+      description:
+        "Access dedicated capabilities for projects that require specialist execution.",
+    },
   ];
 
   const whyObrive = [
-    { num: "01", title: "Brand stays yours", description: "Position the delivery under your own brand and maintain the client relationship." },
-    { num: "02", title: "Specialist talent", description: "Access cross-functional specialists without hiring every capability internally." },
-    { num: "03", title: "Flexible capacity", description: "Scale delivery based on project requirements rather than fixed internal headcount." },
-    { num: "04", title: "One delivery layer", description: "Coordinate complex technology work through one partner across design and engineering." },
+    {
+      num: "01",
+      title: "Brand stays yours",
+      description:
+        "Position the delivery under your own brand and maintain the client relationship.",
+    },
+    {
+      num: "02",
+      title: "Specialist talent",
+      description:
+        "Access cross-functional specialists without hiring every capability internally.",
+    },
+    {
+      num: "03",
+      title: "Flexible capacity",
+      description:
+        "Scale delivery based on project requirements rather than fixed internal headcount.",
+    },
+    {
+      num: "04",
+      title: "One delivery layer",
+      description:
+        "Coordinate complex technology work through one partner across design and engineering.",
+    },
   ];
 
   const marqueeItems = [
-    "WHITE-LABEL DEVELOPMENT", "AR / VR / MR", "3D", "AI",
-    "SPATIAL COMPUTING", "WEB & MOBILE", "SAAS", "PRODUCT ENGINEERING",
+    "WHITE-LABEL DEVELOPMENT",
+    "AR / VR / MR",
+    "3D",
+    "AI",
+    "SPATIAL COMPUTING",
+    "WEB & MOBILE",
+    "SAAS",
+    "PRODUCT ENGINEERING",
   ];
 
   const formatTitle = (title: string) => {
     if (!title) return "";
-    return title.split(" ").map(word => {
-      if (["AR/VR", "3D", "AI"].includes(word)) return word;
-      if (word.includes("-")) {
-        return word.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("-");
-      }
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    }).join(" ");
+    return title
+      .split(" ")
+      .map((word) => {
+        if (["AR/VR", "3D", "AI"].includes(word)) return word;
+        if (word.includes("-")) {
+          return word
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+            .join("-");
+        }
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(" ");
   };
 
   return (
     <div className="flex flex-col w-full bg-white text-zinc-900">
-      
       {/* ── HERO ────────────────────────────────────────────────────── */}
       <section>
         <FullWidthSection
@@ -148,17 +205,18 @@ export default function PartnersPage() {
       {/* ── MAIN CONTENT ────────────────────────────────────────────── */}
       <FullWidthSection backgroundColor="none">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-20 xl:gap-40 my-8 sm:my-16 lg:my-20 px-4 sm:px-8 lg:px-0">
-          
           {/* Workflow Steps Sidebar */}
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <ResourceWorkflowSteps steps={[
-              "The Opportunity",
-              "Capabilities",
-              "Partnership Models",
-              "Process",
-              "Why Obrive",
-              "Commercial Structure"
-            ]} />
+            <ResourceWorkflowSteps
+              steps={[
+                "The Opportunity",
+                "Capabilities",
+                "Partnership Models",
+                "Process",
+                "Why Obrive",
+                "Commercial Structure",
+              ]}
+            />
           </div>
 
           <div className="flex flex-col gap-4 sm:gap-6 lg:gap-8 flex-1">
@@ -171,7 +229,9 @@ export default function PartnersPage() {
                 <h2 className="sr-only">
                   <Translate text="The Opportunity" />
                 </h2>
-                <h3 className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}>
+                <h3
+                  className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}
+                >
                   <Translate text="Sell the solution. We build the technology." />
                 </h3>
                 <div className="text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700">
@@ -186,16 +246,23 @@ export default function PartnersPage() {
                 <h2 className="sr-only">
                   <Translate text="Capabilities" />
                 </h2>
-                <h3 className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}>
+                <h3
+                  className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}
+                >
                   <Translate text="One technology partner. More to sell." />
                 </h3>
                 <div className="text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700 space-y-6">
-                  <p>{capabilities?.description ?? "Access a multidisciplinary delivery team across emerging technology and digital product development."}</p>
-                  
+                  <p>
+                    {capabilities?.description ??
+                      "Access a multidisciplinary delivery team across emerging technology and digital product development."}
+                  </p>
+
                   <ul className="list-none ps-0 space-y-3">
                     {(capabilities?.subSections ?? []).map((cap, i) => (
                       <li key={i}>
-                        <strong className="text-gray-900 font-bold">{formatTitle(cap.title)}:</strong>{" "}
+                        <strong className="text-gray-900 font-bold">
+                          {formatTitle(cap.title)}:
+                        </strong>{" "}
                         {cap.description}
                       </li>
                     ))}
@@ -208,16 +275,23 @@ export default function PartnersPage() {
                 <h2 className="sr-only">
                   <Translate text="Partnership Models" />
                 </h2>
-                <h3 className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}>
+                <h3
+                  className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}
+                >
                   <Translate text="Built around your business." />
                 </h3>
                 <div className="text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700 space-y-6">
-                  <p>{partnershipModels?.description ?? "Choose how deeply Obrive integrates into your delivery model. Our partnership structure is designed to protect your client ownership while giving you access to specialized execution."}</p>
+                  <p>
+                    {partnershipModels?.description ??
+                      "Choose how deeply Obrive integrates into your delivery model. Our partnership structure is designed to protect your client ownership while giving you access to specialized execution."}
+                  </p>
 
                   <ul className="list-none ps-0 space-y-3">
                     {partnerCards.map((card, i) => (
                       <li key={i}>
-                        <strong className="text-gray-900 font-bold">{formatTitle(card.eyebrow)} - {card.title}:</strong>{" "}
+                        <strong className="text-gray-900 font-bold">
+                          {formatTitle(card.eyebrow)} - {card.title}:
+                        </strong>{" "}
                         {card.description}
                       </li>
                     ))}
@@ -230,16 +304,23 @@ export default function PartnersPage() {
                 <h2 className="sr-only">
                   <Translate text="Process" />
                 </h2>
-                <h3 className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}>
+                <h3
+                  className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}
+                >
                   <Translate text="From brief to delivery without the overhead." />
                 </h3>
                 <div className="text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700 space-y-6">
-                  <p><Translate text="A simple operating model keeps responsibilities clear and delivery predictable." /></p>
-                  
+                  <p>
+                    <Translate text="A simple operating model keeps responsibilities clear and delivery predictable." />
+                  </p>
+
                   <ul className="list-none ps-0 space-y-3">
                     {(partnershipModels?.subSections ?? []).map((model, i) => (
                       <li key={i}>
-                        <strong className="text-gray-900 font-bold">Model {String.fromCharCode(65 + i)} - {formatTitle(model.title)}:</strong>{" "}
+                        <strong className="text-gray-900 font-bold">
+                          Model {String.fromCharCode(65 + i)} -{" "}
+                          {formatTitle(model.title)}:
+                        </strong>{" "}
                         {model.description}
                       </li>
                     ))}
@@ -248,7 +329,9 @@ export default function PartnersPage() {
                   <ul className="list-none ps-0 space-y-3">
                     {WHITE_LABEL_PROCESS_STEPS.map((step, i) => (
                       <li key={i}>
-                        <strong className="text-gray-900 font-bold">{step.title}:</strong>{" "}
+                        <strong className="text-gray-900 font-bold">
+                          {step.title}:
+                        </strong>{" "}
                         {step.description}
                       </li>
                     ))}
@@ -261,16 +344,22 @@ export default function PartnersPage() {
                 <h2 className="sr-only">
                   <Translate text="Why Obrive" />
                 </h2>
-                <h3 className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}>
+                <h3
+                  className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}
+                >
                   <Translate text="More capability. Less complexity." />
                 </h3>
                 <div className="text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700 space-y-6">
-                  <p><Translate text="Our white-label model is designed to help partners increase capability without increasing organizational complexity at the same pace." /></p>
+                  <p>
+                    <Translate text="Our white-label model is designed to help partners increase capability without increasing organizational complexity at the same pace." />
+                  </p>
 
                   <ul className="list-none ps-0 space-y-3">
                     {whyObrive.map((item, i) => (
                       <li key={i}>
-                        <strong className="text-gray-900 font-bold">{item.title}:</strong>{" "}
+                        <strong className="text-gray-900 font-bold">
+                          {item.title}:
+                        </strong>{" "}
                         {item.description}
                       </li>
                     ))}
@@ -283,30 +372,44 @@ export default function PartnersPage() {
                 <h2 className="sr-only">
                   <Translate text="Commercial Structure" />
                 </h2>
-                <h3 className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}>
+                <h3
+                  className={`${FONTS.microgrammaBold.className} text-2xl sm:text-3xl leading-tight mb-4 mt-6`}
+                >
                   <Translate text="Designed to leave room for your margin." />
                 </h3>
                 <div className="text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700 space-y-6">
-                  <p>{commercialStructure?.description ?? "Obrive can structure partner pricing so you can package, mark up and commercialize the capability within your own offering."}</p>
+                  <p>
+                    {commercialStructure?.description ??
+                      "Obrive can structure partner pricing so you can package, mark up and commercialize the capability within your own offering."}
+                  </p>
 
                   <ul className="list-none ps-0 space-y-3">
-                    {(commercialStructure?.subSections ?? []).map((struct, i) => {
-                      const eyebrows = ["Partner Benefit", "Commercial Control", "Scale"];
-                      return (
-                        <li key={i}>
-                          <strong className="text-gray-900 font-bold">{eyebrows[i]} - {formatTitle(struct.title)}:</strong>{" "}
-                          {struct.description}
-                        </li>
-                      );
-                    })}
+                    {(commercialStructure?.subSections ?? []).map(
+                      (struct, i) => {
+                        const eyebrows = [
+                          "Partner Benefit",
+                          "Commercial Control",
+                          "Scale",
+                        ];
+                        return (
+                          <li key={i}>
+                            <strong className="text-gray-900 font-bold">
+                              {eyebrows[i]} - {formatTitle(struct.title)}:
+                            </strong>{" "}
+                            {struct.description}
+                          </li>
+                        );
+                      },
+                    )}
                   </ul>
-                  
-                  <p className={`${FONTS.microgrammaBold.className} text-[9px] tracking-[0.15em] uppercase text-zinc-400 mt-8 block`}>
+
+                  <p
+                    className={`${FONTS.microgrammaBold.className} text-[9px] tracking-[0.15em] uppercase text-zinc-400 mt-8 block`}
+                  >
                     <Translate text="*FINAL PARTNER PRICING IS SCOPED ACCORDING TO TECHNOLOGY, PROJECT COMPLEXITY, TEAM REQUIREMENTS AND ENGAGEMENT MODEL." />
                   </p>
                 </div>
               </section>
-
             </div>
           </div>
         </div>

@@ -23,8 +23,8 @@
  */
 
 import React from "react";
-import { useCountry } from "@/context/CountryContext";
 import type { LanguageCode } from "@/config/languages";
+import { useCountry } from "@/context/CountryContext";
 
 /**
  * Obrive language codes that are valid BCP-47/ISO 639-1 codes
