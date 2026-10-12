@@ -1,24 +1,46 @@
+import type { Metadata } from "next";
 import ContactForm from "./components/ContactForm";
+import { countrySeoOverride } from "@/lib/metadata-resolvers";
 
-export const metadata = {
-  title: "Contact Us | Discuss Your Project | Obrive",
-  description:
-    "Get in touch with Obrive to discuss your next AR, VR, digital product, or software engineering project. Let's build what's next.",
-  alternates: {
-    canonical: "https://obrive.com/contact",
-  },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const base: Metadata = {
     title: "Contact Us | Discuss Your Project | Obrive",
     description:
-      "Get in touch with Obrive to discuss your next AR, VR, digital product, or software engineering project.",
-    url: "https://obrive.com/contact",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact Us | Discuss Your Project | Obrive",
-    description: "Get in touch with Obrive to discuss your next project.",
-  },
-};
+      "Get in touch with Obrive to discuss your next AR, VR, digital product, or software engineering project. Let's build what's next.",
+    alternates: {
+      canonical: "https://obrive.com/contact",
+    },
+    openGraph: {
+      title: "Contact Us | Discuss Your Project | Obrive",
+      description:
+        "Get in touch with Obrive to discuss your next AR, VR, digital product, or software engineering project.",
+      url: "https://obrive.com/contact",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Contact Us | Discuss Your Project | Obrive",
+      description: "Get in touch with Obrive to discuss your next project.",
+    },
+  };
+
+  // Workbook "/contact" record wins for title/description when verified;
+  // canonical intentionally preserved from base.
+  const country = await countrySeoOverride("/contact");
+  if (!country.title) return base;
+  return {
+    ...base,
+    title: country.title,
+    description: (country.description as string | undefined) ?? base.description,
+    keywords: (country.keywords as string[] | undefined) ?? base.keywords,
+    openGraph: {
+      ...base.openGraph,
+      title: String(country.title),
+      description: String(
+        (country.description as string | undefined) ?? base.description ?? ""
+      ),
+    },
+  };
+}
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
