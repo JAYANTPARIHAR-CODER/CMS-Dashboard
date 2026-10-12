@@ -23,12 +23,36 @@ const cookieParser = require("cookie-parser");
 
 // ── Middleware ───────────────────────────────────────────────
 app.use(helmet());
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+  "https://obrive.com",
+  "https://www.obrive.com",
+  "https://obrive.in",
+  "https://www.obrive.in",
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:3002",
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: [process.env.CLIENT_URL || "http://localhost:3000"],
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, or same-origin)
+      if (!origin) return callback(null, true);
+      if (
+        allowedOrigins.includes(origin) ||
+        origin.endsWith(".obrive.com") ||
+        origin.endsWith(".obrive.in") ||
+        /^http:\/\/localhost:\d+$/.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
     credentials: true,
   }),
-); // Allow cookies to be sent from frontend domains, multiple origins for testing with different frontends
+);
 app.use(
   express.json({
     limit: "10mb",

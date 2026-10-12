@@ -32,6 +32,7 @@ export const MOBILE_NAV_STRUCTURE = [
     mainHref: "/products",
     items: [
       { title: "Obpark", href: "/products/obpark" },
+      { title: "Obcrew", href: "/products/obcrew" },
       { title: "Obnest", href: "/products/obnest" },
     ],
   },
@@ -99,6 +100,7 @@ export const MOBILE_NAV_STRUCTURE = [
       { title: "OB Products FAQ", href: "/faq/ob-product-faq" },
       { title: "OB Services FAQ", href: "/faq/ob-services-faq" },
       { title: "OBpark FAQ", href: "/faq/obpark-faq" },
+      { title: "OBcrew FAQ", href: "/faq/obcrew-faq" },
       { title: "Change Log", href: "/support/change-log" },
       { title: "Legal", href: "/legal" },
     ],

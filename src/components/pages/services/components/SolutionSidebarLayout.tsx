@@ -25,9 +25,14 @@ const SolutionSidebarLayout = ({
   sidebarLinks,
   serviceSections,
   processSteps,
-  serviceLabel = "Overview",
+  serviceLabel = "Our Services",
 }: SolutionSidebarLayoutProps) => {
-  const [activeId, setActiveId] = useState<string>(sidebarLinks[0]?.id || "");
+  const visibleLinks = sidebarLinks.filter(
+    (link) => link.label.trim().toLowerCase() !== serviceLabel.trim().toLowerCase()
+  );
+  const [activeId, setActiveId] = useState<string>(
+    visibleLinks[0]?.id || sidebarLinks[0]?.id || ""
+  );
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Intersection observer — highlight active sidebar link on scroll
@@ -72,7 +77,7 @@ const SolutionSidebarLayout = ({
             <p className="text-xs py-4 px-2">
               <Translate text={serviceLabel} />
             </p>
-            {sidebarLinks.map((link, index) => (
+            {visibleLinks.map((link, index) => (
               <div
                 key={link.id}
                 onClick={() => scrollToSection(link.id)}

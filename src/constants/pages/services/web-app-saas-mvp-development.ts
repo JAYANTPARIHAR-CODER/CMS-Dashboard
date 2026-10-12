@@ -58,7 +58,54 @@ export const WEB_APP_SAAS_MVP_DEVELOPMENT_KEY_BENEFITS = [
 ];
 
 export const WEB_APP_SAAS_MVP_DEVELOPMENT_SIDEBAR_LINKS = [
-  { id: "our-services", label: "Our Services" },
+  {
+    id: "saas-mvp-development",
+    label: "SaaS MVP Development",
+  },
+  {
+    id: "custom-web-application-development",
+    label: "Custom Web Application Development",
+  },
+  {
+    id: "mvp-product-strategy-scope-definition",
+    label: "MVP Product Strategy & Scope Definition",
+  },
+  {
+    id: "ai-powered-web-app-saas-development",
+    label: "AI-Powered Web App & SaaS Development",
+  },
+  {
+    id: "multi-tenant-saas-development",
+    label: "Multi-Tenant SaaS Development",
+  },
+  {
+    id: "api-first-integration-development",
+    label: "API-First & Integration Development",
+  },
+  {
+    id: "cloud-backend-development",
+    label: "Cloud & Backend Development",
+  },
+  {
+    id: "saas-subscription-billing-payments",
+    label: "SaaS Subscription, Billing & Payments",
+  },
+  {
+    id: "dashboards-portals-workflow-applications",
+    label: "Dashboards, Portals & Workflow Applications",
+  },
+  {
+    id: "web-app-modernization-rebuild",
+    label: "Web App Modernization & Rebuild",
+  },
+  {
+    id: "security-testing-quality-engineering",
+    label: "Security, Testing & Quality Engineering",
+  },
+  {
+    id: "analytics-continuous-product-optimization",
+    label: "Analytics & Continuous Product Optimization",
+  },
   {
     id: "ai-era-web-app-saas-development",
     label: "AI-Era Web App & SaaS Development",
@@ -91,191 +138,228 @@ export const WEB_APP_SAAS_MVP_DEVELOPMENT_SIDEBAR_LINKS = [
 
 export const WEB_APP_SAAS_MVP_DEVELOPMENT_SERVICE_SECTIONS = [
   {
-    id: "our-services",
-    title: "Our Services",
+    id: "saas-mvp-development",
+    title: "SaaS MVP Development",
     subtitle: "",
-    description: "",
+    description:
+      "Build a focused first version of a software-as-a-service product around its highest-value customer problem and core workflow.",
     label: "",
-    items: [],
-    subSections: [
-      {
-        title: "SaaS MVP Development",
-        description:
-          "Build a focused first version of a software-as-a-service product around its highest-value customer problem and core workflow.",
-        items: [
-          "B2B SaaS MVPs",
-          "B2C SaaS products",
-          "Vertical SaaS",
-          "Subscription platforms",
-          "Workflow SaaS",
-          "AI-enabled SaaS",
-          "Multi-role applications",
-          "Pilot-to-production foundations",
-        ],
-      },
-      {
-        title: "Custom Web Application Development",
-        description:
-          "Develop browser-based applications for complex workflows, data interaction and business processes that require custom engineering.",
-        items: [
-          "Customer portals",
-          "Operational platforms",
-          "Internal business applications",
-          "Dashboards",
-          "Workflow systems",
-          "Data-driven applications",
-          "Marketplace platforms",
-          "Self-service applications",
-        ],
-      },
-      {
-        title: "MVP Product Strategy & Scope Definition",
-        description:
-          "Translate an idea into a practical MVP roadmap by separating must-have validation capabilities from later-stage features.",
-        items: [
-          "Problem definition",
-          "User and persona modeling",
-          "Core journey mapping",
-          "MVP feature prioritization",
-          "Success metrics",
-          "Technical feasibility",
-          "Release roadmap",
-          "Product backlog",
-        ],
-      },
-      {
-        title: "AI-Powered Web App & SaaS Development",
-        description:
-          "Integrate AI where it improves discovery, productivity, personalization, analysis or workflow completion.",
-        items: [
-          "AI copilots",
-          "Natural-language search",
-          "Conversational interfaces",
-          "Document and knowledge retrieval",
-          "Recommendations",
-          "Summarization",
-          "AI-assisted content creation",
-          "Workflow automation",
-          "Intelligent classification",
-        ],
-      },
-      {
-        title: "Multi-Tenant SaaS Development",
-        description:
-          "Architect SaaS products for multiple customers, organizations, roles and permission models with appropriate isolation and governance.",
-        items: [
-          "Tenant management",
-          "Role-based access",
-          "Organization workspaces",
-          "Subscription plans",
-          "Usage controls",
-          "Tenant-aware data models",
-          "Administration consoles",
-        ],
-      },
-      {
-        title: "API-First & Integration Development",
-        description:
-          "Create the APIs and integration layer required to connect the web application with external and enterprise systems.",
-        items: [
-          "REST APIs",
-          "Authentication and identity",
-          "Payment gateways",
-          "CRM and ERP integration",
-          "Communication services",
-          "Analytics",
-          "Cloud services",
-          "Third-party APIs",
-        ],
-      },
-      {
-        title: "Cloud & Backend Development",
-        description:
-          "Build reliable backend services, data models and cloud infrastructure to support the product's functional and operational requirements.",
-        items: [
-          "Backend services",
-          "Databases",
-          "File and media storage",
-          "Background jobs",
-          "Caching",
-          "Cloud deployment",
-          "Environment management",
-          "Monitoring",
-        ],
-      },
-      {
-        title: "SaaS Subscription, Billing & Payments",
-        description:
-          "Implement product monetization foundations where required, including subscription, billing and payment workflows.",
-        items: [
-          "Plans and pricing",
-          "Trials",
-          "Subscriptions",
-          "Invoices",
-          "Usage-based concepts",
-          "Payment integration",
-          "Entitlements",
-          "Account billing",
-        ],
-      },
-      {
-        title: "Dashboards, Portals & Workflow Applications",
-        description:
-          "Create role-specific interfaces that help customers, employees, partners and administrators manage information and complete business processes.",
-        items: [
-          "Admin dashboards",
-          "Customer portals",
-          "Partner portals",
-          "Approval workflows",
-          "Case management",
-          "Task management",
-          "Reporting",
-        ],
-      },
-      {
-        title: "Web App Modernization & Rebuild",
-        description:
-          "Assess and modernize existing web applications when architecture, usability, performance, security or product requirements have changed.",
-        items: [
-          "Legacy assessment",
-          "Architecture modernization",
-          "UX modernization",
-          "API modernization",
-          "Cloud migration planning",
-          "Performance optimization",
-          "Feature rebuild",
-        ],
-      },
-      {
-        title: "Security, Testing & Quality Engineering",
-        description:
-          "Build quality into the product lifecycle through security-aware architecture, testing, observability and release discipline.",
-        items: [
-          "Authentication",
-          "Authorization",
-          "Secure data handling",
-          "API security",
-          "Automated testing",
-          "Performance testing",
-          "Error monitoring",
-          "CI/CD",
-        ],
-      },
-      {
-        title: "Analytics & Continuous Product Optimization",
-        description:
-          "Instrument the application to understand activation, engagement, feature usage, conversion, retention and operational performance.",
-        items: [
-          "Product analytics",
-          "Event instrumentation",
-          "Funnels",
-          "Feature adoption",
-          "Experimentation support",
-          "Feedback loops",
-          "Performance monitoring",
-          "Continuous improvement",
-        ],
-      },
+    items: [
+      "B2B SaaS MVPs",
+      "B2C SaaS products",
+      "Vertical SaaS",
+      "Subscription platforms",
+      "Workflow SaaS",
+      "AI-enabled SaaS",
+      "Multi-role applications",
+      "Pilot-to-production foundations",
+    ],
+    footer: "",
+  },
+  {
+    id: "custom-web-application-development",
+    title: "Custom Web Application Development",
+    subtitle: "",
+    description:
+      "Develop browser-based applications for complex workflows, data interaction and business processes that require custom engineering.",
+    label: "",
+    items: [
+      "Customer portals",
+      "Operational platforms",
+      "Internal business applications",
+      "Dashboards",
+      "Workflow systems",
+      "Data-driven applications",
+      "Marketplace platforms",
+      "Self-service applications",
+    ],
+    footer: "",
+  },
+  {
+    id: "mvp-product-strategy-scope-definition",
+    title: "MVP Product Strategy & Scope Definition",
+    subtitle: "",
+    description:
+      "Translate an idea into a practical MVP roadmap by separating must-have validation capabilities from later-stage features.",
+    label: "",
+    items: [
+      "Problem definition",
+      "User and persona modeling",
+      "Core journey mapping",
+      "MVP feature prioritization",
+      "Success metrics",
+      "Technical feasibility",
+      "Release roadmap",
+      "Product backlog",
+    ],
+    footer: "",
+  },
+  {
+    id: "ai-powered-web-app-saas-development",
+    title: "AI-Powered Web App & SaaS Development",
+    subtitle: "",
+    description:
+      "Integrate AI where it improves discovery, productivity, personalization, analysis or workflow completion.",
+    label: "",
+    items: [
+      "AI copilots",
+      "Natural-language search",
+      "Conversational interfaces",
+      "Document and knowledge retrieval",
+      "Recommendations",
+      "Summarization",
+      "AI-assisted content creation",
+      "Workflow automation",
+      "Intelligent classification",
+    ],
+    footer: "",
+  },
+  {
+    id: "multi-tenant-saas-development",
+    title: "Multi-Tenant SaaS Development",
+    subtitle: "",
+    description:
+      "Architect SaaS products for multiple customers, organizations, roles and permission models with appropriate isolation and governance.",
+    label: "",
+    items: [
+      "Tenant management",
+      "Role-based access",
+      "Organization workspaces",
+      "Subscription plans",
+      "Usage controls",
+      "Tenant-aware data models",
+      "Administration consoles",
+    ],
+    footer: "",
+  },
+  {
+    id: "api-first-integration-development",
+    title: "API-First & Integration Development",
+    subtitle: "",
+    description:
+      "Create the APIs and integration layer required to connect the web application with external and enterprise systems.",
+    label: "",
+    items: [
+      "REST APIs",
+      "Authentication and identity",
+      "Payment gateways",
+      "CRM and ERP integration",
+      "Communication services",
+      "Analytics",
+      "Cloud services",
+      "Third-party APIs",
+    ],
+    footer: "",
+  },
+  {
+    id: "cloud-backend-development",
+    title: "Cloud & Backend Development",
+    subtitle: "",
+    description:
+      "Build reliable backend services, data models and cloud infrastructure to support the product's functional and operational requirements.",
+    label: "",
+    items: [
+      "Backend services",
+      "Databases",
+      "File and media storage",
+      "Background jobs",
+      "Caching",
+      "Cloud deployment",
+      "Environment management",
+      "Monitoring",
+    ],
+    footer: "",
+  },
+  {
+    id: "saas-subscription-billing-payments",
+    title: "SaaS Subscription, Billing & Payments",
+    subtitle: "",
+    description:
+      "Implement product monetization foundations where required, including subscription, billing and payment workflows.",
+    label: "",
+    items: [
+      "Plans and pricing",
+      "Trials",
+      "Subscriptions",
+      "Invoices",
+      "Usage-based concepts",
+      "Payment integration",
+      "Entitlements",
+      "Account billing",
+    ],
+    footer: "",
+  },
+  {
+    id: "dashboards-portals-workflow-applications",
+    title: "Dashboards, Portals & Workflow Applications",
+    subtitle: "",
+    description:
+      "Create role-specific interfaces that help customers, employees, partners and administrators manage information and complete business processes.",
+    label: "",
+    items: [
+      "Admin dashboards",
+      "Customer portals",
+      "Partner portals",
+      "Approval workflows",
+      "Case management",
+      "Task management",
+      "Reporting",
+    ],
+    footer: "",
+  },
+  {
+    id: "web-app-modernization-rebuild",
+    title: "Web App Modernization & Rebuild",
+    subtitle: "",
+    description:
+      "Assess and modernize existing web applications when architecture, usability, performance, security or product requirements have changed.",
+    label: "",
+    items: [
+      "Legacy assessment",
+      "Architecture modernization",
+      "UX modernization",
+      "API modernization",
+      "Cloud migration planning",
+      "Performance optimization",
+      "Feature rebuild",
+    ],
+    footer: "",
+  },
+  {
+    id: "security-testing-quality-engineering",
+    title: "Security, Testing & Quality Engineering",
+    subtitle: "",
+    description:
+      "Build quality into the product lifecycle through security-aware architecture, testing, observability and release discipline.",
+    label: "",
+    items: [
+      "Authentication",
+      "Authorization",
+      "Secure data handling",
+      "API security",
+      "Automated testing",
+      "Performance testing",
+      "Error monitoring",
+      "CI/CD",
+    ],
+    footer: "",
+  },
+  {
+    id: "analytics-continuous-product-optimization",
+    title: "Analytics & Continuous Product Optimization",
+    subtitle: "",
+    description:
+      "Instrument the application to understand activation, engagement, feature usage, conversion, retention and operational performance.",
+    label: "",
+    items: [
+      "Product analytics",
+      "Event instrumentation",
+      "Funnels",
+      "Feature adoption",
+      "Experimentation support",
+      "Feedback loops",
+      "Performance monitoring",
+      "Continuous improvement",
     ],
     footer: "",
   },

@@ -36,7 +36,7 @@ const GoodByeCard = () => {
         </div>
         <div className="flex flex-col gap-10 sm:flex-row justify-between">
           <div className="max-sm:hidden flex-1 px-4 sm:px-0 h-full w-full">
-            <GoodbyeCardRive className="h-[360px] absolute top-10 -start-48 lg:h-[320px]" />
+            <GoodbyeCardRive className="h-[360px] absolute top-10 -start-48 lg:h-[320px] rtl:-scale-x-100" />
           </div>
           <div>
             <p className="text-start md:text-end text-xs w-full px-4 sm:px-10 py-6 max-w-full md:max-w-[500px] mt-2 md:mt-6 leading-6">
@@ -45,7 +45,7 @@ const GoodByeCard = () => {
           </div>
 
           <div className="sm:hidden w-full px-4 mt-4">
-            <GoodbyeCardRive className="h-[280px]" />
+            <GoodbyeCardRive className="h-[280px] rtl:-scale-x-100" />
           </div>
         </div>
       </div>

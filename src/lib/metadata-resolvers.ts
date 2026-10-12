@@ -585,6 +585,67 @@ export async function resolveProductMetadata(
     } satisfies Metadata;
   }
 
+  if (slug === "obcrew") {
+    return {
+      metadataBase: new URL("https://obrive.com"),
+
+      title:
+        "Obcrew – Workforce & Mobility Operations Platform | Obrive Bangalore",
+
+      description:
+        "Obcrew by Obrive is the workforce and operations enablement platform for OBPARK, connecting drivers, mechanics, and automotive service professionals with smart dispatch and job management.",
+
+      keywords: [
+        "Obcrew workforce platform",
+        "automotive service dispatch Bangalore",
+        "driver mechanic onboarding system",
+        "OBPARK service network",
+        "mobility operations platform",
+        "Obrive Obcrew product",
+      ],
+
+      alternates: getAlternates("/products", slug),
+
+      robots: {
+        index: true,
+        follow: true,
+      },
+
+      openGraph: {
+        type: "website",
+        url: "https://obrive.com/products/obcrew",
+        title:
+          "Obcrew – Workforce & Mobility Operations Platform | Obrive Bangalore",
+        description:
+          "Workforce and operations enablement platform connecting drivers, mechanics, and automotive service professionals.",
+        siteName: "Obrive",
+        locale: "en_IN",
+        images: [
+          {
+            url: "https://obrive.com/_next/static/media/obpark-hero.webp",
+            alt: "Obcrew Workforce & Operations Platform",
+          },
+        ],
+      },
+
+      twitter: {
+        card: "summary_large_image",
+        title: "Obcrew – Workforce & Mobility Operations Platform",
+        description:
+          "Powering the people and services behind OBPARK with intelligent dispatch and provider enablement.",
+      },
+
+      other: {
+        "geo.region": "IN-KA",
+        "geo.placename": "Bangalore, Karnataka, India",
+        ICBM: "12.9716, 77.5946",
+        "product:brand": "Obrive",
+        "product:category": "Workforce & Mobility Operations Platform",
+      },
+    } satisfies Metadata;
+  }
+
+
   const productData = getProductData(slug);
 
   if (!productData) {

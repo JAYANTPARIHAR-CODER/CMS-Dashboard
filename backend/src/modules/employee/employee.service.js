@@ -15,15 +15,16 @@ exports.getMyProfile = async (userId) => {
 };
 
 exports.updateMyProfile = async (userId, data) => {
-  const employee = await prisma.employee.findUnique({ where: { userId } });
-  if (!employee) throw { status: 404, message: "Employee not found" };
+  const user = await prisma.users.findUnique({ where: { id: userId } });
+  if (!user) throw { status: 404, message: "User not found" };
 
-  return prisma.employee.update({
-    where: { userId },
+  return prisma.users.update({
+    where: { id: userId },
     data: {
-      fullName: data.fullName,
-      phone: data.phone,
-      department: data.department,
+      name: data.fullName || user.name,
+      phone_number: data.phone || user.phone_number,
+      department: data.department || user.department,
+      avatar_url: data.avatar_url ?? data.avatar ?? user.avatar_url,
     },
   });
 };

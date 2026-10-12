@@ -1,8 +1,9 @@
 "use client";
 
-import { Circle, ShieldX, Trash2, User, Users } from "lucide-react";
+import { Circle, MapPin, ShieldX, Trash2, User, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
+import { useSocket } from "@/context/SocketContext";
 import { apiFetch } from "@/lib/api";
 
 interface Employee {
@@ -13,6 +14,10 @@ interface Employee {
   department?: string;
   status?: string;
   is_active?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+  last_ping_at?: string | null;
+  location_source?: string | null;
 }
 
 interface EmployeesListProps {
@@ -20,6 +25,7 @@ interface EmployeesListProps {
 }
 
 export default function EmployeesList(_props: EmployeesListProps) {
+  const { socket } = useSocket();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [alertConfig, setAlertConfig] = useState<{
@@ -72,6 +78,17 @@ export default function EmployeesList(_props: EmployeesListProps) {
     fetchCurrentUser();
     fetchEmployees();
   }, [fetchEmployees, fetchCurrentUser]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const handleLoginLocation = () => {
+      fetchEmployees();
+    };
+    socket.on("employee_login_location", handleLoginLocation);
+    return () => {
+      socket.off("employee_login_location", handleLoginLocation);
+    };
+  }, [socket, fetchEmployees]);
 
   const getStatusColor = (status?: string) => {
     switch (status?.toLowerCase()) {
@@ -233,6 +250,25 @@ export default function EmployeesList(_props: EmployeesListProps) {
               Access blocked
             </p>
           ) : null}
+          {employee.latitude != null && employee.longitude != null && (
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-[#073933]">
+              <MapPin className="h-3.5 w-3.5 text-[#073933] flex-shrink-0" />
+              <a
+                href={`https://www.google.com/maps?q=${employee.latitude},${employee.longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[#0b5c52] transition truncate font-medium"
+                title={`Login Location: ${employee.latitude.toFixed(4)}, ${employee.longitude.toFixed(4)}`}
+              >
+                Login Location ({employee.latitude.toFixed(2)}, {employee.longitude.toFixed(2)})
+              </a>
+              {employee.last_ping_at && (
+                <span className="text-[10px] text-gray-400 flex-shrink-0">
+                  • {new Date(employee.last_ping_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">

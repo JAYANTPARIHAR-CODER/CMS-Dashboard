@@ -20,6 +20,17 @@ class SupervisorService {
           is_active: true,
           phone_number: true,
           date_of_birth: true,
+          employee_locations: {
+            orderBy: { recordedAt: "desc" },
+            take: 1,
+            select: {
+              latitude: true,
+              longitude: true,
+              accuracy: true,
+              source: true,
+              recordedAt: true,
+            },
+          },
         },
         orderBy: {
           name: "asc",
@@ -27,7 +38,25 @@ class SupervisorService {
         take: 100, // Security/Performance: bound the query
       });
 
-      return employees;
+      return employees.map((emp) => {
+        const latestLoc = emp.employee_locations?.[0] || null;
+        return {
+          id: emp.id,
+          name: emp.name,
+          email: emp.email,
+          job_title: emp.job_title,
+          department: emp.department,
+          status: emp.status,
+          is_active: emp.is_active,
+          phone_number: emp.phone_number,
+          date_of_birth: emp.date_of_birth,
+          latest_location: latestLoc,
+          latitude: latestLoc?.latitude ?? null,
+          longitude: latestLoc?.longitude ?? null,
+          last_ping_at: latestLoc?.recordedAt ?? null,
+          location_source: latestLoc?.source ?? null,
+        };
+      });
     } catch (error) {
       throw new Error(`Failed to fetch employees: ${error.message}`);
     }

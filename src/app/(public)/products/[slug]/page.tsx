@@ -249,6 +249,55 @@ export default async function ProductPage({ params }: ProductPageProps) {
           ])}
         </Script>
       )}
+      {slug === "obcrew" && (
+        <Script
+          id="obcrew-schema"
+          type="application/ld+json"
+          strategy="afterInteractive"
+        >
+          {JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "Product",
+              name: "OBCREW",
+              description:
+                "Workforce and operations enablement platform connecting drivers, mechanics, and automotive service professionals behind the OBPARK ecosystem.",
+              image: [
+                "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fobpark-hero.65e28982.webp&w=1920&q=75",
+                "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fobpark_1.db8370e2.webp&w=1200&q=75",
+              ],
+              brand: {
+                "@type": "Brand",
+                name: "Obrive Industries",
+              },
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: "https://obrive.com",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Products",
+                  item: "https://obrive.com/products",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: "OBCREW",
+                  item: `https://obrive.com/products/${slug}`,
+                },
+              ],
+            },
+          ])}
+        </Script>
+      )}
       <ProductTemplate {...productData} />
     </>
   );

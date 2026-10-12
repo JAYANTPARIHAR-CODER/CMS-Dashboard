@@ -2,19 +2,15 @@ const { z } = require("zod");
 
 const UpdateProfileSchema = z
   .object({
-    fullName: z.string().min(1),
-    email: z.string().email(),
-    department: z.string(),
-    jobTitle: z.string(),
-    phoneNumber: z
-      .string()
-      .regex(/^[+]?[\d\s\-()]+$/, { message: "Invalid phone number format" })
-      .optional()
-      .or(z.literal("")),
+    fullName: z.string().optional().or(z.literal("")),
+    email: z.string().email().optional().or(z.literal("")),
+    department: z.string().optional().or(z.literal("")),
+    jobTitle: z.string().optional().or(z.literal("")),
+    phoneNumber: z.string().optional().or(z.literal("")),
     joinDate: z.string().optional().or(z.literal("")),
     biography: z.string().optional().or(z.literal("")),
-    avatar: z.string().optional(),
-    avatar_url: z.string().optional(),
+    avatar: z.string().optional().or(z.literal("")),
+    avatar_url: z.string().optional().or(z.literal("")),
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {

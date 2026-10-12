@@ -35,16 +35,33 @@ class ProfileService {
     return prisma.users.update({
       where: { id: userId },
       data: {
-        name: data.fullName ?? existing.name,
-        email: data.email ?? existing.email,
-        department: data.department ?? existing.department,
-        job_title: data.jobTitle ?? existing.job_title,
+        name:
+          data.fullName && String(data.fullName).trim()
+            ? String(data.fullName).trim()
+            : existing.name,
+        email:
+          data.email && String(data.email).trim()
+            ? String(data.email).trim()
+            : existing.email,
+        department:
+          data.department !== undefined &&
+          data.department !== null &&
+          String(data.department).trim() !== ""
+            ? data.department
+            : existing.department,
+        job_title:
+          data.jobTitle !== undefined &&
+          data.jobTitle !== null &&
+          String(data.jobTitle).trim() !== ""
+            ? data.jobTitle
+            : existing.job_title,
         phone_number: formattedPhoneNumber,
         join_date:
           data.joinDate && !Number.isNaN(new Date(data.joinDate).getTime())
             ? new Date(data.joinDate)
             : existing.join_date,
-        biography: data.biography ?? existing.biography,
+        biography:
+          data.biography !== undefined ? data.biography : existing.biography,
         // ponytail: store base64/url directly in db, move to s3 when db size matters
         avatar_url: data.avatar_url ?? data.avatar ?? existing.avatar_url,
       },

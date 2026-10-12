@@ -86,18 +86,34 @@ export function useDashboardData(userRole: UserRole) {
 
       console.log("Fetching data for role:", userRole);
 
+      const projectsEndpoint =
+        userRole === "supervisor"
+          ? "/projects"
+          : userRole === "client"
+            ? "/projects/client/projects"
+            : "/projects/user/projects";
+
       const [projectsRes, eventsRes, usersRes, meRes, calendarRes] =
         await Promise.all(
-          userRole === "supervisor"
+          userRole === "client"
             ? [
-                apiFetch("/projects", { method: "GET" }),
-                apiFetch("/events/nearest", { method: "GET" }),
-                apiFetch("/auth/users", { method: "GET" }),
+                apiFetch(projectsEndpoint, { method: "GET" }),
+                Promise.resolve({
+                  ok: true,
+                  json: async () => ({ success: true, data: [] }),
+                } as unknown as Response),
+                Promise.resolve({
+                  ok: true,
+                  json: async () => ({ success: true, data: [] }),
+                } as unknown as Response),
                 apiFetch("/auth/me", { method: "GET" }),
-                apiFetch("/calendar/tasks", { method: "GET" }),
+                Promise.resolve({
+                  ok: true,
+                  json: async () => ({ success: true, data: [] }),
+                } as unknown as Response),
               ]
             : [
-                apiFetch("/projects/user/projects", { method: "GET" }),
+                apiFetch(projectsEndpoint, { method: "GET" }),
                 apiFetch("/events/nearest", { method: "GET" }),
                 apiFetch("/auth/users", { method: "GET" }),
                 apiFetch("/auth/me", { method: "GET" }),

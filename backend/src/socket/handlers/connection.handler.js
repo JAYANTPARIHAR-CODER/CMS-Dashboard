@@ -15,6 +15,12 @@ exports.registerConnectionHandler = (io, socket) => {
   // Join personal room for notifications
   socket.join(`user:${socket.user.id}`);
 
+  // Join supervisors room if user is supervisor, admin, or hr
+  const role = String(socket.user?.role || "").toLowerCase();
+  if (role === "supervisor" || role === "admin" || role === "hr") {
+    socket.join("supervisors");
+  }
+
   registerPresenceHandler(io, socket);
   registerMessageHandler(io, socket);
   registerTypingHandler(io, socket);

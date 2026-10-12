@@ -8,8 +8,15 @@ const {
 } = require("../../utils/jwt");
 
 // Employee / HR / Admin / Supervisor login
-exports.loginUser = async ({ email, password, ip, userAgent }) => {
-  //ip and userAgent are optional parameters for logging purposes
+exports.loginUser = async ({
+  email,
+  password,
+  ip,
+  userAgent,
+  latitude,
+  longitude,
+  accuracy,
+}) => {
   // Use raw query to find user by email
   const result = await prisma.$queryRaw`
     SELECT id, userid, email, name, role, password, status, is_active
@@ -54,6 +61,53 @@ exports.loginUser = async ({ email, password, ip, userAgent }) => {
     console.log("Login log not recorded - table might not exist");
   }
 
+  // Record login location if provided
+  let recordedLocation = null;
+  if (
+    latitude !== undefined &&
+    latitude !== null &&
+    longitude !== undefined &&
+    longitude !== null
+  ) {
+    try {
+      recordedLocation = await prisma.employee_locations.create({
+        data: {
+          userId: user.id,
+          latitude: Number(latitude),
+          longitude: Number(longitude),
+          accuracy: accuracy ? Number(accuracy) : null,
+          source: "login",
+        },
+      });
+    } catch (locErr) {
+      console.log("Login location could not be recorded:", locErr.message);
+    }
+  }
+
+  // Real-time notification to supervisor(s) via Socket.io
+  try {
+    const { getIO } = require("../../socket");
+    const io = getIO();
+    if (io) {
+      const locationAlertPayload = {
+        employeeId: user.id,
+        employeeName: user.name,
+        email: user.email,
+        role: user.role,
+        latitude: latitude ? Number(latitude) : null,
+        longitude: longitude ? Number(longitude) : null,
+        accuracy: accuracy ? Number(accuracy) : null,
+        ipAddress: ip || null,
+        loginTime: new Date(),
+      };
+      io.to("supervisors").emit("employee_login_location", locationAlertPayload);
+      io.emit("employee_login_location", locationAlertPayload);
+    }
+  } catch (socketErr) {
+    // Socket server might not be running or initialized yet in some environments
+    console.log("Supervisor socket notification skipped:", socketErr.message);
+  }
+
   const payload = { id: user.id, role: user.role, logId: log?.id };
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken({ id: user.id });
@@ -62,6 +116,7 @@ exports.loginUser = async ({ email, password, ip, userAgent }) => {
     accessToken,
     refreshToken,
     logId: log?.id,
+    location: recordedLocation,
     user: {
       id: user.id,
       userid: user.userid,
@@ -72,7 +127,7 @@ exports.loginUser = async ({ email, password, ip, userAgent }) => {
   };
 };
 
-exports.loginClient = async ({ clientId, password }) => {
+exports.loginClient = async ({ clientId, password, ip, userAgent }) => {
   const result = await prisma.$queryRaw`
     SELECT id, userid, email, name, role, password, status 
     FROM users 
@@ -92,16 +147,41 @@ exports.loginClient = async ({ clientId, password }) => {
     throw { status: 401, message: "Invalid client credentials" };
   }
 
-  const payload = { id: client.id, role: "client", clientId: client.userid };
+  // Log client login to login_logs
+  let log = null;
+  try {
+    const logResult = await prisma.login_logs.create({
+      data: {
+        userId: client.id,
+        ipAddress: ip,
+        userAgent: userAgent,
+        loginTime: new Date(),
+      },
+    });
+    log = logResult;
+  } catch (_err) {
+    console.log("Client login log not recorded");
+  }
+
+  const payload = {
+    id: client.id,
+    role: "client",
+    clientId: client.userid,
+    logId: log?.id,
+  };
   const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken({ id: client.id });
 
   return {
     accessToken,
+    refreshToken,
+    logId: log?.id,
     client: {
       id: client.id,
       clientId: client.userid,
       name: client.name,
       email: client.email,
+      role: "client",
     },
   };
 };
@@ -109,30 +189,36 @@ exports.loginClient = async ({ clientId, password }) => {
 // Logout
 exports.logout = async ({ userId, logId }) => {
   try {
-    const log = await prisma.login_logs.findFirst({
-      where: {
-        userId,
-        id: logId,
-        logoutTime: null,
-      },
-    });
+    if (logId) {
+      const log = await prisma.login_logs.findFirst({
+        where: {
+          userId,
+          id: logId,
+          logoutTime: null,
+        },
+      });
 
-    if (!log) throw { status: 404, message: "Active session not found" };
+      if (log) {
+        const logoutTime = new Date();
+        const sessionDuration = Math.floor(
+          (logoutTime - log.loginTime) / 1000,
+        );
 
-    const logoutTime = new Date();
-    const sessionDuration = Math.floor((logoutTime - log.loginTime) / 1000);
+        await prisma.login_logs.update({
+          where: { id: logId },
+          data: {
+            logoutTime,
+            sessionDuration,
+          },
+        });
 
-    await prisma.login_logs.update({
-      where: { id: logId },
-      data: {
-        logoutTime,
-        sessionDuration,
-      },
-    });
+        return { sessionDuration, message: "Logged out successfully" };
+      }
+    }
 
-    return { sessionDuration, message: "Logged out successfully" };
+    return { sessionDuration: 0, message: "Logged out successfully" };
   } catch (_err) {
-    throw { status: 404, message: "Active session not found" };
+    return { sessionDuration: 0, message: "Logged out successfully" };
   }
 };
 

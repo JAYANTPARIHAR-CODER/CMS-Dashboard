@@ -1,4 +1,5 @@
 "use client";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import FONTS from "@/assets/fonts";
@@ -11,44 +12,43 @@ import { apiFetch } from "@/lib/api";
 
 export default function ClientLogin() {
   const [loading, setLoading] = React.useState(false);
-  const [clientId, setClientId] = React.useState(""); //client email can be considerd as clientId for login
+  const [clientId, setClientId] = React.useState("");
   const router = useRouter();
   const [showToast, setShowToast] = React.useState(false);
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState("");
 
-  const handleLogin = async () => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     try {
       setLoading(true);
       setError("");
 
-      // Add validation before sending
-      // if (!clientId.trim()) {
-      //   setError("Please enter your Client ID");
-      //   setLoading(false);
-      //   return;
-      // }
+      const cleanClientId = clientId.trim();
+      const cleanPassword = password.trim();
 
-      // if (!password.trim()) {
-      //   setError("Please enter your password");
-      //   setLoading(false);
-      //   return;
-      // }
+      if (!cleanClientId) {
+        setError("Please enter your Client ID or Email");
+        setLoading(false);
+        return;
+      }
 
-      console.log("Sending:", { clientId, password });
+      if (!cleanPassword) {
+        setError("Please enter your password");
+        setLoading(false);
+        return;
+      }
 
       const res = await apiFetch("/auth/client/login", {
         method: "POST",
         body: JSON.stringify({
-          clientId: clientId.trim(),
-          password: password.trim(),
-          // clientId,
-          // password,
+          clientId: cleanClientId,
+          password: cleanPassword,
         }),
       });
 
       const data = await res.json().catch(() => null);
-      console.log("Response:", data);
 
       if (!res.ok) {
         throw new Error(
@@ -59,10 +59,15 @@ export default function ClientLogin() {
 
       if (data?.data?.accessToken) {
         localStorage.setItem("token", data.data.accessToken);
+        localStorage.setItem("accessToken", data.data.accessToken);
       }
 
       if (data?.data?.client) {
-        localStorage.setItem("user", JSON.stringify(data.data.client));
+        const clientUser = {
+          ...data.data.client,
+          role: "client",
+        };
+        localStorage.setItem("user", JSON.stringify(clientUser));
         router.push("/dashboard/client");
       }
 
@@ -112,13 +117,13 @@ export default function ClientLogin() {
         </div>
 
         <div className="w-full max-w-sm">
-          <form className="flex flex-col gap-4">
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <div>
               <Label htmlFor="clientId">Unique Client Id</Label>
               <Input
                 type="text"
                 id="clientId"
-                placeholder="Type your client Id "
+                placeholder="Type your client Id"
                 className="border mt-2 py-6 border-primary outline-none"
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
@@ -127,21 +132,31 @@ export default function ClientLogin() {
 
             <div>
               <Label htmlFor="password">Password</Label>
-              <Input
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                type="password"
-                id="password"
-                placeholder="Type your Password"
-                className="border mt-2 py-6 border-primary outline-none"
-              />
+              <div className="relative mt-2">
+                <Input
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  placeholder="Type your Password"
+                  className="border py-6 pe-12 border-primary outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute end-4 top-1/2 -translate-y-1/2 text-primary/70 hover:text-primary transition-colors focus:outline-none"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
             </div>
 
             <Button
               size="lg"
-              type="button"
+              type="submit"
+              disabled={loading}
               className="cursor-pointer uppercase mt-6 w-fit text-accent text-xs px-10"
-              onClick={handleLogin}
             >
               {loading ? "Logging in..." : "Log-in"}
             </Button>
