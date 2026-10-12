@@ -36,29 +36,37 @@ const EXCHANGE_RATES: Record<string, number> = {
 };
 
 export default function PricingSection() {
-  const { countryConfig } = useCountry();
-  const userCurrency = countryConfig?.currency || "USD";
-  const userSymbol = countryConfig?.currencySymbol || "$";
-  const hasLocalCurrency = userCurrency !== "USD" && userCurrency !== "INR"; // If it's INR, we treat it separately if needed, but wait, India is redirected. Let's just say != "USD"
+  const { country, countryConfig } = useCountry();
+  const userCurrency = countryConfig?.currency || "INR";
+  const userSymbol = countryConfig?.currencySymbol || "₹";
+  const isOtherLocalCurrency = userCurrency !== "USD" && userCurrency !== "INR";
 
-  const [showUSD, setShowUSD] = useState(!hasLocalCurrency);
+  const [activeCurrency, setActiveCurrency] = useState<string>("INR");
   const [hoveredPackageId, setHoveredPackageId] = useState<string | null>(null);
 
   useEffect(() => {
-    setShowUSD(userCurrency === "USD");
-  }, [userCurrency]);
-
-  const formatCurrency = (pkg: any, useUSD: boolean) => {
-    if (useUSD) {
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }).format(pkg.priceUSD);
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("obrive_preferred_currency");
+      if (saved && (saved === "INR" || saved === "USD" || saved === userCurrency)) {
+        setActiveCurrency(saved);
+        return;
+      }
     }
+    // Default to INR, or if country is non-US and has local currency, userCurrency
+    if (countryConfig?.currency === "INR" || country === "in") {
+      setActiveCurrency("INR");
+    }
+  }, [country, countryConfig, userCurrency]);
 
-    // If it's INR, use the hardcoded INR price.
-    if (userCurrency === "INR") {
+  const handleCurrencyChange = (curr: string) => {
+    setActiveCurrency(curr);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("obrive_preferred_currency", curr);
+    }
+  };
+
+  const formatCurrency = (pkg: (typeof PRICING_STREAMS)[0]["packages"][0], curr: string) => {
+    if (curr === "INR") {
       return new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
@@ -66,23 +74,33 @@ export default function PricingSection() {
       }).format(pkg.priceINR);
     }
 
-    // Otherwise calculate dynamically from USD
-    const rate = EXCHANGE_RATES[userCurrency] || 1;
+    if (curr === "USD") {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(pkg.priceUSD);
+    }
+
+    // Dynamic exchange rate from USD for other international currencies
+    const rate = EXCHANGE_RATES[curr] || 1;
     const localValue = pkg.priceUSD * rate;
 
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: userCurrency,
+      currency: curr,
       maximumFractionDigits: 0,
     }).format(localValue);
   };
 
-  const formatUSD = (value: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(value);
+  const getSecondaryPrice = (
+    pkg: (typeof PRICING_STREAMS)[0]["packages"][0],
+    curr: string,
+  ) => {
+    if (curr === "INR") {
+      return `≈ ${formatCurrency(pkg, "USD")}`;
+    }
+    return `≈ ${formatCurrency(pkg, "INR")}`;
   };
 
   return (
@@ -106,25 +124,40 @@ export default function PricingSection() {
             </div>
             <div className="flex bg-primary/5 p-1 rounded-full border border-primary/10">
               <button
-                onClick={() => setShowUSD(false)}
+                type="button"
+                onClick={() => handleCurrencyChange("INR")}
                 className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
-                  !showUSD
+                  activeCurrency === "INR"
                     ? "bg-primary text-white shadow-md"
                     : "text-primary/60 hover:text-primary"
                 }`}
               >
-                {userCurrency} {userSymbol}
+                INR ₹
               </button>
               <button
-                onClick={() => setShowUSD(true)}
+                type="button"
+                onClick={() => handleCurrencyChange("USD")}
                 className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
-                  showUSD
+                  activeCurrency === "USD"
                     ? "bg-primary text-white shadow-md"
                     : "text-primary/60 hover:text-primary"
                 }`}
               >
                 <Translate text="USD $" />
               </button>
+              {isOtherLocalCurrency && (
+                <button
+                  type="button"
+                  onClick={() => handleCurrencyChange(userCurrency)}
+                  className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
+                    activeCurrency === userCurrency
+                      ? "bg-primary text-white shadow-md"
+                      : "text-primary/60 hover:text-primary"
+                  }`}
+                >
+                  {userCurrency} {userSymbol}
+                </button>
+              )}
             </div>
           </div>
 
@@ -205,7 +238,7 @@ export default function PricingSection() {
                             suppressHydrationWarning
                             className={`${FONTS.microgrammaBold.className} text-primary text-3xl`}
                           >
-                            {formatCurrency(pkg, showUSD)}
+                            {formatCurrency(pkg, activeCurrency)}
                             {pkg.isMonthly && (
                               <span className="text-base text-primary/50 font-sans ms-1">
                                 /mo
@@ -216,7 +249,7 @@ export default function PricingSection() {
                             suppressHydrationWarning
                             className="text-primary/50 text-xs mt-1"
                           >
-                            ≈ {formatCurrency(pkg, !showUSD)}
+                            {getSecondaryPrice(pkg, activeCurrency)}
                             {pkg.isMonthly && "/mo"}
                           </div>
                         </div>
@@ -239,7 +272,7 @@ export default function PricingSection() {
 
                         <div className="mt-auto flex justify-center w-full">
                           <AnimatedButton
-                            href={`/checkout?service=${pkg.id}`}
+                            href={`/checkout?service=${pkg.id}&currency=${activeCurrency}`}
                             variant={
                               pkg.isRecommended ||
                               pkg.isPopular ||

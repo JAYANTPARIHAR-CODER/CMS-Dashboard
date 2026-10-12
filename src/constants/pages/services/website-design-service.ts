@@ -57,7 +57,58 @@ export const WEBSITE_DESIGN_SERVICE_KEY_BENEFITS = [
 ];
 
 export const WEBSITE_DESIGN_SERVICE_SIDEBAR_LINKS = [
-  { id: "our-services", label: "Our Services" },
+  {
+    id: "enterprise-integration",
+    label: "Enterprise Integration",
+  },
+  {
+    id: "corporate-website-design",
+    label: "Corporate Website Design",
+  },
+  {
+    id: "ui-ux-website-design",
+    label: "UI/UX Website Design",
+  },
+  {
+    id: "ai-ready-website-design",
+    label: "AI-Ready Website Design",
+  },
+  {
+    id: "website-redesign-digital-transformation",
+    label: "Website Redesign & Digital Transformation",
+  },
+  {
+    id: "ecommerce-website-design",
+    label: "eCommerce Website Design",
+  },
+  {
+    id: "landing-page-campaign-design",
+    label: "Landing Page & Campaign Design",
+  },
+  {
+    id: "web-portal-customer-experience-design",
+    label: "Web Portal & Customer Experience Design",
+  },
+  {
+    id: "3d-motion-interactive-web-design",
+    label: "3D, Motion & Interactive Web Design",
+  },
+  {
+    id: "ai-powered-website-experiences",
+    label: "AI-Powered Website Experiences",
+  },
+  {
+    id: "seo-aeo-geo-experience-design",
+    label: "SEO, AEO & GEO Experience Design",
+  },
+  {
+    id: "website-design-systems-brand-experience",
+    label: "Website Design Systems & Brand Experience",
+  },
+  {
+    id: "website-analytics-continuous-optimization",
+    label: "Website Analytics & Continuous Optimization",
+  },
   {
     id: "global-website-design-delivery",
     label: "Global Website Design Delivery",
@@ -78,193 +129,235 @@ export const WEBSITE_DESIGN_SERVICE_SIDEBAR_LINKS = [
 
 export const WEBSITE_DESIGN_SERVICE_SERVICE_SECTIONS = [
   {
-    id: "our-services",
-    title: "Our Services",
+    id: "enterprise-integration",
+    title: "Enterprise Integration",
     subtitle: "",
-    description: "",
+    description:
+      "Web experiences can connect with CMS platforms, CRM, ERP, commerce systems, analytics, marketing automation, APIs, customer portals, AI services and other business systems as required.",
     label: "",
     items: [],
-    subSections: [
-      {
-        title: "Enterprise Integration",
-        description:
-          "Web experiences can connect with CMS platforms, CRM, ERP, commerce systems, analytics, marketing automation, APIs, customer portals, AI services and other business systems as required.",
-      },
-      {
-        title: "Corporate Website Design",
-        description:
-          "Create a credible, modern digital presence that clearly communicates your organization, capabilities, differentiation, proof and next action.",
-        items: [
-          "Corporate websites",
-          "Company websites",
-          "Enterprise websites",
-          "Investor and stakeholder pages",
-          "Leadership and company profiles",
-          "Global/localized websites",
-          "Reputation and trust experiences",
-        ],
-      },
-      {
-        title: "UI/UX Website Design",
-        description:
-          "Design intuitive interfaces that reduce friction and help users find information, understand value and complete important actions.",
-        items: [
-          "Information architecture",
-          "Wireframes",
-          "Responsive UI systems",
-          "Navigation design",
-          "Conversion journeys",
-          "Design systems",
-          "Accessibility-aware interfaces",
-          "Interaction design",
-          "Usability validation",
-        ],
-      },
-      {
-        title: "AI-Ready Website Design",
-        description:
-          "Design websites for a world where users discover information through Google, AI assistants, answer engines and conversational interfaces.",
-        items: [
-          "Answer-first content structures",
-          "Entity-led information architecture",
-          "FAQ and knowledge patterns",
-          "Structured content layouts",
-          "AI-assisted discovery journeys",
-          "Conversational entry points",
-          "Machine-readable content strategy",
-          "Human + AI discovery experiences",
-        ],
-      },
-      {
-        title: "Website Redesign & Digital Transformation",
-        description:
-          "Modernize outdated websites without losing valuable content, search equity or brand recognition. Rebuild the experience around current user expectations and business priorities.",
-        items: [
-          "UX audit",
-          "Information architecture redesign",
-          "Visual redesign",
-          "Content restructuring",
-          "Migration planning",
-          "Responsive modernization",
-          "Conversion optimization",
-          "Technical handoff",
-        ],
-      },
-      {
-        title: "eCommerce Website Design",
-        description:
-          "Design product discovery and commerce journeys that make browsing, comparison, confidence and checkout easier.",
-        items: [
-          "Storefront design",
-          "Product detail pages",
-          "Category experiences",
-          "Search and filtering",
-          "Product comparison",
-          "Cart and checkout UX",
-          "Personalized discovery",
-          "Commerce integrations",
-        ],
-      },
-      {
-        title: "Landing Page & Campaign Design",
-        description:
-          "Build focused digital experiences for launches, campaigns, lead generation, events, products and high-intent traffic.",
-        items: [
-          "Campaign landing pages",
-          "Lead-generation pages",
-          "Product launches",
-          "Event pages",
-          "Paid-traffic landing experiences",
-          "A/B-test-ready variants",
-          "Interactive storytelling",
-        ],
-      },
-      {
-        title: "Web Portal & Customer Experience Design",
-        description:
-          "Design authenticated or self-service web experiences that organize complex information and workflows.",
-        items: [
-          "Customer portals",
-          "Partner portals",
-          "Employee portals",
-          "Service dashboards",
-          "Knowledge centers",
-          "Account experiences",
-          "Self-service journeys",
-        ],
-      },
-      {
-        title: "3D, Motion & Interactive Web Design",
-        description:
-          "Use motion, 3D and interactive storytelling where they improve understanding or engagement without compromising usability or performance.",
-        items: [
-          "3D product experiences",
-          "Motion systems",
-          "Scroll storytelling",
-          "Interactive product views",
-          "Micro-interactions",
-          "WebGL experiences",
-          "Immersive landing pages",
-        ],
-      },
-      {
-        title: "AI-Powered Website Experiences",
-        description:
-          "Design interfaces that can connect users with AI assistants, recommendation systems, knowledge retrieval or workflow automation where the use case supports it.",
-        items: [
-          "AI assistants",
-          "Conversational interfaces",
-          "AI search",
-          "Knowledge retrieval",
-          "Recommendation experiences",
-          "Personalized content",
-          "AI lead qualification",
-          "Workflow automation interfaces",
-        ],
-      },
-      {
-        title: "SEO, AEO & GEO Experience Design",
-        description:
-          "Design pages so information is clear for people and structured for modern discovery across search engines, answer engines and generative interfaces.",
-        items: [
-          "Search-intent architecture",
-          "Answer-first sections",
-          "FAQ design",
-          "Topic clusters",
-          "Internal-linking UX",
-          "Entity and service structure",
-          "Snippet-friendly layouts",
-          "Content discoverability",
-        ],
-      },
-      {
-        title: "Website Design Systems & Brand Experience",
-        description:
-          "Create reusable visual and interaction systems that keep large websites consistent while allowing teams to scale content and pages.",
-        items: [
-          "Design systems",
-          "Component libraries",
-          "Typography systems",
-          "Spacing and layout rules",
-          "Reusable sections",
-          "Brand governance",
-          "Multi-page consistency",
-          "Developer-ready specifications",
-        ],
-      },
-      {
-        title: "Website Analytics & Continuous Optimization",
-        description:
-          "Design the website as an evolving product, using measurable user behavior and business outcomes to guide improvements.",
-        items: [
-          "Conversion tracking plans",
-          "Engagement analysis",
-          "Funnel thinking",
-          "Experiment-ready layouts",
-          "Content performance reviews",
-          "UX improvement roadmaps",
-        ],
-      },
+    footer: "",
+  },
+  {
+    id: "corporate-website-design",
+    title: "Corporate Website Design",
+    subtitle: "",
+    description:
+      "Create a credible, modern digital presence that clearly communicates your organization, capabilities, differentiation, proof and next action.",
+    label: "",
+    items: [
+      "Corporate websites",
+      "Company websites",
+      "Enterprise websites",
+      "Investor and stakeholder pages",
+      "Leadership and company profiles",
+      "Global/localized websites",
+      "Reputation and trust experiences",
+    ],
+    footer: "",
+  },
+  {
+    id: "ui-ux-website-design",
+    title: "UI/UX Website Design",
+    subtitle: "",
+    description:
+      "Design intuitive interfaces that reduce friction and help users find information, understand value and complete important actions.",
+    label: "",
+    items: [
+      "Information architecture",
+      "Wireframes",
+      "Responsive UI systems",
+      "Navigation design",
+      "Conversion journeys",
+      "Design systems",
+      "Accessibility-aware interfaces",
+      "Interaction design",
+      "Usability validation",
+    ],
+    footer: "",
+  },
+  {
+    id: "ai-ready-website-design",
+    title: "AI-Ready Website Design",
+    subtitle: "",
+    description:
+      "Design websites for a world where users discover information through Google, AI assistants, answer engines and conversational interfaces.",
+    label: "",
+    items: [
+      "Answer-first content structures",
+      "Entity-led information architecture",
+      "FAQ and knowledge patterns",
+      "Structured content layouts",
+      "AI-assisted discovery journeys",
+      "Conversational entry points",
+      "Machine-readable content strategy",
+      "Human + AI discovery experiences",
+    ],
+    footer: "",
+  },
+  {
+    id: "website-redesign-digital-transformation",
+    title: "Website Redesign & Digital Transformation",
+    subtitle: "",
+    description:
+      "Modernize outdated websites without losing valuable content, search equity or brand recognition. Rebuild the experience around current user expectations and business priorities.",
+    label: "",
+    items: [
+      "UX audit",
+      "Information architecture redesign",
+      "Visual redesign",
+      "Content restructuring",
+      "Migration planning",
+      "Responsive modernization",
+      "Conversion optimization",
+      "Technical handoff",
+    ],
+    footer: "",
+  },
+  {
+    id: "ecommerce-website-design",
+    title: "eCommerce Website Design",
+    subtitle: "",
+    description:
+      "Design product discovery and commerce journeys that make browsing, comparison, confidence and checkout easier.",
+    label: "",
+    items: [
+      "Storefront design",
+      "Product detail pages",
+      "Category experiences",
+      "Search and filtering",
+      "Product comparison",
+      "Cart and checkout UX",
+      "Personalized discovery",
+      "Commerce integrations",
+    ],
+    footer: "",
+  },
+  {
+    id: "landing-page-campaign-design",
+    title: "Landing Page & Campaign Design",
+    subtitle: "",
+    description:
+      "Build focused digital experiences for launches, campaigns, lead generation, events, products and high-intent traffic.",
+    label: "",
+    items: [
+      "Campaign landing pages",
+      "Lead-generation pages",
+      "Product launches",
+      "Event pages",
+      "Paid-traffic landing experiences",
+      "A/B-test-ready variants",
+      "Interactive storytelling",
+    ],
+    footer: "",
+  },
+  {
+    id: "web-portal-customer-experience-design",
+    title: "Web Portal & Customer Experience Design",
+    subtitle: "",
+    description:
+      "Design authenticated or self-service web experiences that organize complex information and workflows.",
+    label: "",
+    items: [
+      "Customer portals",
+      "Partner portals",
+      "Employee portals",
+      "Service dashboards",
+      "Knowledge centers",
+      "Account experiences",
+      "Self-service journeys",
+    ],
+    footer: "",
+  },
+  {
+    id: "3d-motion-interactive-web-design",
+    title: "3D, Motion & Interactive Web Design",
+    subtitle: "",
+    description:
+      "Use motion, 3D and interactive storytelling where they improve understanding or engagement without compromising usability or performance.",
+    label: "",
+    items: [
+      "3D product experiences",
+      "Motion systems",
+      "Scroll storytelling",
+      "Interactive product views",
+      "Micro-interactions",
+      "WebGL experiences",
+      "Immersive landing pages",
+    ],
+    footer: "",
+  },
+  {
+    id: "ai-powered-website-experiences",
+    title: "AI-Powered Website Experiences",
+    subtitle: "",
+    description:
+      "Design interfaces that can connect users with AI assistants, recommendation systems, knowledge retrieval or workflow automation where the use case supports it.",
+    label: "",
+    items: [
+      "AI assistants",
+      "Conversational interfaces",
+      "AI search",
+      "Knowledge retrieval",
+      "Recommendation experiences",
+      "Personalized content",
+      "AI lead qualification",
+      "Workflow automation interfaces",
+    ],
+    footer: "",
+  },
+  {
+    id: "seo-aeo-geo-experience-design",
+    title: "SEO, AEO & GEO Experience Design",
+    subtitle: "",
+    description:
+      "Design pages so information is clear for people and structured for modern discovery across search engines, answer engines and generative interfaces.",
+    label: "",
+    items: [
+      "Search-intent architecture",
+      "Answer-first sections",
+      "FAQ design",
+      "Topic clusters",
+      "Internal-linking UX",
+      "Entity and service structure",
+      "Snippet-friendly layouts",
+      "Content discoverability",
+    ],
+    footer: "",
+  },
+  {
+    id: "website-design-systems-brand-experience",
+    title: "Website Design Systems & Brand Experience",
+    subtitle: "",
+    description:
+      "Create reusable visual and interaction systems that keep large websites consistent while allowing teams to scale content and pages.",
+    label: "",
+    items: [
+      "Design systems",
+      "Component libraries",
+      "Typography systems",
+      "Spacing and layout rules",
+      "Reusable sections",
+      "Brand governance",
+      "Multi-page consistency",
+      "Developer-ready specifications",
+    ],
+    footer: "",
+  },
+  {
+    id: "website-analytics-continuous-optimization",
+    title: "Website Analytics & Continuous Optimization",
+    subtitle: "",
+    description:
+      "Design the website as an evolving product, using measurable user behavior and business outcomes to guide improvements.",
+    label: "",
+    items: [
+      "Conversion tracking plans",
+      "Engagement analysis",
+      "Funnel thinking",
+      "Experiment-ready layouts",
+      "Content performance reviews",
+      "UX improvement roadmaps",
     ],
     footer: "",
   },

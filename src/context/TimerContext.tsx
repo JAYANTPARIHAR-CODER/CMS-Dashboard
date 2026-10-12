@@ -50,14 +50,17 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     return () => {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = null;
       }
 
       if (heartbeatIntervalRef.current) {
         clearInterval(heartbeatIntervalRef.current);
+        heartbeatIntervalRef.current = null;
       }
 
       if (sessionRefreshRef.current) {
         clearInterval(sessionRefreshRef.current);
+        sessionRefreshRef.current = null;
       }
     };
   }, []);
@@ -70,51 +73,119 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     try {
       setLoading(true);
 
+      if (typeof window === "undefined") {
+        setLoading(false);
+        return;
+      }
+
+      // Check if user is logged in
+      const token =
+        localStorage.getItem("token") || localStorage.getItem("accessToken");
+      if (!token) {
+        setSession(null);
+        setLoading(false);
+        return;
+      }
+
+      // Check user role from localStorage if available
+      try {
+        const userStr = localStorage.getItem("user");
+        if (userStr) {
+          const userObj = JSON.parse(userStr);
+          // Only employees track work sessions with timer
+          if (userObj?.role && userObj.role !== "employee") {
+            setSession(null);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // Non-fatal, continue
+      }
+
+      // If user is on a client route, skip timer initialization
+      if (
+        window.location.pathname.startsWith("/client") ||
+        window.location.pathname.includes("/dashboard/client")
+      ) {
+        setSession(null);
+        setLoading(false);
+        return;
+      }
+
       // --------------------------------------------
-      // FIRST TRY FETCH EXISTING SESSION
+      // FIRST TRY FETCH EXISTING SESSION FOR TODAY
       // --------------------------------------------
 
-      let sessionData = null;
+      let sessionData: SessionData | null = null;
+      let shouldInitNewSession = false;
 
       try {
         const existingResponse = await apiFetch("/work-sessions/current");
 
         if (existingResponse.ok) {
-          const existingJson = await existingResponse.json();
-          sessionData = existingJson.data;
+          const existingJson = await existingResponse.json().catch(() => null);
+          if (existingJson?.data) {
+            sessionData = existingJson.data;
+          } else {
+            // 200 OK with null data means no session exists yet for today
+            shouldInitNewSession = true;
+          }
+        } else if (
+          existingResponse.status === 401 ||
+          existingResponse.status === 403
+        ) {
+          // Authentication error; do not attempt to initialize new session
+          setSession(null);
+          setLoading(false);
+          return;
+        } else if (existingResponse.status === 404) {
+          shouldInitNewSession = true;
         }
-        // If 401 or any error, just continue to create new session
-      } catch (_err) {
-        console.log("Continuing to create new session...");
+      } catch (err) {
+        console.warn("Could not fetch current work session:", err);
+        setSession(null);
+        setLoading(false);
+        return;
       }
 
       // --------------------------------------------
       // CREATE ONLY IF NONE EXISTS
       // --------------------------------------------
 
-      if (!sessionData) {
-        const response = await apiFetch("/work-sessions/init", {
-          method: "POST",
-        });
+      if (!sessionData && shouldInitNewSession) {
+        try {
+          const response = await apiFetch("/work-sessions/init", {
+            method: "POST",
+          });
 
-        const json = await response.json();
-
-        console.log("INIT SESSION RESPONSE:", json);
-
-        sessionData = json.data;
+          if (response.ok) {
+            const json = await response.json().catch(() => null);
+            if (json?.data) {
+              sessionData = json.data;
+            }
+          } else {
+            console.warn("Work session init returned status:", response.status);
+          }
+        } catch (initErr) {
+          console.warn("Could not initialize new work session:", initErr);
+        }
       }
 
       // --------------------------------------------
-      // STORE SESSION
+      // STORE SESSION & START HEARTBEAT / REFRESH
       // --------------------------------------------
 
-      setSession(sessionData);
-
-      startHeartbeat(sessionData.id);
-
-      startSessionRefresh();
+      if (sessionData && typeof sessionData.id === "number") {
+        setSession(sessionData);
+        startHeartbeat(sessionData.id);
+        startSessionRefresh();
+      } else {
+        setSession(null);
+      }
     } catch (err) {
       console.error("❌ Timer initialization failed:", err);
+      setSession(null);
     } finally {
       setLoading(false);
     }
@@ -125,10 +196,14 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   // ===================================================
 
   useEffect(() => {
-    if (!session) return;
+    if (!session) {
+      setDisplaySeconds(0);
+      return;
+    }
 
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
     }
 
     const updateTimer = () => {
@@ -136,10 +211,8 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
 
       if (session.status === "active" && session.startedAt) {
         const startedAtMs = new Date(session.startedAt).getTime();
-
         const elapsed = Math.floor((Date.now() - startedAtMs) / 1000);
-
-        total += elapsed;
+        total += Math.max(0, elapsed);
       }
 
       setDisplaySeconds(total);
@@ -154,6 +227,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     return () => {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = null;
       }
     };
   }, [session]);
@@ -165,6 +239,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   function startHeartbeat(sessionId: number) {
     if (heartbeatIntervalRef.current) {
       clearInterval(heartbeatIntervalRef.current);
+      heartbeatIntervalRef.current = null;
     }
 
     // Every 30 seconds - aggressive enough to prove life
@@ -177,21 +252,26 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
         });
 
         if (response.ok) {
-          const data = await response.json();
+          const data = await response.json().catch(() => null);
 
           // CRITICAL: Update session state from heartbeat
           // This syncs totalActiveDuration calculated by backend
-          if (data.data) {
+          if (data?.data) {
             setSession(data.data);
-
-            console.log(
-              "✅ Heartbeat synced. Duration:",
-              data.data.totalActiveDuration,
-            );
+          }
+        } else if (
+          response.status === 401 ||
+          response.status === 403 ||
+          response.status === 404
+        ) {
+          // Stop heartbeat on auth failure or dead session
+          if (heartbeatIntervalRef.current) {
+            clearInterval(heartbeatIntervalRef.current);
+            heartbeatIntervalRef.current = null;
           }
         }
       } catch (err) {
-        console.error("❌ Heartbeat failed:", err);
+        console.warn("Heartbeat skipped:", err);
       }
     }, 30 * 1000); // 30 seconds
   }
@@ -203,6 +283,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   function startSessionRefresh() {
     if (sessionRefreshRef.current) {
       clearInterval(sessionRefreshRef.current);
+      sessionRefreshRef.current = null;
     }
 
     // Every 3 minutes - refresh full session state
@@ -213,19 +294,22 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
           const response = await apiFetch("/work-sessions/current");
 
           if (response.ok) {
-            const data = await response.json();
+            const data = await response.json().catch(() => null);
 
-            if (data.data) {
+            if (data?.data) {
               setSession(data.data);
-
-              console.log(
-                "🔄 Session refreshed. Duration:",
-                data.data.totalActiveDuration,
-              );
+            }
+          } else if (
+            response.status === 401 ||
+            response.status === 403
+          ) {
+            if (sessionRefreshRef.current) {
+              clearInterval(sessionRefreshRef.current);
+              sessionRefreshRef.current = null;
             }
           }
         } catch (err) {
-          console.error("❌ Session refresh failed:", err);
+          console.warn("Session refresh skipped:", err);
         }
       },
       3 * 60 * 1000,

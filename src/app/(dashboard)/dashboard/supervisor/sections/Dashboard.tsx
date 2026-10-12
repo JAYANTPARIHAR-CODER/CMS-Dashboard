@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { motion } from "framer-motion";
+import { toast } from "react-hot-toast";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { useSocket } from "@/context/SocketContext";
 import { useDashboardData } from "../../useDashboardData";
@@ -13,7 +15,63 @@ const Dashboard = ({
 }) => {
   const { events, activities, user, workloadMembers, loading, refetch } =
     useDashboardData("supervisor");
-  const { onlineUsers } = useSocket();
+  const { socket, onlineUsers } = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleEmployeeLoginLocation = (data: {
+      employeeId: number;
+      employeeName: string;
+      employeeEmail: string;
+      role?: string;
+      latitude?: number | null;
+      longitude?: number | null;
+      accuracy?: number | null;
+      time?: string;
+    }) => {
+      refetch();
+      const hasCoords = data.latitude != null && data.longitude != null;
+      const mapUrl = hasCoords
+        ? `https://www.google.com/maps?q=${data.latitude},${data.longitude}`
+        : null;
+
+      toast(
+        (t) => (
+          <div className="flex flex-col gap-1 text-sm text-gray-800">
+            <span className="font-semibold text-gray-900">
+              📍 Employee Logged In
+            </span>
+            <span className="text-xs text-gray-700">
+              {data.employeeName || "Employee"} ({data.employeeEmail})
+            </span>
+            {hasCoords ? (
+              <a
+                href={mapUrl!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-emerald-700 underline hover:text-emerald-800 text-xs mt-0.5"
+                onClick={() => toast.dismiss(t.id)}
+              >
+                View login location on Google Maps
+              </a>
+            ) : (
+              <span className="text-[11px] text-gray-400">
+                Location coordinates unavailable
+              </span>
+            )}
+          </div>
+        ),
+        { duration: 8000 },
+      );
+    };
+
+    socket.on("employee_login_location", handleEmployeeLoginLocation);
+
+    return () => {
+      socket.off("employee_login_location", handleEmployeeLoginLocation);
+    };
+  }, [socket, refetch]);
 
   // Filter workloadMembers to show only online ones
   const onlinePersons = (workloadMembers || [])

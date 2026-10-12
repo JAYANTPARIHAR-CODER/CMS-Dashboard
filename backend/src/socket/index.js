@@ -5,27 +5,31 @@ const { registerConnectionHandler } = require("./handlers/connection.handler");
 
 let io;
 
-exports.initializeSocket = (httpServer) => {
-  const allowedOrigins = [
-    process.env.FRONTEND_URL,
-    process.env.CLIENT_URL,
-    "https://obrive.in",
-    "https://www.obrive.in",
-    "https://obrive.com",
-    "https://www.obrive.com",
-    "https://obrive.in",
-    "https://www.obrive.in",  
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:3002",
-  ].filter(Boolean);
+  exports.initializeSocket = (httpServer) => {
+    const allowedOrigins = [
+      process.env.FRONTEND_URL,
+      process.env.CLIENT_URL,
+      process.env.NODE_ENV !== "production"
+        ? "http://localhost:3000"
+        : null,
+      "https://obrive.com",
+      "https://www.obrive.com",
+      "https://obrive.in",
+      "https://www.obrive.in",
+    ].filter(Boolean);
 
-  io = new Server(httpServer, {
-    cors: {
-      origin: allowedOrigins,
-      credentials: true,
-    },
-  });
+    io = new Server(httpServer, {
+      cors: {
+        origin: (origin, callback) => {
+          if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+          }
+
+          return callback(new Error("Origin not allowed by CORS"));
+        },
+        credentials: true,
+      },
+    });
 
   io.use(socketAuthMiddleware);
 

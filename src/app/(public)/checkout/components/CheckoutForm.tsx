@@ -92,6 +92,27 @@ export default function CheckoutForm() {
   const dict = dictionary as Record<string, string>;
   const searchParams = useSearchParams();
   const serviceParam = searchParams.get("service");
+  const currencyParam = searchParams.get("currency");
+
+  const [activeCurrency, setActiveCurrency] = useState<string>("INR");
+
+  useEffect(() => {
+    if (currencyParam && ["USD", "INR"].includes(currencyParam.toUpperCase())) {
+      setActiveCurrency(currencyParam.toUpperCase());
+    } else if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("obrive_preferred_currency");
+      if (saved && ["USD", "INR"].includes(saved)) {
+        setActiveCurrency(saved);
+      }
+    }
+  }, [currencyParam]);
+
+  const handleCurrencySwitch = (curr: string) => {
+    setActiveCurrency(curr);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("obrive_preferred_currency", curr);
+    }
+  };
 
   const [packageDetails, setPackageDetails] = useState<PricingPackage | null>(
     null,
@@ -192,6 +213,13 @@ export default function CheckoutForm() {
       currency: "INR",
       maximumFractionDigits: 0,
     }).format(rupees);
+
+  const formatUSD = (dollars: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }).format(dollars);
 
   // Preview breakdown shown before server responds (from frontend pricing data, in rupees).
   // These are for display only — Razorpay uses the server-authoritative totalAmount.
@@ -708,8 +736,34 @@ export default function CheckoutForm() {
             ) : (
               <div className="space-y-6">
                 <div>
-                  <div className="text-xs font-bold text-primary/50 uppercase tracking-wider mb-1">
-                    {packageDetails.category}
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-xs font-bold text-primary/50 uppercase tracking-wider">
+                      {packageDetails.category}
+                    </span>
+                    <div className="flex bg-primary/5 p-0.5 rounded-full border border-primary/10 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => handleCurrencySwitch("INR")}
+                        className={`px-3 py-1 rounded-full font-bold transition-all ${
+                          activeCurrency === "INR"
+                            ? "bg-primary text-white shadow-xs"
+                            : "text-primary/60 hover:text-primary"
+                        }`}
+                      >
+                        INR ₹
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCurrencySwitch("USD")}
+                        className={`px-3 py-1 rounded-full font-bold transition-all ${
+                          activeCurrency === "USD"
+                            ? "bg-primary text-white shadow-xs"
+                            : "text-primary/60 hover:text-primary"
+                        }`}
+                      >
+                        USD $
+                      </button>
+                    </div>
                   </div>
                   <div className="text-xl font-bold text-primary">
                     {packageDetails.name}
@@ -728,11 +782,20 @@ export default function CheckoutForm() {
                       Service Price (
                       {packageDetails.isMonthly ? "Monthly" : "One-time"})
                     </span>
-                    <span className="font-bold">
-                      {breakdown
-                        ? formatINR(breakdown.baseAmount / 100)
-                        : formatINR(packageDetails.priceINR)}
-                    </span>
+                    <div className="text-end">
+                      <div className="font-bold">
+                        {activeCurrency === "USD"
+                          ? formatUSD(packageDetails.priceUSD)
+                          : breakdown
+                            ? formatINR(breakdown.baseAmount / 100)
+                            : formatINR(packageDetails.priceINR)}
+                      </div>
+                      <div className="text-primary/50 text-[11px]">
+                        {activeCurrency === "USD"
+                          ? `≈ ${formatINR(breakdown ? breakdown.baseAmount / 100 : packageDetails.priceINR)}`
+                          : `≈ ${formatUSD(packageDetails.priceUSD)}`}
+                      </div>
+                    </div>
                   </div>
                   <div className="flex justify-between items-center text-primary/80">
                     <span>
@@ -793,14 +856,30 @@ export default function CheckoutForm() {
                   <span className="font-bold text-primary uppercase text-sm">
                     <Translate text="Total Payable" />
                   </span>
-                  <span
-                    className={`${FONTS.microgrammaBold.className} text-2xl text-primary`}
-                  >
-                    {breakdown
-                      ? formatINR(breakdown.totalAmount / 100)
-                      : formatINR(previewTotal)}
-                  </span>
+                  <div className="text-end">
+                    <span
+                      className={`${FONTS.microgrammaBold.className} text-2xl text-primary`}
+                    >
+                      {breakdown
+                        ? formatINR(breakdown.totalAmount / 100)
+                        : formatINR(previewTotal)}
+                    </span>
+                    {activeCurrency === "USD" && (
+                      <div className="text-primary/60 text-xs mt-0.5">
+                        ≈ {formatUSD(Math.round(previewTotal / 87))}
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {activeCurrency === "USD" && (
+                  <div className="bg-primary/5 border border-primary/10 rounded-lg p-3 text-xs text-primary/70 leading-relaxed">
+                    <span className="font-bold text-primary block mb-0.5">
+                      Currency Note:
+                    </span>
+                    Razorpay processes transactions in INR (₹) per Indian banking and tax regulations. Your card/account will be charged the equivalent INR total.
+                  </div>
+                )}
 
                 <div className="pt-2 pb-2">
                   <ul className="space-y-3">

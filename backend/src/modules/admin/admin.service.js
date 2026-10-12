@@ -98,25 +98,25 @@ exports.createClient = async (data) => {
 };
 
 exports.toggleUserActive = async (userId) => {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.users.findUnique({ where: { id: userId } });
   if (!user) throw { status: 404, message: "User not found" };
 
-  return prisma.user.update({
+  return prisma.users.update({
     where: { id: userId },
-    data: { isActive: !user.isActive },
-    select: { id: true, email: true, role: true, isActive: true },
+    data: { is_active: !user.is_active },
+    select: { id: true, email: true, role: true, is_active: true },
   });
 };
 
 exports.deleteUser = async (userId) => {
-  await prisma.user.delete({ where: { id: userId } });
+  await prisma.users.delete({ where: { id: userId } });
   return { message: "User deleted successfully" };
 };
 
 exports.getAllLogs = async ({ page = 1, limit = 50 }) => {
   const skip = (page - 1) * limit;
-  return prisma.loginLog.findMany({
-    include: { user: { select: { email: true, role: true } } },
+  return prisma.login_logs.findMany({
+    include: { users: { select: { email: true, role: true } } },
     orderBy: { loginTime: "desc" },
     skip,
     take: Number(limit),
@@ -131,14 +131,14 @@ exports.getDashboardStats = async () => {
     activeProjects,
     recentLogs,
   ] = await Promise.all([
-    prisma.employee.count(),
-    prisma.client.count(),
-    prisma.project.count(),
-    prisma.project.count({ where: { status: "IN_PROGRESS" } }),
-    prisma.loginLog.findMany({
+    prisma.users.count({ where: { role: "employee" } }),
+    prisma.users.count({ where: { role: "client" } }),
+    prisma.projects.count(),
+    prisma.projects.count({ where: { project_status: "in_progress" } }),
+    prisma.login_logs.findMany({
       take: 10,
       orderBy: { loginTime: "desc" },
-      include: { user: { select: { email: true, role: true } } },
+      include: { users: { select: { email: true, role: true } } },
     }),
   ]);
 

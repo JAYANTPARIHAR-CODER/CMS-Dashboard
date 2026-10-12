@@ -87,6 +87,7 @@ export default function ProfileDropdown({
                 className="h-full w-full rounded-full object-cover"
                 width={32}
                 height={32}
+                unoptimized={Boolean(typeof user?.avatar_url === "string" && user.avatar_url.startsWith("data:"))}
               />
             </div>
             <div className="flex min-w-0 flex-col items-start">
@@ -124,6 +125,7 @@ export default function ProfileDropdown({
                     className="h-full w-full rounded-full object-cover"
                     width={48}
                     height={48}
+                    unoptimized={Boolean(typeof user?.avatar_url === "string" && user.avatar_url.startsWith("data:"))}
                   />
                 </div>
 

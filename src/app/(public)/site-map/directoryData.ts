@@ -161,6 +161,16 @@ export const DIRECTORY_DATA: DirectoryCategory[] = [
         searchKeywords:
           "website development service /services/website-development-service website development service solutions",
       },
+      {
+        num: "16",
+        title: "LLM Development",
+        description:
+          "Large Language Model (LLM) Development Services and AI solutions.",
+        href: "/services/llm-development",
+        category: "solutions",
+        searchKeywords:
+          "llm development /services/llm-development large language model llm development solutions ai rag generative ai",
+      },
     ],
   },
   {
@@ -208,6 +218,16 @@ export const DIRECTORY_DATA: DirectoryCategory[] = [
         category: "products",
         searchKeywords:
           "obmove /products/obmove ar/vr automotive virtual showroom, 3d vehicle exploration, configuration and visualization. products",
+      },
+      {
+        num: "05",
+        title: "OBCREW",
+        description:
+          "Workforce and operations enablement platform connecting drivers, mechanics, and automotive service professionals behind OBPARK.",
+        href: "/products/obcrew",
+        category: "products",
+        searchKeywords:
+          "obcrew /products/obcrew workforce and operations enablement platform connecting drivers, mechanics, and automotive service professionals. products",
       },
     ],
   },

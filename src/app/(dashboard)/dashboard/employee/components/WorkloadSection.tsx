@@ -58,6 +58,9 @@ const WorkloadSection: React.FC<WorkloadSectionProps> = ({ members = [] }) => {
                     alt={member.name}
                     fill
                     className="object-cover"
+                    unoptimized={Boolean(
+                      (member.pfp || member.avatar_url)?.startsWith("data:"),
+                    )}
                   />
                 </div>
               </div>

@@ -23,9 +23,7 @@ const nextConfig: NextConfig = {
       : "standalone",
 
   // Target modern browsers to eliminate legacy polyfills
-  experimental: {
-    optimizePackageImports: ["gsap", "framer-motion", "lucide-react"],
-  },
+  experimental: {},
 
   // Disable SWC features that might inject polyfills (still fine in dev)
   compiler: {
@@ -212,6 +210,11 @@ const nextConfig: NextConfig = {
       {
         source: "/coming-soon/site-map",
         destination: "/site-map",
+        permanent: true,
+      },
+      {
+        source: "/services/obcrew-service",
+        destination: "/products/obcrew",
         permanent: true,
       },
     ];

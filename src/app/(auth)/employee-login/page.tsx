@@ -31,16 +31,62 @@ export default function EmployeeLogin() {
     );
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     try {
       setLoading(true);
       setError("");
 
+      const cleanEmail = email.trim();
+      if (!cleanEmail) {
+        setError("Please enter your email address");
+        setLoading(false);
+        return;
+      }
+      if (!password) {
+        setError("Please enter your password");
+        setLoading(false);
+        return;
+      }
+
+      // Fetch employee geolocation with a graceful 2.5s fallback
+      let coords: {
+        latitude?: number;
+        longitude?: number;
+        accuracy?: number;
+      } = {};
+
+      if (typeof window !== "undefined" && navigator.geolocation) {
+        try {
+          coords = await new Promise((resolve) => {
+            const timer = setTimeout(() => resolve({}), 2500);
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                clearTimeout(timer);
+                resolve({
+                  latitude: pos.coords.latitude,
+                  longitude: pos.coords.longitude,
+                  accuracy: pos.coords.accuracy || undefined,
+                });
+              },
+              () => {
+                clearTimeout(timer);
+                resolve({});
+              },
+              { enableHighAccuracy: true, timeout: 2500, maximumAge: 60000 },
+            );
+          });
+        } catch {
+          // Geolocation unavailable or denied; proceed with IP-only fallback
+        }
+      }
+
       const res = await apiFetch("/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          email,
+          email: cleanEmail,
           password,
+          ...coords,
         }),
       });
 
@@ -55,6 +101,7 @@ export default function EmployeeLogin() {
 
       if (data?.data?.accessToken) {
         localStorage.setItem("token", data.data.accessToken);
+        localStorage.setItem("accessToken", data.data.accessToken);
       }
 
       if (data?.data?.user) {
@@ -139,7 +186,7 @@ export default function EmployeeLogin() {
         </div>
 
         <div className="w-full max-w-sm">
-          <form className="flex flex-col gap-4">
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <div>
               <Label htmlFor="email">Email Address</Label>
 
@@ -188,9 +235,9 @@ export default function EmployeeLogin() {
 
             <Button
               size="lg"
-              type="button"
+              type="submit"
+              disabled={loading}
               className="cursor-pointer uppercase mt-6 w-fit text-accent text-xs px-10"
-              onClick={handleLogin}
             >
               {loading ? "Logging in..." : "Log-in"}
             </Button>

@@ -26,7 +26,13 @@ exports.loginUser = async (req, res, next) => {
 
 exports.loginClient = async (req, res, next) => {
   try {
-    const result = await service.loginClient(req.body);
+    const result = await service.loginClient({
+      ...req.body,
+      ip: req.ip,
+      userAgent: req.headers["user-agent"],
+    });
+    res.cookie("accessToken", result.accessToken, authCookieOptions);
+    res.cookie("refreshToken", result.refreshToken, authCookieOptions);
     successResponse(res, result, "Client login successful");
   } catch (err) {
     next(err);

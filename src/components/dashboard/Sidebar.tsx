@@ -45,7 +45,11 @@ export default function Sidebar({
       console.error("Logout failed", error);
     } finally {
       clearAuthStorage();
-      router.push("/employee-login");
+      if (normalizedRole === "client") {
+        router.push("/client-login");
+      } else {
+        router.push("/employee-login");
+      }
     }
   };
 

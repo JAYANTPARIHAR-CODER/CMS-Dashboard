@@ -38,45 +38,57 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
-    ...rest,
-    cache: "no-store",
-    credentials: "include",
-    headers,
-  });
+  try {
+    const response = await fetch(`${BASE_URL}${endpoint}`, {
+      ...rest,
+      cache: "no-store",
+      credentials: "include",
+      headers,
+    });
 
-  // If access token expired (usually 401, but NOT on login/register endpoints)
-  const isAuthEndpoint =
-    endpoint.includes("/auth/login") ||
-    endpoint.includes("/auth/register") ||
-    endpoint.includes("/auth/forgot-password") ||
-    endpoint.includes("/auth/reset-password");
+    //  If access token expired (usually 401)
+    if (response.status === 401 && retry) {
+      const refreshed = await refreshAccessToken();
 
-  if (response.status === 401 && retry && !isAuthEndpoint) {
-    const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        // Retry original request ONCE
+        return apiFetch(endpoint, { ...options, retry: false });
+      } else {
+        clearAuthStorage();
 
-    if (refreshed) {
-      // Retry original request ONCE
-      return apiFetch(endpoint, { ...options, retry: false });
-    } else {
-      clearAuthStorage();
+        if (typeof window !== "undefined" && !isRedirecting) {
+          const isCommunityForum =
+            window.location.pathname.startsWith("/community-forum");
+          const isAuthMe = endpoint.includes("/auth/me");
 
-      if (typeof window !== "undefined" && !isRedirecting) {
-        const isCommunityForum =
-          window.location.pathname.startsWith("/community-forum");
-        const isAuthMe = endpoint.includes("/auth/me");
-
-        if (!(isCommunityForum && isAuthMe)) {
-          isRedirecting = true;
-          window.location.href = "/login";
+          if (!(isCommunityForum && isAuthMe)) {
+            isRedirecting = true;
+            const isClientRoute =
+              window.location.pathname.startsWith("/client") ||
+              window.location.pathname.includes("/dashboard/client");
+            window.location.href = isClientRoute
+              ? "/client-login"
+              : "/employee-login";
+          }
         }
+
+        return Promise.reject(new Error("Session expired"));
       }
-
-      return Promise.reject(new Error("Session expired"));
     }
-  }
 
-  return response;
+    return response;
+  } catch (error) {
+    if (typeof window !== "undefined" && isRedirecting) {
+      return new Response(
+        JSON.stringify({ success: false, message: "Redirecting" }),
+        {
+          status: 499,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }
+    throw error;
+  }
 }
 
 async function refreshAccessToken(): Promise<boolean> {

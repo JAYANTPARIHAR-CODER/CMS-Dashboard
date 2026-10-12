@@ -353,7 +353,7 @@ export const SERVICES_CATEGORIES: ServiceCategory[] = [
         shortDescription: "Powering the people and services behind OBPARK.",
         description:
           "The workforce and service enablement platform connecting drivers, mechanics and automotive service professionals.",
-        href: "/services/obcrew-service",
+        href: "/products/obcrew",
       },
       {
         title: "WEB APPLICATION DEVELOPMENT",

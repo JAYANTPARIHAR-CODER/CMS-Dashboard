@@ -26,6 +26,14 @@ export const WHY_SECTION_OBMOVE = {
     "Obmove is a next-generation MR/VR virtual showroom platform that transforms the way customers explore, customize, and purchase vehicles. From the comfort of their home—or at a dealership’s digital kiosk.",
   button: "Explore FAQs",
 };
+export const WHY_SECTION_OBCREW = {
+  why: "Why Obcrew",
+  title: "Because Smart Ecosystems Require an Empowered Workforce.",
+  description:
+    "Every automotive and parking journey depends on verified professionals and operational reliability. OBCREW provides the operational infrastructure behind OBPARK—enabling drivers, mechanics, and service partners to onboard, accept jobs, and deliver trusted services in real time.",
+  button: "Explore FAQs",
+};
+
 
 export const WHO_WE_ARE_ABOUT = {
   why: "Who We Are",

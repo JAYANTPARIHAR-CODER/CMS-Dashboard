@@ -84,14 +84,6 @@ export default function ProfilePage() {
 
     if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
     if (!formData.email.trim()) newErrors.email = "Email is required";
-    if (!formData.department.trim())
-      newErrors.department = "Department is required";
-    if (!formData.jobTitle.trim()) newErrors.jobTitle = "Job title is required";
-    if (!formData.phoneNumber.trim())
-      newErrors.phoneNumber = "Phone number is required";
-    if (!formData.joinDate.trim()) newErrors.joinDate = "Join date is required";
-    if (!formData.biography.trim())
-      newErrors.biography = "Biography is required";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -100,9 +92,14 @@ export default function ProfilePage() {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (!file.type.startsWith("image/")) {
+        setToastMessage("Please select a valid image file");
+        setShowToast(true);
+        setTimeout(() => setShowToast(false), 3000);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (event) => {
-        // ponytail: native canvas resize to keep payload tiny without external libs
         const img = new window.Image();
         img.onload = () => {
           const maxDim = 600;
@@ -123,7 +120,17 @@ export default function ProfilePage() {
           setAvatar(compressed);
           setIsUploaded(true);
         };
+        img.onerror = () => {
+          setToastMessage("Failed to process image");
+          setShowToast(true);
+          setTimeout(() => setShowToast(false), 3000);
+        };
         img.src = event.target?.result as string;
+      };
+      reader.onerror = () => {
+        setToastMessage("Error reading file");
+        setShowToast(true);
+        setTimeout(() => setShowToast(false), 3000);
       };
       reader.readAsDataURL(file);
     }
@@ -162,8 +169,15 @@ export default function ProfilePage() {
       const response = await apiFetch(`/profile/${userId}`, {
         method: "PUT",
         body: JSON.stringify({
-          ...formData,
+          fullName: formData.fullName || undefined,
+          email: formData.email || undefined,
+          department: formData.department || undefined,
+          jobTitle: formData.jobTitle || undefined,
+          phoneNumber: formData.phoneNumber || undefined,
+          joinDate: formData.joinDate || undefined,
+          biography: formData.biography || undefined,
           avatar: avatar || undefined,
+          avatar_url: avatar || undefined,
         }),
       });
       const result = await response.json();
@@ -221,11 +235,10 @@ export default function ProfilePage() {
                 >
                   <div className="relative h-40 w-40 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-300 to-slate-400">
                     {avatar ? (
-                      <Image
+                      <img
                         src={avatar}
                         alt="Avatar"
-                        fill
-                        className="object-cover"
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <div className="flex items-center justify-center h-full">
@@ -255,7 +268,7 @@ export default function ProfilePage() {
                   type="file"
                   ref={fileInputRef}
                   onChange={handleAvatarChange}
-                  accept="image/png,image/jpeg"
+                  accept="image/*"
                   className="hidden"
                 />
 

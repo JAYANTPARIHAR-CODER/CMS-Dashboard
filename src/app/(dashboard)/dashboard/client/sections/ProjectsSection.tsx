@@ -20,7 +20,7 @@ const ProjectsSection = () => {
     React.useState<SelectedProject | null>(null);
   const [section, setSection] = React.useState<string>("");
   const [isProjectListOpen, setIsProjectListOpen] = React.useState(false);
-  const { projects, refetch } = useDashboardData("employee");
+  const { projects, refetch } = useDashboardData("client");
 
   const sectionLabel = section === "" ? "Details" : "Tasks";
 

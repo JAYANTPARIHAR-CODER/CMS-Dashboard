@@ -149,4 +149,55 @@ export const faqMetadata: Record<string, Metadata> = {
       ICBM: "12.9716, 77.5946",
     },
   },
+  "obcrew-faq": {
+    title:
+      "Obcrew FAQ – Workforce, Dispatch & Mobility Platform Answers | Obrive",
+
+    description:
+      "Find answers to frequently asked questions about Obcrew — the workforce, dispatch, and operational enablement platform powering the OBPARK automotive ecosystem. Learn about onboarding, job matching, micro-services, and services.",
+
+    keywords: [
+      "Obcrew FAQ",
+      "automotive dispatch FAQ",
+      "workforce platform questions",
+      "OBPARK services support",
+      "Obcrew help",
+      "driver mechanic onboarding FAQ",
+      "mobility operations platform support",
+      "Obrive Obcrew support",
+    ],
+
+    alternates: {
+      canonical: "/faq/obcrew-faq",
+    },
+
+    robots: {
+      index: true,
+      follow: true,
+    },
+
+    openGraph: {
+      type: "website",
+      url: "/faq/obcrew-faq",
+      title:
+        "Obcrew FAQ – Workforce, Dispatch & Mobility Platform Answers | Obrive",
+      description:
+        "Frequently asked questions about Obcrew's workforce, dispatch, and operational enablement platform for OBPARK.",
+      siteName: "Obrive",
+      locale: "en_IN",
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: "Obcrew FAQ – Workforce & Mobility Platform | Obrive",
+      description:
+        "Answers to common questions about Obcrew's workforce, dispatch, and automotive services platform.",
+    },
+
+    other: {
+      "geo.region": "IN-KA",
+      "geo.placename": "Bangalore, Karnataka, India",
+      ICBM: "12.9716, 77.5946",
+    },
+  },
 };

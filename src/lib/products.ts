@@ -59,7 +59,18 @@ import {
   WHY_SECTION_OBNAVI,
   WHY_SECTION_OBNEST,
   WHY_SECTION_OBPARK,
+  WHY_SECTION_OBCREW,
 } from "@/constants/pages/why-section";
+import {
+  OBCREW_BUSINESS_BENEFIT,
+  OBCREW_HOW_IT_WORK,
+  OBCREW_KEY_BENEFITS,
+  OBCREW_MICRO_SERVICES_BENEFITS,
+  OBCREW_OPERATIONS_BENEFITS,
+  OBCREW_QUOTES,
+  OBCREW_WHAT_MAKES_DIFFERENT,
+  OBCREW_WHY,
+} from "@/constants/pages/products/obcrew";
 import type { IconName } from "@/lib/iconMap";
 
 export interface ProductHero {
@@ -385,6 +396,79 @@ const PRODUCTS_DATA: Record<string, ProductData> = {
     howItWorksTitle: "A Seamless, Immersive Shopping Journey",
     howItWorksDescription:
       "Obmove combines AR/MR navigation, real-time data, and personalized discovery to make in-store shopping effortless and engaging.",
+  },
+  obcrew: {
+    link: "/faq/obcrew-faq",
+    slug: "obcrew",
+    hero: {
+      title: "Obcrew",
+      description:
+        "Powering the People and Services Behind OBPARK. The workforce and operations enablement platform connecting drivers, mechanics, and automotive service professionals with customers—delivering verified onboarding, intelligent dispatch, and connected on-demand automotive services.",
+      backgroundImage: IMAGES.OBPARK_HERO,
+      icon: "ObIcon",
+      ctaButtons: {
+        primary: "Join the OBCREW Network",
+        secondary: "SCHEDULE A DEMO",
+      },
+    },
+    whatMakesDifferentDescription:
+      "At Obcrew, we bridge customer demand with verified workforce execution. Our difference lies in combining location-based intelligent dispatching with modular micro-services and rigorous provider verification.",
+    whySection: WHY_SECTION_OBCREW,
+    sections: [
+      {
+        id: "provider-empowerment",
+        icon: "RoundedBallIcon",
+        iconText: "Obcrew For Service Providers",
+        title:
+          "Structured Onboarding, Skill Profiles, and Scalable Earning Opportunities",
+        description:
+          "OBCREW enables drivers, mechanics, and automotive technicians to join the OBPARK network with verified profiles, defined service capabilities, and seamless job management.",
+        items: OBCREW_BUSINESS_BENEFIT,
+        image: OBPARK_IMAGES.OBPARK_BUSINESS_1,
+        bottomNote:
+          "OBCREW empowers independent providers and workshops to tap into steady customer demand.",
+        variant: "left",
+      },
+      {
+        id: "why-partner",
+        title: "Why Partner with Obcrew?",
+        items: OBCREW_WHY,
+        image: OBPARK_IMAGES.OBPARK_BUSINESS_2,
+        bottomNote:
+          "Turn disconnected service requests into automated, predictable revenue streams.",
+        variant: "right",
+      },
+      {
+        id: "operational-lifecycle",
+        icon: "RoundedBallIcon",
+        iconText: "Intelligent Operations",
+        title:
+          "Intelligent Dispatch and End-to-End Job Lifecycle Management",
+        description:
+          "From live request matching and geo-dispatch to automated status tracking, on-site arrival, and completion, OBCREW coordinates every milestone with total clarity.",
+        items: OBCREW_OPERATIONS_BENEFITS,
+        image: OBPARK_IMAGES.OBPARK_BUSINESS_3,
+        bottomNote:
+          "Coordinate operations in real time across mobile apps, provider portals, and dispatch consoles.",
+        variant: "left",
+      },
+      {
+        id: "micro-services",
+        title: "Comprehensive Automotive & Mobility Micro-Services",
+        items: OBCREW_MICRO_SERVICES_BENEFITS,
+        image: OBPARK_IMAGES.OBPARK_BUSINESS_4,
+        bottomNote:
+          "A unified backend supporting diverse automotive micro-services on demand.",
+        variant: "right",
+      },
+    ],
+    whatMakesDifferent: OBCREW_WHAT_MAKES_DIFFERENT,
+    howItWorks: OBCREW_HOW_IT_WORK,
+    quotes: OBCREW_QUOTES,
+    keyBenefits: OBCREW_KEY_BENEFITS,
+    howItWorksTitle: "Unified Workflow. Frictionless Dispatch.",
+    howItWorksDescription:
+      "From onboarding to customer delivery, here is how the OBCREW platform powers services across the OBPARK ecosystem:",
   },
 };
 
