@@ -2,7 +2,7 @@ const { prisma } = require("../../../db");
 class VacationsService {
   async getAllEmployeesWithLeaves(role, userId) {
     const query = { role: "employee" };
-    
+
     // Authorization: As per user request, all authenticated roles (employee, supervisor, etc.)
     // should be able to see everyone's vacation calendar so they know who is on leave.
     // We do not filter query.id by userId.
@@ -30,10 +30,12 @@ class VacationsService {
       },
     });
 
-    return users.map(user => {
+    return users.map((user) => {
       let daysUsed = 0;
       if (user.leaves) {
-        const approvedVacations = user.leaves.filter(l => l.status === 'approved' && l.leave_type === 'vacation');
+        const approvedVacations = user.leaves.filter(
+          (l) => l.status === "approved" && l.leave_type === "vacation",
+        );
         for (const v of approvedVacations) {
           const start = new Date(v.start_date);
           const end = new Date(v.end_date);
@@ -44,7 +46,7 @@ class VacationsService {
       }
       return {
         ...user,
-        remaining_vacation_days: Math.max(0, 21 - daysUsed)
+        remaining_vacation_days: Math.max(0, 21 - daysUsed),
       };
     });
   }

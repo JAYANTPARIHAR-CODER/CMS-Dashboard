@@ -3,12 +3,26 @@
   "name": "Obrive Layout Composition Rules",
   "rules": {
     "heroVariants": ["centered", "split", "editorial", "media-led"],
-    "contentVariants": ["two-column", "feature-split", "card-grid", "large-statement", "numbered-workflow", "timeline", "alternating"],
+    "contentVariants": [
+      "two-column",
+      "feature-split",
+      "card-grid",
+      "large-statement",
+      "numbered-workflow",
+      "timeline",
+      "alternating"
+    ],
     "ctaVariants": ["centered", "split", "full-width"]
   },
   "compositions": {
     "AR_DEVELOPMENT": {
-      "matchKeywords": ["ar", "augmented reality", "ar development", "spatial visualization", "3d design"],
+      "matchKeywords": [
+        "ar",
+        "augmented reality",
+        "ar development",
+        "spatial visualization",
+        "3d design"
+      ],
       "heroVariant": "split",
       "ctaVariant": "split",
       "sectionVariants": {
@@ -21,7 +35,14 @@
       }
     },
     "VR_TRAINING": {
-      "matchKeywords": ["vr", "virtual reality", "vr training", "simulation", "enterprise training", "immersive training"],
+      "matchKeywords": [
+        "vr",
+        "virtual reality",
+        "vr training",
+        "simulation",
+        "enterprise training",
+        "immersive training"
+      ],
       "heroVariant": "media-led",
       "ctaVariant": "full-width",
       "sectionVariants": {
@@ -35,7 +56,15 @@
       }
     },
     "SPATIAL_COMPUTING": {
-      "matchKeywords": ["spatial", "spatial computing", "xr", "future of ai", "mixed reality", "thought leadership", "article"],
+      "matchKeywords": [
+        "spatial",
+        "spatial computing",
+        "xr",
+        "future of ai",
+        "mixed reality",
+        "thought leadership",
+        "article"
+      ],
       "heroVariant": "editorial",
       "ctaVariant": "centered",
       "sectionVariants": {

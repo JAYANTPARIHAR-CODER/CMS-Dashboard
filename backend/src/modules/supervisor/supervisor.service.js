@@ -394,12 +394,12 @@ class SupervisorService {
       if (!targetEmployee) {
         throw new Error("Employee not found or invalid role");
       }
-      
+
       const adminUser = await prisma.users.findUnique({
-        where: { id: adminId }
+        where: { id: adminId },
       });
-      
-      if (!adminUser || adminUser.role !== 'super_admin') {
+
+      if (!adminUser || adminUser.role !== "super_admin") {
         throw new Error("Unauthorized impersonation attempt");
       }
 
@@ -408,8 +408,8 @@ class SupervisorService {
         data: {
           original_admin_id: adminId,
           target_user_id: employeeId,
-          action: "start"
-        }
+          action: "start",
+        },
       });
 
       const { signAccessToken } = require("../../utils/jwt");
@@ -418,7 +418,7 @@ class SupervisorService {
         id: targetEmployee.id,
         role: targetEmployee.role,
         originalAdminId: adminId,
-        impersonationStartedAt: new Date().toISOString()
+        impersonationStartedAt: new Date().toISOString(),
       };
 
       const accessToken = signAccessToken(payload);
@@ -431,7 +431,7 @@ class SupervisorService {
           email: targetEmployee.email,
           name: targetEmployee.name,
           role: targetEmployee.role,
-        }
+        },
       };
     } catch (error) {
       throw new Error(`Failed to impersonate employee: ${error.message}`);
@@ -440,7 +440,7 @@ class SupervisorService {
   async exitImpersonation(originalAdminId, currentUserId) {
     try {
       const adminUser = await prisma.users.findUnique({
-        where: { id: originalAdminId }
+        where: { id: originalAdminId },
       });
 
       if (!adminUser) throw new Error("Original admin not found");
@@ -449,8 +449,8 @@ class SupervisorService {
         data: {
           original_admin_id: originalAdminId,
           target_user_id: currentUserId,
-          action: "exit"
-        }
+          action: "exit",
+        },
       });
 
       const { signAccessToken } = require("../../utils/jwt");

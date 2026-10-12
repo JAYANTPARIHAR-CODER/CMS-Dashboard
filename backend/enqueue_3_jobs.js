@@ -23,12 +23,16 @@ async function run() {
           relevance_score: 1.0,
           spam_score: 0.0,
           target_page: `https://${wpAccount.domain}/target-${ts}`,
-        }
+        },
       });
-      await boss.send("oblink.publish", { targetId: target.id }, {
-        singletonKey: target.id,
-        retryLimit: 1,
-      });
+      await boss.send(
+        "oblink.publish",
+        { targetId: target.id },
+        {
+          singletonKey: target.id,
+          retryLimit: 1,
+        },
+      );
       console.log("Enqueued target:", target.id);
     }
   } catch (err) {

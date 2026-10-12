@@ -7,7 +7,7 @@ const rateLimitMap = new Map();
  */
 function createRateLimiter(maxRequests = 5, windowMs = 15 * 60 * 1000) {
   return function (req, res, next) {
-    const ip = req.ip || req.connection.remoteAddress || 'unknown';
+    const ip = req.ip || req.connection.remoteAddress || "unknown";
     const now = Date.now();
     const record = rateLimitMap.get(ip);
 
@@ -22,7 +22,9 @@ function createRateLimiter(maxRequests = 5, windowMs = 15 * 60 * 1000) {
     }
 
     if (record.count >= maxRequests) {
-      return res.status(429).json({ error: 'Too many requests, please try again later.' });
+      return res
+        .status(429)
+        .json({ error: "Too many requests, please try again later." });
     }
 
     record.count++;

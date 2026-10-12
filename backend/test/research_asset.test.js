@@ -1,5 +1,7 @@
 const { PrismaClient } = require("@prisma/client");
-const { validateResearchAsset } = require("../src/modules/oblink/utils/researchValidator");
+const {
+  validateResearchAsset,
+} = require("../src/modules/oblink/utils/researchValidator");
 
 const prisma = new PrismaClient();
 
@@ -24,45 +26,96 @@ async function runTests() {
     slug: "ai-in-retail-2026",
   };
   const validStats = [
-    { fact: "AI adoption grew 40%", value: "40", unit: "%", sourceName: "RetailTech", sourceUrl: "https://example.com" }
+    {
+      fact: "AI adoption grew 40%",
+      value: "40",
+      unit: "%",
+      sourceName: "RetailTech",
+      sourceUrl: "https://example.com",
+    },
   ];
   let res = await validateResearchAsset(validAsset, validStats);
   assert(res.valid === true, "Valid asset should pass validation");
 
   // TEST 2: Missing source
   const missingSourceStats = [
-    { fact: "AI adoption grew 40%", value: "40", unit: "%", sourceName: "", sourceUrl: "https://example.com" }
+    {
+      fact: "AI adoption grew 40%",
+      value: "40",
+      unit: "%",
+      sourceName: "",
+      sourceUrl: "https://example.com",
+    },
   ];
   res = await validateResearchAsset(validAsset, missingSourceStats);
-  assert(res.valid === false && res.errors.some(e => e.includes('must have a named source')), "Rejects missing sourceName");
+  assert(
+    res.valid === false &&
+      res.errors.some((e) => e.includes("must have a named source")),
+    "Rejects missing sourceName",
+  );
 
   // TEST 3: Malformed source URL
   const malformedUrlStats = [
-    { fact: "AI adoption grew 40%", value: "40", unit: "%", sourceName: "RetailTech", sourceUrl: "not-a-url" }
+    {
+      fact: "AI adoption grew 40%",
+      value: "40",
+      unit: "%",
+      sourceName: "RetailTech",
+      sourceUrl: "not-a-url",
+    },
   ];
   res = await validateResearchAsset(validAsset, malformedUrlStats);
-  assert(res.valid === false && res.errors.some(e => e.includes('malformed source URL')), "Rejects malformed URL");
+  assert(
+    res.valid === false &&
+      res.errors.some((e) => e.includes("malformed source URL")),
+    "Rejects malformed URL",
+  );
 
   // TEST 4: Fabricated statistic (Missing fact)
   const missingFactStats = [
-    { fact: "", value: "40", unit: "%", sourceName: "RetailTech", sourceUrl: "https://example.com" }
+    {
+      fact: "",
+      value: "40",
+      unit: "%",
+      sourceName: "RetailTech",
+      sourceUrl: "https://example.com",
+    },
   ];
   res = await validateResearchAsset(validAsset, missingFactStats);
-  assert(res.valid === false && res.errors.some(e => e.includes('missing a fact')), "Rejects missing fact text");
+  assert(
+    res.valid === false && res.errors.some((e) => e.includes("missing a fact")),
+    "Rejects missing fact text",
+  );
 
   // TEST 5: Duplicate statistic inside same asset
   const duplicateStats = [
-    { fact: "AI adoption grew 40%", value: "40", unit: "%", sourceName: "RetailTech", sourceUrl: "https://example.com" },
-    { fact: "ai adoption GREW 40%", value: "40", unit: "%", sourceName: "RetailTech", sourceUrl: "https://example.com" }
+    {
+      fact: "AI adoption grew 40%",
+      value: "40",
+      unit: "%",
+      sourceName: "RetailTech",
+      sourceUrl: "https://example.com",
+    },
+    {
+      fact: "ai adoption GREW 40%",
+      value: "40",
+      unit: "%",
+      sourceName: "RetailTech",
+      sourceUrl: "https://example.com",
+    },
   ];
   res = await validateResearchAsset(validAsset, duplicateStats);
-  assert(res.valid === false && res.errors.some(e => e.includes('Duplicate statistic fact')), "Rejects duplicate statistic facts in same asset");
+  assert(
+    res.valid === false &&
+      res.errors.some((e) => e.includes("Duplicate statistic fact")),
+    "Rejects duplicate statistic facts in same asset",
+  );
 
   console.log(`\nTests Completed: ${passed} Passed, ${failed} Failed`);
   process.exit(failed > 0 ? 1 : 0);
 }
 
-runTests().catch(e => {
+runTests().catch((e) => {
   console.error(e);
   process.exit(1);
 });

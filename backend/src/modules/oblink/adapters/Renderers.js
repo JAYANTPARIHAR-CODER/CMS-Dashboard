@@ -3,7 +3,24 @@ const sanitizeHtml = require("sanitize-html");
 function sanitize(text) {
   if (typeof text !== "string") return "";
   return sanitizeHtml(text, {
-    allowedTags: ["b", "i", "em", "strong", "a", "p", "ul", "ol", "li", "br", "span", "code", "div", "h2", "h3", "h4"],
+    allowedTags: [
+      "b",
+      "i",
+      "em",
+      "strong",
+      "a",
+      "p",
+      "ul",
+      "ol",
+      "li",
+      "br",
+      "span",
+      "code",
+      "div",
+      "h2",
+      "h3",
+      "h4",
+    ],
     allowedAttributes: {
       a: ["href", "title", "target", "rel", "class"],
       span: ["class"],
@@ -23,14 +40,22 @@ function renderHeroCentered(data) {
       <div class="oblink-container">
         ${data.eyebrow ? `<span class="oblink-eyebrow">${sanitize(data.eyebrow)}</span>` : ""}
         <h1 class="oblink-hero-title">${sanitize(data.heading || data.title)}</h1>
-        ${(data.subheading || data.subtitle) ? `<p class="oblink-hero-subtitle">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
+        ${data.subheading || data.subtitle ? `<p class="oblink-hero-subtitle">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
         <div class="oblink-hero-actions">
-          ${data.ctaPrimary || data.ctaText ? `
-            <a href="${sanitize(data.ctaLink || '#')}" class="oblink-button oblink-button--primary">${sanitize(data.ctaPrimary || data.ctaText)}</a>
-          ` : ""}
-          ${data.ctaSecondary ? `
+          ${
+            data.ctaPrimary || data.ctaText
+              ? `
+            <a href="${sanitize(data.ctaLink || "#")}" class="oblink-button oblink-button--primary">${sanitize(data.ctaPrimary || data.ctaText)}</a>
+          `
+              : ""
+          }
+          ${
+            data.ctaSecondary
+              ? `
             <a href="#details" class="oblink-button oblink-button--secondary">${sanitize(data.ctaSecondary)}</a>
-          ` : ""}
+          `
+              : ""
+          }
         </div>
       </div>
     </section>
@@ -44,9 +69,9 @@ function renderHeroSplit(data) {
         <div class="oblink-hero-content">
           ${data.eyebrow ? `<span class="oblink-eyebrow">${sanitize(data.eyebrow)}</span>` : '<span class="oblink-eyebrow">Obrive Solutions</span>'}
           <h1 class="oblink-hero-title">${sanitize(data.heading || data.title)}</h1>
-          ${(data.subheading || data.subtitle) ? `<p class="oblink-hero-subtitle">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
+          ${data.subheading || data.subtitle ? `<p class="oblink-hero-subtitle">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
           <div class="oblink-hero-actions">
-            <a href="${sanitize(data.ctaLink || '#')}" class="oblink-button oblink-button--primary">${sanitize(data.ctaPrimary || data.ctaText || 'Explore Solutions')}</a>
+            <a href="${sanitize(data.ctaLink || "#")}" class="oblink-button oblink-button--primary">${sanitize(data.ctaPrimary || data.ctaText || "Explore Solutions")}</a>
             ${data.ctaSecondary ? `<a href="#details" class="oblink-button oblink-button--secondary">${sanitize(data.ctaSecondary)}</a>` : ""}
           </div>
         </div>
@@ -82,9 +107,9 @@ function renderHeroEditorial(data) {
           </div>
           <h1 class="oblink-hero-title oblink-hero-title--editorial">${sanitize(data.heading || data.title)}</h1>
           <div class="oblink-editorial-divider"></div>
-          ${(data.subheading || data.subtitle) ? `<p class="oblink-hero-subtitle oblink-hero-subtitle--editorial">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
+          ${data.subheading || data.subtitle ? `<p class="oblink-hero-subtitle oblink-hero-subtitle--editorial">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
           <div class="oblink-hero-actions">
-            <a href="${sanitize(data.ctaLink || '#')}" class="oblink-button oblink-button--primary">${sanitize(data.ctaPrimary || data.ctaText || 'Read Technology Brief')}</a>
+            <a href="${sanitize(data.ctaLink || "#")}" class="oblink-button oblink-button--primary">${sanitize(data.ctaPrimary || data.ctaText || "Read Technology Brief")}</a>
           </div>
         </div>
       </div>
@@ -99,9 +124,9 @@ function renderHeroMediaLed(data) {
         <div class="oblink-hero-content">
           ${data.eyebrow ? `<span class="oblink-eyebrow oblink-eyebrow--dark">${sanitize(data.eyebrow)}</span>` : '<span class="oblink-eyebrow oblink-eyebrow--dark">Spatial Computing</span>'}
           <h1 class="oblink-hero-title oblink-hero-title--dark">${sanitize(data.heading || data.title)}</h1>
-          ${(data.subheading || data.subtitle) ? `<p class="oblink-hero-subtitle oblink-hero-subtitle--dark">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
+          ${data.subheading || data.subtitle ? `<p class="oblink-hero-subtitle oblink-hero-subtitle--dark">${sanitize(data.subheading || data.subtitle)}</p>` : ""}
           <div class="oblink-hero-actions">
-            <a href="${sanitize(data.ctaLink || '#')}" class="oblink-button oblink-button--accent">${sanitize(data.ctaPrimary || data.ctaText || 'Get Started')}</a>
+            <a href="${sanitize(data.ctaLink || "#")}" class="oblink-button oblink-button--accent">${sanitize(data.ctaPrimary || data.ctaText || "Get Started")}</a>
           </div>
         </div>
         <div class="oblink-hero-media">
@@ -159,15 +184,23 @@ function renderTwoColumn(data) {
         </div>
         <div class="oblink-column-body">
           <div class="oblink-prose">${sanitize(data.content || data.body)}</div>
-          ${data.items && data.items.length ? `
+          ${
+            data.items && data.items.length
+              ? `
             <ul class="oblink-feature-list">
-              ${data.items.map(item => `
+              ${data.items
+                .map(
+                  (item) => `
                 <li class="oblink-feature-item">
                   <strong>${sanitize(item.title)}:</strong> ${sanitize(item.description)}
                 </li>
-              `).join('')}
+              `,
+                )
+                .join("")}
             </ul>
-          ` : ""}
+          `
+              : ""
+          }
         </div>
       </div>
     </section>
@@ -185,13 +218,17 @@ function renderFeatureSplit(data) {
           <div class="oblink-prose">${sanitize(data.content || data.body)}</div>
         </div>
         <div class="oblink-feature-split-cards">
-          ${items.map(item => `
+          ${items
+            .map(
+              (item) => `
             <div class="oblink-feature-mini-card">
               <div class="oblink-mini-card-icon"></div>
               <h3 class="oblink-mini-card-title">${sanitize(item.title)}</h3>
-              <p class="oblink-mini-card-desc">${sanitize(item.description || item.content || '')}</p>
+              <p class="oblink-mini-card-desc">${sanitize(item.description || item.content || "")}</p>
             </div>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </div>
       </div>
     </section>
@@ -206,16 +243,20 @@ function renderCardGrid(data) {
         <div class="oblink-section-header oblink-text-center">
           ${data.eyebrow ? `<span class="oblink-eyebrow">${sanitize(data.eyebrow)}</span>` : ""}
           <h2 class="oblink-section-title">${sanitize(data.title || data.heading)}</h2>
-          ${(data.content || data.body) ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
+          ${data.content || data.body ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
         </div>
         <div class="oblink-cards-grid">
-          ${cards.map(card => `
+          ${cards
+            .map(
+              (card) => `
             <div class="oblink-card">
               <div class="oblink-card-accent-bar"></div>
               <h3 class="oblink-card-title">${sanitize(card.title)}</h3>
-              <div class="oblink-card-content">${sanitize(card.description || card.content || '')}</div>
+              <div class="oblink-card-content">${sanitize(card.description || card.content || "")}</div>
             </div>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </div>
       </div>
     </section>
@@ -245,18 +286,22 @@ function renderNumberedWorkflow(data) {
         <div class="oblink-section-header">
           ${data.eyebrow ? `<span class="oblink-eyebrow">${sanitize(data.eyebrow)}</span>` : ""}
           <h2 class="oblink-section-title">${sanitize(data.title || data.heading)}</h2>
-          ${(data.content || data.body) ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
+          ${data.content || data.body ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
         </div>
         <ol class="oblink-workflow-list">
-          ${steps.map((step, idx) => `
+          ${steps
+            .map(
+              (step, idx) => `
             <li class="oblink-workflow-step">
-              <div class="oblink-workflow-step-badge">${String(idx + 1).padStart(2, '0')}</div>
+              <div class="oblink-workflow-step-badge">${String(idx + 1).padStart(2, "0")}</div>
               <div class="oblink-workflow-step-content">
                 <h3 class="oblink-workflow-step-title">${sanitize(step.title)}</h3>
-                <p class="oblink-workflow-step-desc">${sanitize(step.description || step.content || '')}</p>
+                <p class="oblink-workflow-step-desc">${sanitize(step.description || step.content || "")}</p>
               </div>
             </li>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </ol>
       </div>
     </section>
@@ -271,19 +316,23 @@ function renderTimeline(data) {
         <div class="oblink-section-header">
           ${data.eyebrow ? `<span class="oblink-eyebrow">${sanitize(data.eyebrow)}</span>` : ""}
           <h2 class="oblink-section-title">${sanitize(data.title || data.heading)}</h2>
-          ${(data.content || data.body) ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
+          ${data.content || data.body ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
         </div>
         <div class="oblink-timeline-track">
-          ${items.map((item, idx) => `
+          ${items
+            .map(
+              (item, idx) => `
             <div class="oblink-timeline-node">
               <div class="oblink-timeline-marker"></div>
               <div class="oblink-timeline-card">
                 <span class="oblink-timeline-phase">Phase ${idx + 1}</span>
                 <h3 class="oblink-timeline-title">${sanitize(item.title)}</h3>
-                <p class="oblink-timeline-desc">${sanitize(item.description || item.content || '')}</p>
+                <p class="oblink-timeline-desc">${sanitize(item.description || item.content || "")}</p>
               </div>
             </div>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </div>
       </div>
     </section>
@@ -298,15 +347,17 @@ function renderAlternating(data) {
         <div class="oblink-section-header oblink-text-center">
           ${data.eyebrow ? `<span class="oblink-eyebrow">${sanitize(data.eyebrow)}</span>` : ""}
           <h2 class="oblink-section-title">${sanitize(data.title || data.heading)}</h2>
-          ${(data.content || data.body) ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
+          ${data.content || data.body ? `<div class="oblink-section-desc">${sanitize(data.content || data.body)}</div>` : ""}
         </div>
         <div class="oblink-alternating-rows">
-          ${items.map((item, idx) => `
-            <div class="oblink-alternating-row ${idx % 2 === 1 ? 'oblink-alternating-row--reverse' : ''}">
+          ${items
+            .map(
+              (item, idx) => `
+            <div class="oblink-alternating-row ${idx % 2 === 1 ? "oblink-alternating-row--reverse" : ""}">
               <div class="oblink-alternating-text">
                 <span class="oblink-alternating-num">0${idx + 1}</span>
                 <h3 class="oblink-alternating-title">${sanitize(item.title)}</h3>
-                <p class="oblink-alternating-desc">${sanitize(item.description || item.content || '')}</p>
+                <p class="oblink-alternating-desc">${sanitize(item.description || item.content || "")}</p>
               </div>
               <div class="oblink-alternating-visual">
                 <div class="oblink-visual-box">
@@ -315,7 +366,9 @@ function renderAlternating(data) {
                 </div>
               </div>
             </div>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </div>
       </div>
     </section>
@@ -331,9 +384,9 @@ function renderCTACentered(data) {
     <section class="oblink-section oblink-section--cta oblink-cta--centered">
       <div class="oblink-container">
         <div class="oblink-cta-box oblink-text-center">
-          <h2 class="oblink-cta-title">${sanitize(data.heading || data.title || 'Ready to start?')}</h2>
-          ${(data.body || data.description) ? `<p class="oblink-cta-desc">${sanitize(data.body || data.description)}</p>` : ""}
-          <a href="${sanitize(data.link || '#')}" class="oblink-button oblink-button--primary">${sanitize(data.buttonText || 'Contact Us')}</a>
+          <h2 class="oblink-cta-title">${sanitize(data.heading || data.title || "Ready to start?")}</h2>
+          ${data.body || data.description ? `<p class="oblink-cta-desc">${sanitize(data.body || data.description)}</p>` : ""}
+          <a href="${sanitize(data.link || "#")}" class="oblink-button oblink-button--primary">${sanitize(data.buttonText || "Contact Us")}</a>
         </div>
       </div>
     </section>
@@ -346,8 +399,8 @@ function renderCTASplit(data) {
       <div class="oblink-container oblink-cta-split-grid">
         <div class="oblink-cta-split-info">
           <span class="oblink-eyebrow">ENTERPRISE ENGAGEMENT</span>
-          <h2 class="oblink-cta-title">${sanitize(data.heading || data.title || 'Transform Your Business Architecture')}</h2>
-          ${(data.body || data.description) ? `<p class="oblink-cta-desc">${sanitize(data.body || data.description)}</p>` : ""}
+          <h2 class="oblink-cta-title">${sanitize(data.heading || data.title || "Transform Your Business Architecture")}</h2>
+          ${data.body || data.description ? `<p class="oblink-cta-desc">${sanitize(data.body || data.description)}</p>` : ""}
           <ul class="oblink-cta-benefits">
             <li>✔ Validated Spatial Precision & Scalability</li>
             <li>✔ Enterprise Dedicated Support & SLA</li>
@@ -358,7 +411,7 @@ function renderCTASplit(data) {
           <div class="oblink-action-card">
             <h3 class="oblink-action-card-title">Connect with Obrive Specialists</h3>
             <p class="oblink-action-card-desc">Schedule a private demonstration or consultation.</p>
-            <a href="${sanitize(data.link || '#')}" class="oblink-button oblink-button--primary oblink-button--full">${sanitize(data.buttonText || 'Schedule Consultation')}</a>
+            <a href="${sanitize(data.link || "#")}" class="oblink-button oblink-button--primary oblink-button--full">${sanitize(data.buttonText || "Schedule Consultation")}</a>
           </div>
         </div>
       </div>
@@ -371,10 +424,10 @@ function renderCTAFullWidth(data) {
     <section class="oblink-section oblink-section--cta oblink-cta--full-width">
       <div class="oblink-container oblink-text-center">
         <span class="oblink-eyebrow oblink-eyebrow--dark">EXECUTE WITH OBRIVE</span>
-        <h2 class="oblink-cta-title oblink-cta-title--dark">${sanitize(data.heading || data.title || 'Accelerate Your Immersive Roadmap')}</h2>
-        ${(data.body || data.description) ? `<p class="oblink-cta-desc oblink-cta-desc--dark">${sanitize(data.body || data.description)}</p>` : ""}
+        <h2 class="oblink-cta-title oblink-cta-title--dark">${sanitize(data.heading || data.title || "Accelerate Your Immersive Roadmap")}</h2>
+        ${data.body || data.description ? `<p class="oblink-cta-desc oblink-cta-desc--dark">${sanitize(data.body || data.description)}</p>` : ""}
         <div class="oblink-cta-actions">
-          <a href="${sanitize(data.link || '#')}" class="oblink-button oblink-button--accent">${sanitize(data.buttonText || 'Deploy Enterprise Solution')}</a>
+          <a href="${sanitize(data.link || "#")}" class="oblink-button oblink-button--accent">${sanitize(data.buttonText || "Deploy Enterprise Solution")}</a>
         </div>
       </div>
     </section>
@@ -1173,40 +1226,52 @@ function renderContent(sectionsData, seoData = null) {
     return "";
   }
 
-  const hasHero = sectionsData.some(s => s.type === "hero");
+  const hasHero = sectionsData.some((s) => s.type === "hero");
   let firstSectionProcessed = false;
 
-  const renderedSections = sectionsData.map(section => {
-    let html = renderSection(section);
-    if (!html) return "";
+  const renderedSections = sectionsData
+    .map((section) => {
+      let html = renderSection(section);
+      if (!html) return "";
 
-    // If there is no hero section, elevate the first section's h2 title to h1
-    if (!hasHero && !firstSectionProcessed) {
-      firstSectionProcessed = true;
-      html = html.replace(/<h2 class="oblink-section-title">/i, '<h1 class="oblink-section-title">')
-                 .replace(/<\/h2>/i, '</h1>');
-    }
-
-    // Convert any stray h1 tags inside section body/content to h2 to preserve single H1 rule
-    html = html.replace(/<h1(\s|>)/gi, (match, p1) => {
-      // If this is not the main hero title or elevated section title, downgrade to h2
-      if (match.includes('oblink-hero-title') || (match.includes('oblink-section-title') && !hasHero)) {
-        return match;
+      // If there is no hero section, elevate the first section's h2 title to h1
+      if (!hasHero && !firstSectionProcessed) {
+        firstSectionProcessed = true;
+        html = html
+          .replace(
+            /<h2 class="oblink-section-title">/i,
+            '<h1 class="oblink-section-title">',
+          )
+          .replace(/<\/h2>/i, "</h1>");
       }
-      return `<h2${p1}`;
-    });
-    html = html.replace(/<\/h1>/gi, (match, p1) => {
-      return `</h2>`;
-    });
 
-    return html;
-  }).filter(Boolean).join('\n');
+      // Convert any stray h1 tags inside section body/content to h2 to preserve single H1 rule
+      html = html.replace(/<h1(\s|>)/gi, (match, p1) => {
+        // If this is not the main hero title or elevated section title, downgrade to h2
+        if (
+          match.includes("oblink-hero-title") ||
+          (match.includes("oblink-section-title") && !hasHero)
+        ) {
+          return match;
+        }
+        return `<h2${p1}`;
+      });
+      html = html.replace(/<\/h1>/gi, (match, p1) => {
+        return `</h2>`;
+      });
+
+      return html;
+    })
+    .filter(Boolean)
+    .join("\n");
 
   let seoBlock = "";
   if (seoData) {
     const title = sanitize(seoData.title || "");
     const description = sanitize(seoData.description || "");
-    const keywords = Array.isArray(seoData.keywords) ? sanitize(seoData.keywords.join(", ")) : "";
+    const keywords = Array.isArray(seoData.keywords)
+      ? sanitize(seoData.keywords.join(", "))
+      : "";
     const canonicalUrl = sanitize(seoData.canonicalUrl || "");
 
     seoBlock = `
@@ -1240,6 +1305,5 @@ module.exports = {
   renderSection,
   renderHero,
   renderCTA,
-  sanitize
+  sanitize,
 };
-

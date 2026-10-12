@@ -1,2 +1,2 @@
-const { prisma } = require('../../db');
+const { prisma } = require("../../db");
 module.exports = { prisma };

@@ -8,9 +8,9 @@ if (!dbUrl) {
 }
 
 const boss = new PgBoss({
-  connectionString: dbUrl.split('?')[0],
+  connectionString: dbUrl.split("?")[0],
   max: 2,
-  ssl: { rejectUnauthorized: false }
+  ssl: { rejectUnauthorized: false },
 });
 
 boss.on("error", (error) => console.error("OBLINK pg-boss error:", error));

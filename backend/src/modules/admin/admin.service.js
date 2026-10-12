@@ -154,7 +154,7 @@ exports.getDashboardStats = async () => {
 exports.getUsersByDepartment = async () => {
   const usersList = await prisma.users.findMany({
     where: {
-      role: { in: ["employee", "hr", "supervisor"] }
+      role: { in: ["employee", "hr", "supervisor"] },
     },
     select: {
       id: true,
@@ -165,13 +165,13 @@ exports.getUsersByDepartment = async () => {
       department: true,
       job_title: true,
       avatar_url: true,
-      status: true
-    }
+      status: true,
+    },
   });
 
   const grouped = {};
   for (const user of usersList) {
-    const dept = user.department || 'Unassigned';
+    const dept = user.department || "Unassigned";
     if (!grouped[dept]) grouped[dept] = [];
     grouped[dept].push(user);
   }

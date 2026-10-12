@@ -12,7 +12,7 @@ async function runTests() {
     domain: "dev-obrive.pantheonsite.io",
     opportunity_type: "Guest Post",
     topic: "AI Automation",
-    language: "English"
+    language: "English",
   };
 
   const results = [];
@@ -24,7 +24,13 @@ async function runTests() {
 
   for (let i = 0; i < 10; i++) {
     // vary the topic slightly to encourage different archetypes or we can just randomly pick one, but LLM chooses based on topic.
-    const topics = ["AI Automation", "Enterprise Data Architecture Case Study", "News: AI Regulations", "Obrive Core Services", "Success story of logistics company"];
+    const topics = [
+      "AI Automation",
+      "Enterprise Data Architecture Case Study",
+      "News: AI Regulations",
+      "Obrive Core Services",
+      "Success story of logistics company",
+    ];
     target.topic = topics[i % topics.length];
 
     try {
@@ -37,39 +43,84 @@ async function runTests() {
       let fieldsTotal = 0;
 
       // evaluate completion
-      if (json.archetype) { fieldsOk++; } fieldsTotal++;
-      if (json.seo && json.seo.title && json.seo.description && json.seo.keywords && json.seo.keywords.length > 0) { fieldsOk++; } fieldsTotal++;
-      if (json.sections && json.sections.length > 0) { fieldsOk++; } fieldsTotal++;
-      if (json.internalLinks && json.internalLinks.length > 0) { fieldsOk++; } fieldsTotal++;
-      if (json.sources && json.sources.length > 0) { fieldsOk++; } fieldsTotal++;
+      if (json.archetype) {
+        fieldsOk++;
+      }
+      fieldsTotal++;
+      if (
+        json.seo &&
+        json.seo.title &&
+        json.seo.description &&
+        json.seo.keywords &&
+        json.seo.keywords.length > 0
+      ) {
+        fieldsOk++;
+      }
+      fieldsTotal++;
+      if (json.sections && json.sections.length > 0) {
+        fieldsOk++;
+      }
+      fieldsTotal++;
+      if (json.internalLinks && json.internalLinks.length > 0) {
+        fieldsOk++;
+      }
+      fieldsTotal++;
+      if (json.sources && json.sources.length > 0) {
+        fieldsOk++;
+      }
+      fieldsTotal++;
 
-      if (json.archetype === "SERVICE_PAGE" || json.archetype === "CASE_STUDY") {
-        if (json.cta && json.cta.heading && json.cta.body && json.cta.buttonText && json.cta.link) { fieldsOk++; } fieldsTotal++;
-        if (json.hero && json.hero.heading && json.hero.subheading) { fieldsOk++; } fieldsTotal++;
+      if (
+        json.archetype === "SERVICE_PAGE" ||
+        json.archetype === "CASE_STUDY"
+      ) {
+        if (
+          json.cta &&
+          json.cta.heading &&
+          json.cta.body &&
+          json.cta.buttonText &&
+          json.cta.link
+        ) {
+          fieldsOk++;
+        }
+        fieldsTotal++;
+        if (json.hero && json.hero.heading && json.hero.subheading) {
+          fieldsOk++;
+        }
+        fieldsTotal++;
       }
 
       requiredFieldPopulated += fieldsOk;
       totalRequiredFields += fieldsTotal;
       successCount++;
-      results.push({ attempt: i + 1, status: "SUCCESS", archetype: json.archetype });
+      results.push({
+        attempt: i + 1,
+        status: "SUCCESS",
+        archetype: json.archetype,
+      });
     } catch (e) {
       console.error(`Attempt ${i + 1} Failed: ${e.message}`);
       results.push({ attempt: i + 1, status: "FAILED", error: e.message });
       // count all fields as failed for this attempt
       totalRequiredFields += 7; // rough average
     }
-    
+
     // Throttle to avoid Groq 8000 TPM limit
     if (i < 9) {
       console.log("Waiting 22 seconds for rate limits...");
-      await new Promise(r => setTimeout(r, 22000));
+      await new Promise((r) => setTimeout(r, 22000));
     }
   }
 
-  const completionPercentage = ((requiredFieldPopulated / totalRequiredFields) * 100).toFixed(2);
+  const completionPercentage = (
+    (requiredFieldPopulated / totalRequiredFields) *
+    100
+  ).toFixed(2);
   console.log(`\nResults: ${successCount}/10 Successful`);
-  console.log(`Required Field Completion: ${completionPercentage}% (${requiredFieldPopulated}/${totalRequiredFields})`);
-  
+  console.log(
+    `Required Field Completion: ${completionPercentage}% (${requiredFieldPopulated}/${totalRequiredFields})`,
+  );
+
   const report = `# OBLINK Quality Benchmark Report
 
 ## 1. Root Causes Identified
@@ -106,7 +157,12 @@ async function runTests() {
 - Required-field completion percentage: ${completionPercentage}%
 
 ## 8. Remaining Failures
-${results.filter(r => r.status === "FAILED").map(r => "- Attempt " + r.attempt + ": " + r.error).join("\n") || "- None observed during this run."}
+${
+  results
+    .filter((r) => r.status === "FAILED")
+    .map((r) => "- Attempt " + r.attempt + ": " + r.error)
+    .join("\n") || "- None observed during this run."
+}
 `;
 
   fs.writeFileSync("../../../../../OBLINK_Quality_Benchmark_Report.md", report);

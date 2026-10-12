@@ -46,8 +46,8 @@ exports.loginUser = async ({ email, password, ip, userAgent }) => {
         userId: user.id,
         ipAddress: ip,
         userAgent: userAgent,
-        loginTime: new Date()
-      }
+        loginTime: new Date(),
+      },
     });
     log = logResult;
   } catch (_err) {
@@ -214,7 +214,8 @@ exports.getAllUsers = async () => {
 
 exports.forgotPassword = async (email) => {
   if (!email) return;
-  const userResult = await prisma.$queryRaw`SELECT id, email, name FROM users WHERE email = ${email} LIMIT 1`;
+  const userResult =
+    await prisma.$queryRaw`SELECT id, email, name FROM users WHERE email = ${email} LIMIT 1`;
   const user = userResult[0];
   if (!user) return; // Prevent email enumeration
 
@@ -222,18 +223,21 @@ exports.forgotPassword = async (email) => {
   const recentRequests = await prisma.password_resets.count({
     where: {
       userId: user.id,
-      createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) } // Last 15 mins
-    }
+      createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) }, // Last 15 mins
+    },
   });
 
   if (recentRequests >= 3) {
-    throw { status: 429, message: "Too many requests. Please try again later." };
+    throw {
+      status: 429,
+      message: "Too many requests. Please try again later.",
+    };
   }
 
   // Invalidate older OTPs for this user
   await prisma.password_resets.updateMany({
     where: { userId: user.id, used: false },
-    data: { used: true, used_at: new Date() }
+    data: { used: true, used_at: new Date() },
   });
 
   const crypto = require("crypto");
@@ -247,8 +251,8 @@ exports.forgotPassword = async (email) => {
       otp_hash,
       userId: user.id,
       expiresAt,
-      attempt_count: 0
-    }
+      attempt_count: 0,
+    },
   });
 
   const brevoApiKey = process.env.BREVO_API_KEY;
@@ -260,7 +264,10 @@ exports.forgotPassword = async (email) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        sender: { name: "Obrive Security", email: process.env.BREVO_SENDER_EMAIL || "account@obrive.com" },
+        sender: {
+          name: "Obrive Security",
+          email: process.env.BREVO_SENDER_EMAIL || "account@obrive.com",
+        },
         to: [{ email: user.email, name: user.name || "User" }],
         subject: "Your Password Reset OTP",
         htmlContent: `
@@ -273,22 +280,24 @@ exports.forgotPassword = async (email) => {
             <p>This code will expire in 10 minutes.</p>
             <p style="color: #64748b; font-size: 12px; margin-top: 30px;">If you didn't request this, you can safely ignore this email.</p>
           </div>
-        `
-      })
+        `,
+      }),
     });
   }
 };
 
 exports.verifyOtp = async (email, otp) => {
-  if (!email || !otp) throw { status: 400, message: "Email and OTP are required" };
-  
-  const userResult = await prisma.$queryRaw`SELECT id FROM users WHERE email = ${email} LIMIT 1`;
+  if (!email || !otp)
+    throw { status: 400, message: "Email and OTP are required" };
+
+  const userResult =
+    await prisma.$queryRaw`SELECT id FROM users WHERE email = ${email} LIMIT 1`;
   const user = userResult[0];
   if (!user) throw { status: 400, message: "Invalid email or OTP" };
 
   const resetRecord = await prisma.password_resets.findFirst({
     where: { userId: user.id, used: false },
-    orderBy: { createdAt: 'desc' }
+    orderBy: { createdAt: "desc" },
   });
 
   if (!resetRecord || resetRecord.expiresAt < new Date()) {
@@ -297,8 +306,14 @@ exports.verifyOtp = async (email, otp) => {
 
   if (resetRecord.attempt_count >= 5) {
     // Invalidate
-    await prisma.password_resets.update({ where: { id: resetRecord.id }, data: { used: true, used_at: new Date() } });
-    throw { status: 429, message: "Too many failed attempts. Please request a new OTP." };
+    await prisma.password_resets.update({
+      where: { id: resetRecord.id },
+      data: { used: true, used_at: new Date() },
+    });
+    throw {
+      status: 429,
+      message: "Too many failed attempts. Please request a new OTP.",
+    };
   }
 
   const isValid = await bcrypt.compare(otp, resetRecord.otp_hash);
@@ -306,7 +321,7 @@ exports.verifyOtp = async (email, otp) => {
   if (!isValid) {
     await prisma.password_resets.update({
       where: { id: resetRecord.id },
-      data: { attempt_count: { increment: 1 } }
+      data: { attempt_count: { increment: 1 } },
     });
     throw { status: 400, message: "Invalid email or OTP" };
   }
@@ -316,15 +331,17 @@ exports.verifyOtp = async (email, otp) => {
 };
 
 exports.resetPassword = async (email, otp, newPassword) => {
-  if (!email || !otp || !newPassword) throw { status: 400, message: "Missing required fields" };
+  if (!email || !otp || !newPassword)
+    throw { status: 400, message: "Missing required fields" };
 
-  const userResult = await prisma.$queryRaw`SELECT id FROM users WHERE email = ${email} LIMIT 1`;
+  const userResult =
+    await prisma.$queryRaw`SELECT id FROM users WHERE email = ${email} LIMIT 1`;
   const user = userResult[0];
   if (!user) throw { status: 400, message: "Invalid request" };
 
   const resetRecord = await prisma.password_resets.findFirst({
     where: { userId: user.id, used: false },
-    orderBy: { createdAt: 'desc' }
+    orderBy: { createdAt: "desc" },
   });
 
   if (!resetRecord || resetRecord.expiresAt < new Date()) {
@@ -332,14 +349,17 @@ exports.resetPassword = async (email, otp, newPassword) => {
   }
 
   if (resetRecord.attempt_count >= 5) {
-    throw { status: 429, message: "Too many failed attempts. Please request a new OTP." };
+    throw {
+      status: 429,
+      message: "Too many failed attempts. Please request a new OTP.",
+    };
   }
 
   const isValid = await bcrypt.compare(otp, resetRecord.otp_hash);
   if (!isValid) {
     await prisma.password_resets.update({
       where: { id: resetRecord.id },
-      data: { attempt_count: { increment: 1 } }
+      data: { attempt_count: { increment: 1 } },
     });
     throw { status: 400, message: "Invalid email or OTP" };
   }
@@ -349,13 +369,13 @@ exports.resetPassword = async (email, otp, newPassword) => {
   await prisma.$transaction([
     prisma.users.update({
       where: { id: user.id },
-      data: { password: hashedPassword, updated_at: new Date() }
+      data: { password: hashedPassword, updated_at: new Date() },
     }),
     prisma.password_resets.update({
       where: { id: resetRecord.id },
-      data: { used: true, used_at: new Date() }
-    })
+      data: { used: true, used_at: new Date() },
+    }),
   ]);
-  
+
   return { success: true, message: "Password reset successfully" };
 };

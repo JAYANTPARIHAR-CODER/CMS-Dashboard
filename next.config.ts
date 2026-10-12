@@ -218,10 +218,14 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    const backendUrl =
+    const rawBackendUrl =
       process.env.BACKEND_INTERNAL_URL ||
       process.env.NEXT_PUBLIC_BACKEND_URL ||
-      "http://localhost:5000";
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://127.0.0.1:5000";
+
+    // Strip trailing /api if provided (e.g. from NEXT_PUBLIC_API_URL) to avoid double /api/api
+    const backendUrl = rawBackendUrl.replace(/\/api\/?$/, "");
 
     const expressRoutes = [
       "auth",
@@ -253,13 +257,14 @@ const nextConfig: NextConfig = {
       "applicants",
       "oblink",
       "audio-room",
+      "public",
     ];
 
     const apiRewrites = backendUrl
       ? expressRoutes.map((route) => ({
-          source: `/api/${route}/:path*`,
-          destination: `${backendUrl}/api/${route}/:path*`,
-        }))
+        source: `/api/${route}/:path*`,
+        destination: `${backendUrl}/api/${route}/:path*`,
+      }))
       : [];
 
     return [

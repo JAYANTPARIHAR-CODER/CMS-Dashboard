@@ -132,7 +132,11 @@ exports.verifyOtp = async (req, res, next) => {
 
 exports.resetPassword = async (req, res, next) => {
   try {
-    await service.resetPassword(req.body.email, req.body.otp, req.body.newPassword);
+    await service.resetPassword(
+      req.body.email,
+      req.body.otp,
+      req.body.newPassword,
+    );
     successResponse(res, null, "Password has been reset successfully");
   } catch (err) {
     next(err);

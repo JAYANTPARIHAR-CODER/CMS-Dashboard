@@ -37,8 +37,13 @@ class DiscoveryAgent {
     for (const url of urls) {
       const normalizedUrl = this._normalizeUrl(url);
 
-      if (!isSafeUrl(normalizedUrl) || normalizedUrl.includes("dev-obrive-knowledge")) {
-        console.warn(`[DiscoveryAgent] Skipping unsafe or invalid URL: ${normalizedUrl}`);
+      if (
+        !isSafeUrl(normalizedUrl) ||
+        normalizedUrl.includes("dev-obrive-knowledge")
+      ) {
+        console.warn(
+          `[DiscoveryAgent] Skipping unsafe or invalid URL: ${normalizedUrl}`,
+        );
         continue;
       }
 

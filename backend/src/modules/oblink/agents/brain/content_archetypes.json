@@ -6,9 +6,26 @@
       "purpose": "To explain a specific Obrive service, articulate concrete business problems solved, highlight technical capabilities, and drive enterprise conversion.",
       "sections": {
         "required": ["hero", "problem", "solution", "capabilities", "cta"],
-        "optional": ["useCases", "workflow", "relatedServices", "faq", "testimonials"]
+        "optional": [
+          "useCases",
+          "workflow",
+          "relatedServices",
+          "faq",
+          "testimonials"
+        ]
       },
-      "sectionOrder": ["hero", "problem", "solution", "capabilities", "useCases", "workflow", "testimonials", "faq", "relatedServices", "cta"],
+      "sectionOrder": [
+        "hero",
+        "problem",
+        "solution",
+        "capabilities",
+        "useCases",
+        "workflow",
+        "testimonials",
+        "faq",
+        "relatedServices",
+        "cta"
+      ],
       "contentDensity": "concise, high-information, problem-first, enterprise-focused",
       "headingRules": {
         "h1": "Problem-first or direct capability benefit title, max 8 words. FORBIDDEN: empty titles like 'Our Services' or 'Cutting-Edge AI'",
@@ -67,10 +84,26 @@
     "ARTICLE": {
       "purpose": "Technical analysis, thought leadership, or architectural insights. Focus on deep knowledge sharing without generic fluff.",
       "sections": {
-        "required": ["hero", "introduction", "bodyContent", "conclusion", "cta"],
+        "required": [
+          "hero",
+          "introduction",
+          "bodyContent",
+          "conclusion",
+          "cta"
+        ],
         "optional": ["tableOfContents", "relatedArticles", "newsletterSignup"]
       },
-      "sectionOrder": ["hero", "introduction", "tableOfContents", "bodyContent", "conclusion", "authorBio", "relatedArticles", "newsletterSignup", "cta"],
+      "sectionOrder": [
+        "hero",
+        "introduction",
+        "tableOfContents",
+        "bodyContent",
+        "conclusion",
+        "authorBio",
+        "relatedArticles",
+        "newsletterSignup",
+        "cta"
+      ],
       "contentDensity": "detailed, explanatory, authoritative, technical",
       "headingRules": {
         "h1": "Specific, topic-focused technical title. FORBIDDEN: generic headlines like 'Introduction' or 'AI Overview'",
@@ -114,10 +147,27 @@
     "CASE_STUDY": {
       "purpose": "Demonstrate verified real-world implementation, client challenges, technical approach, and grounded outcomes.",
       "sections": {
-        "required": ["hero", "challenge", "approach", "outcome", "evidence", "cta"],
+        "required": [
+          "hero",
+          "challenge",
+          "approach",
+          "outcome",
+          "evidence",
+          "cta"
+        ],
         "optional": ["testimonial", "metricsOverview", "relatedCaseStudies"]
       },
-      "sectionOrder": ["hero", "clientOverview", "challenge", "approach", "outcome", "evidence", "testimonial", "relatedCaseStudies", "cta"],
+      "sectionOrder": [
+        "hero",
+        "clientOverview",
+        "challenge",
+        "approach",
+        "outcome",
+        "evidence",
+        "testimonial",
+        "relatedCaseStudies",
+        "cta"
+      ],
       "contentDensity": "fact-grounded, narrative, result-focused, zero-hallucination",
       "headingRules": {
         "h1": "Specific implementation focus title. FORBIDDEN: generic headlines or fabricated client names",
@@ -169,7 +219,16 @@
         "required": ["hero", "problem", "solution", "useCases", "cta"],
         "optional": ["capabilities", "workflow", "faq"]
       },
-      "sectionOrder": ["hero", "problem", "solution", "useCases", "workflow", "capabilities", "faq", "cta"],
+      "sectionOrder": [
+        "hero",
+        "problem",
+        "solution",
+        "useCases",
+        "workflow",
+        "capabilities",
+        "faq",
+        "cta"
+      ],
       "contentDensity": "scenario-driven, problem-first, operationally specific",
       "headingRules": {
         "h1": "Problem-focused headline detailing target industry or operational process, max 10 words",

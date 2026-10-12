@@ -6,7 +6,10 @@ class VacationsController {
     try {
       const userRole = req.user?.role || "employee";
       const userId = req.user?.id;
-      const employees = await vacationsService.getAllEmployeesWithLeaves(userRole, userId);
+      const employees = await vacationsService.getAllEmployeesWithLeaves(
+        userRole,
+        userId,
+      );
       return successResponse(res, employees, "Vacations fetched successfully");
     } catch (error) {
       console.error("Get Leaves Error:", error);
