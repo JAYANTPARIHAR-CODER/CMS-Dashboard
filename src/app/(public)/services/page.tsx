@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     langs[COUNTRIES[code].hreflang] = `https://obrive.com/${code}/services`;
   }
 
-  return {
+  const base: Metadata = {
     title: `Top AR & VR Services (${config.name}) | Obrive Industries`,
     description: `Explore Obrive Industries' top AR, VR, and immersive technology services including Strategy & Consulting, 3D Design, AI, and Digital Product Development in ${config.name}.`,
     alternates: {
@@ -57,6 +57,25 @@ export async function generateMetadata(): Promise<Metadata> {
           alt: "Obrive Top AR and VR Services",
         },
       ],
+    },
+  };
+
+  // Workbook "/services" record wins for title/description when verified;
+  // canonical/hreflang intentionally preserved from base.
+  const { countrySeoOverride } = await import("@/lib/metadata-resolvers");
+  const country = await countrySeoOverride("/services");
+  if (!country.title) return base;
+  return {
+    ...base,
+    title: country.title,
+    description: (country.description as string | undefined) ?? base.description,
+    keywords: (country.keywords as string[] | undefined) ?? base.keywords,
+    openGraph: {
+      ...base.openGraph,
+      title: String(country.title),
+      description: String(
+        (country.description as string | undefined) ?? base.description ?? ""
+      ),
     },
   };
 }

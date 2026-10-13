@@ -9,6 +9,29 @@ import { getProductData } from "@/lib/products";
 import { getSolutionData } from "@/lib/services";
 import { getTechnologyData } from "@/lib/technology";
 import { getUseCaseData } from "@/lib/use-cases";
+import { getCountrySeoEntry, robotsFromWorkbook } from "@/lib/country-seo";
+import { headers } from "next/headers";
+
+/** Phase C: country-aware title/description/keywords override for a verified workbook route.
+ *  Preserves existing canonical + hreflang (no canonical strategy change).
+ *  Honors workbook noindex only (never loosens indexing). Returns {} when no verified entry. */
+export async function countrySeoOverride(route: string): Promise<Metadata> {
+  try {
+    const h = await headers();
+    const entry = getCountrySeoEntry(route, h.get("x-obrive-country"), h.get("x-obrive-language"));
+    if (!entry) return {};
+    const override: Metadata = { title: entry.title, description: entry.description };
+    if (entry.keywords?.length) override.keywords = entry.keywords;
+    const robots = robotsFromWorkbook(entry.robots);
+    if (robots) override.robots = robots;
+    // Mirror workbook copy into OG/Twitter titles (no new tags, same objects resolvers use).
+    override.openGraph = { title: entry.title, description: entry.description };
+    override.twitter = { title: entry.title, description: entry.description };
+    return override;
+  } catch {
+    return {};
+  }
+}
 
 export function getAlternates(basePath: string, slug: string) {
   const activeCountries = SUPPORTED_COUNTRIES.filter(
