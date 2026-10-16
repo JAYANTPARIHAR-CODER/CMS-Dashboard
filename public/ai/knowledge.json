@@ -1931,8 +1931,8 @@
       "name": "Answer Engine Optimization (AEO) Services Across Industries — For the AI Era",
       "description": "Obrive's Answer Engine Optimization services help organizations structure, clarify and strengthen their digital information for an AI-era discovery environment where users increasingly ask complete questions and receive direct answers through search engines, answer engines and conversational AI interfaces. Our AEO approach combines search intent research, conversational content, technical SEO, entity and knowledge architecture, structured information, internal linking, topical authority, analyti",
       "runtimeMetadata": {
-        "title": "Answer Engine Optimization (AEO) Services Across Industries — For the AI Era | Obrive Industries",
-        "description": "Obrive's Answer Engine Optimization services help organizations structure, clarify and strengthen their digital information for an AI-era discovery environment where users increasingly ask complete questions and receive direct answers through search engines, answer engines and conversational AI interfaces. Our AEO approach combines search intent research, conversational content, technical SEO, entity and knowledge architecture, structured information, internal linking, topical authority, analytics and AI-era content strategy. The goal is to make important business information easier to find, understand and evaluate—not to chase a particular algorithm."
+        "title": "Answer Engine Optimization Services for AI-Powered Search | Obrive Industries",
+        "description": "Traditional search is changing. People are increasingly asking questions directly to AI-powered search engines and answer platforms instead of browsing through pages of traditional search results. Obrive helps businesses optimize their digital presence for Answer Engine Optimization (AEO)—creating structured, authoritative and context-rich content that makes brands easier for search engines, answer engines and AI systems to understand, retrieve and reference."
       },
       "contentRef": "https://obrive.com/llms-full.txt#service-aeo-service",
       "relatedEntities": [
@@ -2418,8 +2418,8 @@
       "name": "Generative Engine Optimization (GEO) Services Across Industries — For the AI Era",
       "description": "Generative Engine Optimization (GEO) services help organizations prepare their digital presence for AI-assisted discovery, where users increasingly ask complex questions and receive synthesized answers, comparisons, recommendations and summaries from generative search experiences and conversational systems.",
       "runtimeMetadata": {
-        "title": "Generative Engine Optimization (GEO) Services Across Industries — For the AI Era | Obrive Industries",
-        "description": "Generative Engine Optimization (GEO) services help organizations prepare their digital presence for AI-assisted discovery, where users increasingly ask complex questions and receive synthesized answers, comparisons, recommendations and summaries from generative search experiences and conversational systems."
+        "title": "Generative Engine Optimization (GEO) Services for AI-Powered Search | Obrive Industries",
+        "description": "Search is evolving from traditional lists of links toward experiences that can understand questions, synthesize information and provide conversational answers. Businesses now need more than keyword rankings—they need a digital presence that communicates expertise clearly across modern search and generative AI experiences. Obrive helps businesses build Generative Engine Optimization (GEO) strategies that strengthen how their brand, services, expertise and content can be discovered and understood across AI-powered search experiences."
       },
       "contentRef": "https://obrive.com/llms-full.txt#service-geo-service",
       "relatedEntities": [
@@ -24266,6 +24266,9 @@
   "security": {
     "note": "Verified public info only. No dashboard/employee/private data.",
     "indiaExcluded": true,
-    "excludedScopes": ["excluded_from_obrive_com", "contact_info:in"]
+    "excludedScopes": [
+      "excluded_from_obrive_com",
+      "contact_info:in"
+    ]
   }
 }

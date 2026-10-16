@@ -34,10 +34,14 @@ export async function generateStaticParams() {
   return getIndustrySlugs().map((slug: string) => ({ slug }));
 }
 
-import { resolveIndustryMetadata } from "@/lib/metadata-resolvers";
+import { countrySeoOverride, resolveIndustryMetadata } from "@/lib/metadata-resolvers";
 
 export async function generateMetadata(props: any): Promise<Metadata> {
-  return resolveIndustryMetadata((await props.params).slug);
+  const slug = (await props.params).slug;
+  const base = await resolveIndustryMetadata(slug);
+  const country = await countrySeoOverride(`/industries/${slug}`);
+  if (!country.title) return base;
+  return { ...base, title: country.title, description: country.description ?? base.description, keywords: (country.keywords as string[] | undefined) ?? base.keywords, openGraph: { ...base.openGraph, title: country.title, description: (country.description as string | undefined) ?? base.description as string | undefined }, twitter: { ...base.twitter, title: country.title, description: (country.description as string | undefined) ?? base.description as string | undefined } };
 }
 
 export default async function IndustryPage({ params }: IndustryPageProps) {

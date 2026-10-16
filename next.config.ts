@@ -148,6 +148,11 @@ const nextConfig: NextConfig = {
             { key: "X-Frame-Options", value: "DENY" },
             { key: "X-Content-Type-Options", value: "nosniff" },
             { key: "Referrer-Policy", value: "origin-when-cross-origin" },
+            {
+              key: "Permissions-Policy",
+              value:
+                "camera=(self), microphone=(self), geolocation=(self), payment=(self \"https://checkout.razorpay.com\")",
+            },
           ],
         },
       ];
@@ -167,6 +172,11 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "origin-when-cross-origin" },
           {
+            key: "Permissions-Policy",
+            value:
+              "camera=(self), microphone=(self), geolocation=(self), payment=(self \"https://checkout.razorpay.com\")",
+          },
+          {
             key: "Link",
             value:
               "<https://www.googletagmanager.com>; rel=preconnect, <https://unpkg.com>; rel=preconnect, <https://storage.googleapis.com>; rel=preconnect",
@@ -174,7 +184,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy-Report-Only",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://news.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://images.unsplash.com https://api.dicebear.com https://randomuser.me; connect-src 'self' wss: https:; frame-src 'self' https://calendly.com;",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://news.google.com https://unpkg.com https://assets.apollo.io https://www.clarity.ms https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com https://api.dicebear.com https://randomuser.me https://www.googletagmanager.com https://*.google-analytics.com https://c.clarity.ms https://*.clarity.ms; connect-src 'self' wss: https:; frame-src 'self' https://calendly.com https://www.googletagmanager.com https://checkout.razorpay.com https://api.razorpay.com;",
           },
         ],
       },

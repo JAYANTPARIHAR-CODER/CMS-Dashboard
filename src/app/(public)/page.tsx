@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { headers } from "next/headers";
 import Image from "next/image";
+import { getDictionary } from "@/lib/dictionaries";
+import { countrySeoOverride } from "@/lib/metadata-resolvers";
+import type { LanguageCode } from "@/config/languages";
 import FONTS from "@/assets/fonts";
 import { BACKGROUND_IMAGE, BACKGROUND_IMAGE_META } from "@/assets/images";
 import BlogCard from "@/components/pages/home/card/BlogCard";
@@ -20,9 +23,7 @@ import {
 import SmoothScrollProvider from "@/components/shared/motion/SmoothScrollProvider";
 import Translate from "@/components/shared/Translate";
 import { Button } from "@/components/ui/button";
-import type { LanguageCode } from "@/config/languages";
 import { HOME_CARD, HOME_CARD_BLOG } from "@/constants/pages/home/home-card";
-import { getDictionary } from "@/lib/dictionaries";
 
 // Dynamic imports for performance optimization
 const HomepageRiveAnimation = dynamic(
@@ -80,16 +81,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const dictionary = await getDictionary(language);
   const t = (key: string) => (dictionary as Record<string, string>)[key] || key;
 
-  return {
-    metadataBase: new URL("https://obrive.com"),
+  // Workbook "/" record (e.g. https://obrive.com/au -> route "/") wins for
+  // title/description when a verified country entry exists; canonical/robots
+  // preserved from base below.
+  const country = await countrySeoOverride("/");
 
-    title: t("Top AR & VR Services Company in India & Global | Obrive"),
+  const baseTitle = country.title
+    ? String(country.title)
+    : t("Top AR & VR Services Company in India & Global | Obrive");
 
-    description: t(
-      "Obrive is a top immersive technology company delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprises across India and globally.",
-    ),
+  const baseDescription = country.description
+    ? String(country.description)
+    : t(
+        "Obrive is a top immersive technology company delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprises across India and globally."
+      );
 
-    keywords: [
+  const baseKeywords = (country.keywords as string[] | undefined) ?? [
       "Top AR services",
       "Best virtual reality companies",
       "AR VR development India",
@@ -103,7 +110,16 @@ export async function generateMetadata(): Promise<Metadata> {
       "virtual reality applications",
       "mixed reality enterprise solutions",
       "immersive technology company",
-    ],
+    ];
+
+  return {
+    metadataBase: new URL("https://obrive.com"),
+
+    title: baseTitle,
+
+    description: baseDescription,
+
+    keywords: baseKeywords,
 
     alternates: {
       canonical: "https://obrive.com/",
