@@ -36,7 +36,7 @@ jobs:
         
       - name: Normalize generatedAt timestamp for drift comparison
         run: |
-          node -e 'const fs=require("fs"); const {execFileSync}=require("child_process"); const p="public/ai/knowledge.json"; const generated=JSON.parse(fs.readFileSync(p,"utf8")); const committed=JSON.parse(execFileSync("git",["show","HEAD:"+p],{encoding:"utf8"})); generated.generatedAt=committed.generatedAt; fs.writeFileSync(p, JSON.stringify(generated,null,2)+"\\n");'
+          node -e 'const fs=require("fs"); const {execFileSync}=require("child_process"); const p="public/ai/knowledge.json"; const generated=JSON.parse(fs.readFileSync(p,"utf8")); const committed=JSON.parse(execFileSync("git",["show","HEAD:"+p],{encoding:"utf8"})); generated.generatedAt=committed.generatedAt; fs.writeFileSync(p, JSON.stringify(generated,null,2)+"\n");'
 
       - name: Check for Uncommitted Changes (Drift Protection)
         run: |
