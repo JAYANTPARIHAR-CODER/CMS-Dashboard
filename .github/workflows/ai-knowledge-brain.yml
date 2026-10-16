@@ -19,8 +19,28 @@ jobs:
           node-version: 22.19.0
           cache: 'npm'
           
+      - name: Regenerate Lockfile for Review
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Upload Generated Lockfile for Review
+        uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Install Dependencies
         run: npm ci
+
+      - name: Production Build
+        run: npm run build
+
+      - name: Validate SEO Configuration
+        run: npm run seo:validate
+
+      - name: Run Biome Checks
+        run: npm run lint
 
       - name: Regenerate Knowledge Brain
         run: npx tsx scripts/knowledge/run-generator.ts
