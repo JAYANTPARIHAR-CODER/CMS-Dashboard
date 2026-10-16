@@ -99,8 +99,8 @@ const Leaves = () => {
         setSelectedLeave((current) =>
           current
             ? sortedLeaves.find(
-                (leave: LeaveRequest) => leave.id === current.id,
-              ) || null
+              (leave: LeaveRequest) => leave.id === current.id,
+            ) || null
             : current,
         );
       }
@@ -281,25 +281,23 @@ const Leaves = () => {
     >
       {/* Desktop Header / View Switcher */}
       <div className="mb-4 hidden lg:flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#1a472a]">Leave Management</h1>
+        {/* <h1 className="text-2xl font-bold text-[#1a472a]">Leave Management</h1> */}
         <div className="flex bg-gray-100 p-1 rounded-lg">
           <button
             onClick={() => setViewMode("list")}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "list"
-                ? "bg-white text-gray-900 shadow"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${viewMode === "list"
+              ? "bg-white text-gray-900 shadow"
+              : "text-gray-500 hover:text-gray-900"
+              }`}
           >
             List View
           </button>
           <button
             onClick={() => setViewMode("calendar")}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "calendar"
-                ? "bg-white text-gray-900 shadow"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${viewMode === "calendar"
+              ? "bg-white text-gray-900 shadow"
+              : "text-gray-500 hover:text-gray-900"
+              }`}
           >
             Calendar View
           </button>
@@ -324,21 +322,19 @@ const Leaves = () => {
         <div className="flex bg-gray-100 p-1 rounded-lg w-full">
           <button
             onClick={() => setViewMode("list")}
-            className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "list"
-                ? "bg-white text-gray-900 shadow"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
+            className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${viewMode === "list"
+              ? "bg-white text-gray-900 shadow"
+              : "text-gray-500 hover:text-gray-900"
+              }`}
           >
             List
           </button>
           <button
             onClick={() => setViewMode("calendar")}
-            className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              viewMode === "calendar"
-                ? "bg-white text-gray-900 shadow"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
+            className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${viewMode === "calendar"
+              ? "bg-white text-gray-900 shadow"
+              : "text-gray-500 hover:text-gray-900"
+              }`}
           >
             Calendar
           </button>
@@ -379,13 +375,12 @@ const Leaves = () => {
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-[#F4F9FD] overflow-hidden">
                       <div
-                        className={`h-1.5 rounded-full transition-all duration-500 ${
-                          pct >= 90
-                            ? "bg-red-500"
-                            : pct >= 70
-                              ? "bg-amber-400"
-                              : "bg-[#073933]"
-                        }`}
+                        className={`h-1.5 rounded-full transition-all duration-500 ${pct >= 90
+                          ? "bg-red-500"
+                          : pct >= 70
+                            ? "bg-amber-400"
+                            : "bg-[#073933]"
+                          }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -397,9 +392,8 @@ const Leaves = () => {
         )}
         {/* Leave Requests List */}
         <div
-          className={`${
-            isLeaveListOpen ? "translate-x-0" : "-translate-x-full"
-          } fixed inset-y-3 start-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] transition-transform lg:static lg:w-64 lg:translate-x-0 lg:flex-shrink-0`}
+          className={`${isLeaveListOpen ? "translate-x-0" : "-translate-x-full"
+            } fixed inset-y-3 start-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] transition-transform lg:static lg:w-64 lg:translate-x-0 lg:flex-shrink-0`}
         >
           <div className="h-full overflow-y-auto rounded-2xl bg-white p-3 shadow-sm">
             <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 lg:hidden">
@@ -434,11 +428,10 @@ const Leaves = () => {
                       setSelectedLeave(leave);
                       setIsLeaveListOpen(false);
                     }}
-                    className={`w-full rounded-lg px-3 py-2.5 text-start text-sm transition ${
-                      selectedLeave?.id === leave.id
-                        ? "bg-[#1a472a] text-white"
-                        : "bg-gray-50 text-gray-700 hover:bg-gray-100"
-                    }`}
+                    className={`w-full rounded-lg px-3 py-2.5 text-start text-sm transition ${selectedLeave?.id === leave.id
+                      ? "bg-[#1a472a] text-white"
+                      : "bg-gray-50 text-gray-700 hover:bg-gray-100"
+                      }`}
                   >
                     <p className="truncate font-medium">
                       {leave.users?.name || "Unknown"}
@@ -447,11 +440,10 @@ const Leaves = () => {
                       {formatLeaveRange(leave)}
                     </p>
                     <div
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
-                        selectedLeave?.id === leave.id
-                          ? "bg-white/20 text-white"
-                          : getStatusColor(leave.status || "")
-                      }`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${selectedLeave?.id === leave.id
+                        ? "bg-white/20 text-white"
+                        : getStatusColor(leave.status || "")
+                        }`}
                     >
                       {getStatusIcon(leave.status || "")}
                       {leave.status || "pending"}
@@ -517,14 +509,14 @@ const Leaves = () => {
                   });
                   return l
                     ? {
-                        id: l.id,
-                        user_id: emp.id,
-                        leave_type: l.leave_type || "vacation",
-                        start_date: l.start_date || "",
-                        end_date: l.end_date || "",
-                        status: l.status || "pending",
-                        reason: l.reason,
-                      }
+                      id: l.id,
+                      user_id: emp.id,
+                      leave_type: l.leave_type || "vacation",
+                      start_date: l.start_date || "",
+                      end_date: l.end_date || "",
+                      status: l.status || "pending",
+                      reason: l.reason,
+                    }
                     : null;
                 }}
               />

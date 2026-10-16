@@ -3,13 +3,13 @@ import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import FONTS from "@/assets/fonts";
-import CustomToast from "@/components/pages/resources/components/Toast";
 import RightArrowIcon from "@/components/shared/icons/RightArrowIcon";
 import WhiteLogo from "@/components/shared/logo/WhiteLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 
 export default function EmployeeLogin() {
   const router = useRouter();
@@ -19,7 +19,19 @@ export default function EmployeeLogin() {
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState("");
-  const [showToast, setShowToast] = React.useState(false);
+
+  const triggerToast = (
+    message: string,
+    type: "success" | "error" | "warning" = "success",
+  ) => {
+    if (type === "success") {
+      showToast.success(message);
+    } else if (type === "error") {
+      showToast.error(message);
+    } else if (type === "warning") {
+      showToast.warning(message);
+    }
+  };
 
   const isProfileIncomplete = (profile: any) => {
     return (
@@ -39,12 +51,16 @@ export default function EmployeeLogin() {
 
       const cleanEmail = email.trim();
       if (!cleanEmail) {
-        setError("Please enter your email address");
+        const msg = "Please enter your email address";
+        setError(msg);
+        triggerToast(msg, "warning");
         setLoading(false);
         return;
       }
       if (!password) {
-        setError("Please enter your password");
+        const msg = "Please enter your password";
+        setError(msg);
+        triggerToast(msg, "warning");
         setLoading(false);
         return;
       }
@@ -95,7 +111,11 @@ export default function EmployeeLogin() {
       if (!res.ok) {
         throw new Error(
           data?.message ||
-            (res.status === 404 ? "API service unreachable" : "Login failed"),
+            (res.status === 401
+              ? "Invalid email or password"
+              : res.status === 404
+                ? "API service unreachable"
+                : "Login failed"),
         );
       }
 
@@ -137,9 +157,11 @@ export default function EmployeeLogin() {
         router.push(redirectPath);
       }
 
-      setShowToast(true);
+      triggerToast("Login successful!", "success");
     } catch (err: any) {
-      setError(err.message || "Login failed");
+      const msg = err?.message || "Invalid credentials. Please try again.";
+      setError(msg);
+      triggerToast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -231,13 +253,19 @@ export default function EmployeeLogin() {
               </div>
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <div className="min-h-[22px] -mt-1 flex items-center">
+              {error && (
+                <p className="text-red-600 text-xs font-medium transition-opacity duration-150">
+                  {error}
+                </p>
+              )}
+            </div>
 
             <Button
               size="lg"
               type="submit"
               disabled={loading}
-              className="cursor-pointer uppercase mt-6 w-fit text-accent text-xs px-10"
+              className="cursor-pointer uppercase mt-2 w-fit text-accent text-xs px-10"
             >
               {loading ? "Logging in..." : "Log-in"}
             </Button>
@@ -257,9 +285,6 @@ export default function EmployeeLogin() {
         </div>
       </div>
 
-      {showToast && (
-        <CustomToast show={showToast} message={"Login successful!"} />
-      )}
     </div>
   );
 }

@@ -1,4 +1,13 @@
+packages:
+  - "."
+  - "backend"
+
 allowBuilds:
   '@tailwindcss/oxide': true
   esbuild: true
   sharp: true
+  '@prisma/client': true
+  '@prisma/engines': true
+  bcrypt: true
+  prisma: true
+

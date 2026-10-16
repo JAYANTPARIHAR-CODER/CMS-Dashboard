@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import SkeletonLoading from "@/components/SkelitonLoading";
+import { formatHumanErrorMessage } from "@/lib/toast";
 import Header from "../employee/components/Header";
 import { useDashboardData } from "../useDashboardData";
 import ActivitySection from "./sections/Activity";
@@ -83,14 +84,19 @@ export default function OblinkDashboard() {
   if (oblinkError) {
     return (
       <div className="flex-1 flex items-center justify-center p-4">
-        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl text-center shadow-sm">
-          <p className="font-bold text-base">
-            Error loading OBLINK AI Dashboard
+        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-5 rounded-2xl text-center shadow-xs max-w-md">
+          <p className="font-bold text-base text-red-900">
+            OBLINK Service Unavailable
           </p>
-          <p className="text-xs mt-1 mb-4">{oblinkError}</p>
+          <p className="text-xs text-red-700 mt-1 mb-4 leading-relaxed">
+            {formatHumanErrorMessage(
+              oblinkError,
+              "We encountered an issue connecting to the OBLINK AI service. Please try again.",
+            )}
+          </p>
           <button
             onClick={() => refetch()}
-            className="text-xs bg-red-100 hover:bg-red-200 px-4 py-2 rounded-xl font-bold transition"
+            className="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-4 py-2 rounded-xl font-bold transition"
           >
             Retry Connection
           </button>
@@ -135,6 +141,7 @@ export default function OblinkDashboard() {
         <Header
           userName={user?.name || "Admin"}
           activeSection={activeSection.replace("-", " ")}
+          onRefresh={() => refetch()}
         />
 
         {/* Sections */}

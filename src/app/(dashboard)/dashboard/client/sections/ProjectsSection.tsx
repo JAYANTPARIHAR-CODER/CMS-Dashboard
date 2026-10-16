@@ -51,10 +51,10 @@ const ProjectsSection = () => {
 
   return (
     <motion.div
-      className="h-screen"
+      className="flex-1 flex flex-col min-h-0 w-full overflow-hidden"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7 }}
+      transition={{ duration: 0.5 }}
     >
       <div className="mb-3 flex items-center justify-between lg:hidden">
         <button

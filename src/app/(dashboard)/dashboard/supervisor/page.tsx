@@ -14,6 +14,8 @@ import supportImg from "@/assets/images/employee/illustration.png";
 import Messenger from "@/components/chat/Messenger";
 import Calender from "@/components/dashboard/Calender";
 import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "../employee/components/Header";
+import { useDashboardData } from "../useDashboardData";
 import Dashboard from "./sections/Dashboard";
 import Leaves from "./sections/Leaves";
 import Projects from "./sections/Projects";
@@ -22,6 +24,7 @@ import StickyNotes from "./sections/StickyNotes";
 export const dynamic = "force-dynamic";
 
 export default function SupervisorDashboard() {
+  const { user, me, refetch } = useDashboardData("supervisor");
   const [activeSection, setActiveSection] = useState("dashboard");
   const [supportOpen, setSupportOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -37,7 +40,7 @@ export default function SupervisorDashboard() {
 
   return (
     <>
-      <div className="contents md:flex md:h-full md:w-auto md:flex-col md:rounded-2xl">
+      <div className="contents md:flex md:h-full md:w-auto md:flex-col md:rounded-2xl shrink-0">
         <Sidebar
           navItems={navItems}
           activeSection={activeSection}
@@ -49,34 +52,44 @@ export default function SupervisorDashboard() {
         />
       </div>
 
-      <div className="flex w-full flex-1 min-w-0 flex-col gap-2 overflow-hidden">
-        <div className="sticky top-2 z-30 flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-sm md:hidden">
+      <div className="flex w-full flex-1 min-w-0 min-h-0 flex-col gap-2 overflow-hidden">
+        {/* Mobile menu bar */}
+        <div className="sticky top-2 z-30 flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-xs md:hidden shrink-0">
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700"
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
           >
             <Menu className="h-4 w-4" />
             Menu
           </button>
 
-          <span className="text-sm font-semibold text-[#1a472a] capitalize">
-            {activeSection === "sticky-notes" ? "Sticky Notes" : activeSection}
+          <span className="text-sm font-semibold text-[#073933] capitalize">
+            {activeSection === "sticky-notes" ? "Sticky Notes" : activeSection.replace("-", " ")}
           </span>
         </div>
 
-        {activeSection === "dashboard" && (
-          <Dashboard setActiveSection={setActiveSection} />
-        )}
-        {activeSection === "projects" && <Projects />}
-        {activeSection === "calender" && <Calender />}
-        {activeSection === "leaves" && <Leaves />}
-        {activeSection === "sticky-notes" && <StickyNotes />}
-        {activeSection === "messenger" && (
-          <div className="flex-1 p-4 overflow-hidden h-full">
-            <Messenger />
-          </div>
-        )}
+        {/* Global Dashboard Header */}
+        <Header
+          userName={user?.name || me?.name || "Supervisor"}
+          activeSection={activeSection}
+          onRefresh={() => refetch()}
+        />
+
+        <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden">
+          {activeSection === "dashboard" && (
+            <Dashboard setActiveSection={setActiveSection} />
+          )}
+          {activeSection === "projects" && <Projects />}
+          {activeSection === "calender" && <Calender />}
+          {activeSection === "leaves" && <Leaves />}
+          {activeSection === "sticky-notes" && <StickyNotes />}
+          {activeSection === "messenger" && (
+            <div className="flex-1 p-4 overflow-hidden h-full">
+              <Messenger />
+            </div>
+          )}
+        </div>
       </div>
 
       {supportOpen && (

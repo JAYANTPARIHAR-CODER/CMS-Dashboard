@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { useSocket } from "@/context/SocketContext";
+import toast from "react-hot-toast";
 import { useDashboardData } from "../../useDashboardData";
+import CreateUserDialog from "../components/CreateUserDialog";
 import EmployeesList from "../components/EmployeesList";
-import Header from "../components/Header";
 import NearestEvents from "../components/NearestEvents";
 
 const Dashboard = ({
@@ -13,6 +14,7 @@ const Dashboard = ({
 }: {
   setActiveSection: (key: string) => void;
 }) => {
+  const [isCreateUserOpen, setIsCreateUserOpen] = useState(false);
   const { events, activities, user, workloadMembers, loading, refetch } =
     useDashboardData("supervisor");
   const { socket, onlineUsers } = useSocket();
@@ -90,7 +92,24 @@ const Dashboard = ({
     >
       <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden xl:flex-row">
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
-          <Header pageTitle="Supervisor Dashboard" userName={user?.name} />
+          <div className="flex items-center justify-between rounded-2xl bg-white p-3.5 border border-slate-100 shadow-2xs">
+            <div>
+              <h2 className="text-sm font-bold text-[#073933]">Team Directory</h2>
+              <p className="text-xs text-slate-500">Manage employee accounts and role assignments</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCreateUserOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#073933] hover:bg-[#0b534b] text-white px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create User
+            </button>
+          </div>
+          <CreateUserDialog
+            open={isCreateUserOpen}
+            onClose={() => setIsCreateUserOpen(false)}
+          />
           <div className="flex-1 overflow-y-auto flex flex-col gap-3 pe-0 xl:pr-2">
             <EmployeesList setActiveSection={setActiveSection} />
           </div>

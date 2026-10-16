@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   List,
   MapPin,
+  Menu,
   MessageSquare,
   Palmtree,
   RefreshCw,
@@ -23,6 +24,7 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import Vacations from "@/components/dashboard/Vacations";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
+import { formatHumanErrorMessage } from "@/lib/toast";
 import Header from "../employee/components/Header";
 import NearestEvents from "../employee/components/NearestEvents";
 import Projects from "../employee/components/Projects";
@@ -205,14 +207,19 @@ export default function HRDashboard() {
   if (dashboardError) {
     return (
       <div className="flex-1 flex items-center justify-center p-4">
-        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl text-center shadow-sm">
-          <p className="font-bold text-base">Error loading HR Dashboard</p>
-          <p className="text-xs mt-1 mb-4">{dashboardError}</p>
+        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-5 rounded-2xl text-center shadow-xs max-w-md">
+          <p className="font-bold text-base text-red-900">Dashboard Unavailable</p>
+          <p className="text-xs text-red-700 mt-1 mb-4 leading-relaxed">
+            {formatHumanErrorMessage(
+              dashboardError,
+              "We encountered an issue loading the HR dashboard. Please try again.",
+            )}
+          </p>
           <button
             onClick={() => refetch()}
-            className="text-xs bg-red-100 hover:bg-red-200 px-4 py-2 rounded-xl font-bold transition"
+            className="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-4 py-2 rounded-xl font-bold transition"
           >
-            Retry
+            Retry Connection
           </button>
         </div>
       </div>
@@ -256,11 +263,27 @@ export default function HRDashboard() {
       </div>
 
       {/* 2. Main Content Area */}
-      <div className="flex-1 flex flex-col gap-2 overflow-hidden min-w-0">
+      <div className="flex-1 flex flex-col gap-2 overflow-hidden min-w-0 min-h-0">
+        {/* Mobile menu bar */}
+        <div className="sticky top-2 z-30 flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-xs md:hidden shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsMobileSidebarOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+          >
+            <Menu className="h-4 w-4" />
+            Menu
+          </button>
+          <span className="text-sm font-semibold text-[#073933] capitalize">
+            {activeSection === "tasks" ? "Sticky Notes" : activeSection.replace("-", " ")}
+          </span>
+        </div>
+
         {/* Header */}
         <Header
           userName={user?.name || "HR Admin"}
           activeSection={activeSection}
+          onRefresh={() => refetch()}
         />
 
         {/* SECTION: DASHBOARD */}

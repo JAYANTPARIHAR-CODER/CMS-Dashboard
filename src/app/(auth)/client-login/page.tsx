@@ -3,21 +3,33 @@ import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import FONTS from "@/assets/fonts";
-import CustomToast from "@/components/pages/resources/components/Toast";
 import WhiteLogo from "@/components/shared/logo/WhiteLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 
 export default function ClientLogin() {
   const [loading, setLoading] = React.useState(false);
   const [clientId, setClientId] = React.useState("");
   const router = useRouter();
-  const [showToast, setShowToast] = React.useState(false);
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState("");
+
+  const triggerToast = (
+    message: string,
+    type: "success" | "error" | "warning" = "success",
+  ) => {
+    if (type === "success") {
+      showToast.success(message);
+    } else if (type === "error") {
+      showToast.error(message);
+    } else if (type === "warning") {
+      showToast.warning(message);
+    }
+  };
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -29,13 +41,17 @@ export default function ClientLogin() {
       const cleanPassword = password.trim();
 
       if (!cleanClientId) {
-        setError("Please enter your Client ID or Email");
+        const msg = "Please enter your Client ID or Email";
+        setError(msg);
+        triggerToast(msg, "warning");
         setLoading(false);
         return;
       }
 
       if (!cleanPassword) {
-        setError("Please enter your password");
+        const msg = "Please enter your password";
+        setError(msg);
+        triggerToast(msg, "warning");
         setLoading(false);
         return;
       }
@@ -53,7 +69,11 @@ export default function ClientLogin() {
       if (!res.ok) {
         throw new Error(
           data?.message ||
-            (res.status === 404 ? "API service unreachable" : "Login failed"),
+            (res.status === 401
+              ? "Invalid client ID or password"
+              : res.status === 404
+                ? "API service unreachable"
+                : "Login failed"),
         );
       }
 
@@ -71,9 +91,12 @@ export default function ClientLogin() {
         router.push("/dashboard/client");
       }
 
-      setShowToast(true);
+      triggerToast("Login successful!", "success");
     } catch (err: any) {
-      setError(err.message || "Login failed");
+      const msg =
+        err?.message || "Invalid client credentials. Please try again.";
+      setError(msg);
+      triggerToast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -152,22 +175,25 @@ export default function ClientLogin() {
               </div>
             </div>
 
+            <div className="min-h-[22px] -mt-1 flex items-center">
+              {error && (
+                <p className="text-red-600 text-xs font-medium transition-opacity duration-150">
+                  {error}
+                </p>
+              )}
+            </div>
+
             <Button
               size="lg"
               type="submit"
               disabled={loading}
-              className="cursor-pointer uppercase mt-6 w-fit text-accent text-xs px-10"
+              className="cursor-pointer uppercase mt-2 w-fit text-accent text-xs px-10"
             >
               {loading ? "Logging in..." : "Log-in"}
             </Button>
-
-            {error && <div className="text-red-600 text-sm mt-2">{error}</div>}
           </form>
         </div>
       </div>
-      {showToast && (
-        <CustomToast show={showToast} message={"Login successful!"} />
-      )}
     </div>
   );
 }

@@ -1,14 +1,40 @@
 "use client";
 
 import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 interface Event {
   id: string;
   title: string;
   time: string;
   priority: "high" | "medium" | "low";
+  sortDate?: string;
 }
+
+const formatRangeDate = (date: Date) => {
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+const getStartOfWeek = (d = new Date()) => {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = (day === 0 ? -6 : 1) - day;
+  date.setDate(date.getDate() + diff);
+  date.setHours(0, 0, 0, 0);
+  return date;
+};
+
+const getEndOfWeek = (d = new Date()) => {
+  const start = getStartOfWeek(d);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  end.setHours(23, 59, 59, 999);
+  return end;
+};
 
 interface Activity {
   id: string;
@@ -68,10 +94,36 @@ export default function RightPanel({
     },
   ],
 }: RightPanelProps) {
-  const [dateRange, _setDateRange] = useState({
-    start: "Nov 16, 2020",
-    end: "Dec 16, 2020",
-  });
+  const computedDateRange = useMemo(() => {
+    const startOfWeek = getStartOfWeek();
+    const eventDates: Date[] = [];
+
+    events.forEach((e: any) => {
+      const raw = e.sortDate || e.time;
+      if (raw) {
+        const d = new Date(raw);
+        if (
+          !Number.isNaN(d.getTime()) &&
+          d.getTime() >= startOfWeek.getTime()
+        ) {
+          eventDates.push(d);
+        }
+      }
+    });
+
+    if (eventDates.length > 0) {
+      eventDates.sort((a, b) => a.getTime() - b.getTime());
+      return {
+        start: formatRangeDate(eventDates[0]),
+        end: formatRangeDate(eventDates[eventDates.length - 1]),
+      };
+    }
+
+    return {
+      start: formatRangeDate(startOfWeek),
+      end: formatRangeDate(getEndOfWeek()),
+    };
+  }, [events]);
 
   const getPriorityIcon = (priority: string) => {
     if (priority === "high")
@@ -95,7 +147,7 @@ export default function RightPanel({
         </div>
         <div className="mt-4 text-xs text-gray-600">
           <p>
-            {dateRange.start} - {dateRange.end}
+            {computedDateRange.start} - {computedDateRange.end}
           </p>
         </div>
       </div>

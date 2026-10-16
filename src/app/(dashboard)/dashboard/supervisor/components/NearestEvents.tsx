@@ -2,8 +2,7 @@
 
 import { ChevronDown, ChevronUp, Clock, Plus } from "lucide-react";
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
-import CreateEventDialog from "./CreateEventDialog";
+import AddEventDialog from "@/components/dashboard/AddEventDialog";
 
 interface EventItem {
   id: string;
@@ -26,32 +25,12 @@ export default function NearestEvents({
   onEventCreated,
 }: NearestEventsProps) {
   const [isAddEventOpen, setIsAddEventOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
 
   const getPriorityIcon = (priority: string) => {
     if (priority === "high") {
       return <ChevronUp className="w-4 h-4 text-green-500" />;
     }
     return <ChevronDown className="w-4 h-4 text-green-500" />;
-  };
-
-  const handleCreateEvent = async (data: any) => {
-    try {
-      setCreating(true);
-      const response = await apiFetch("/events", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
-      if (result.success) {
-        setIsAddEventOpen(false);
-        if (onEventCreated) onEventCreated();
-      }
-    } catch (error) {
-      console.error("Error creating event:", error);
-    } finally {
-      setCreating(false);
-    }
   };
 
   return (
@@ -138,11 +117,13 @@ export default function NearestEvents({
         )}
       </div>
 
-      <CreateEventDialog
-        open={isAddEventOpen}
+      <AddEventDialog
+        isOpen={isAddEventOpen}
         onClose={() => setIsAddEventOpen(false)}
-        onSubmit={handleCreateEvent}
-        creating={creating}
+        onEventAdded={() => {
+          setIsAddEventOpen(false);
+          if (onEventCreated) onEventCreated();
+        }}
       />
     </div>
   );

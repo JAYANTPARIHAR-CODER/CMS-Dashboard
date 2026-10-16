@@ -1,6 +1,8 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ChevronUp, Clock, Plus } from "lucide-react";
+import AddEventDialog from "@/components/dashboard/AddEventDialog";
 
 interface EventItem {
   id: string;
@@ -14,12 +16,16 @@ interface EventItem {
 interface NearestEventsProps {
   events?: EventItem[];
   setActiveSection: (key: string) => void;
+  onEventAdded?: () => void;
 }
 
 export default function NearestEvents({
   events = [],
   setActiveSection,
+  onEventAdded,
 }: NearestEventsProps) {
+  const [isAddOpen, setIsAddOpen] = useState(false);
+
   const getPriorityIcon = (priority: string) => {
     if (priority === "high") {
       return <ChevronUp className="w-4 h-4 text-green-500" />;
@@ -32,25 +38,36 @@ export default function NearestEvents({
       <div className="mb-2 flex items-center justify-between border-b border-gray-200 pb-2">
         <h3 className="text-sm font-bold text-gray-900">Nearest Events</h3>
 
-        <button
-          onClick={() => setActiveSection("events")}
-          className="flex items-center gap-1 text-xs font-semibold text-teal-600 transition hover:text-teal-700"
-        >
-          View all
-          <svg
-            className="w-3 h-3"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="inline-flex items-center gap-1 rounded-lg bg-[#eef7ff] px-2 py-1 text-[11px] font-semibold text-[#073933] hover:bg-[#dceeff] transition-colors"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
-        </button>
+            <Plus className="h-3 w-3" />
+            Add Event
+          </button>
+
+          <button
+            onClick={() => setActiveSection("events")}
+            className="flex items-center gap-1 text-xs font-semibold text-teal-600 transition hover:text-teal-700"
+          >
+            View all
+            <svg
+              className="w-3 h-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-2 pe-1">
@@ -94,6 +111,12 @@ export default function NearestEvents({
           </div>
         ))}
       </div>
+
+      <AddEventDialog
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onSuccess={() => onEventAdded?.()}
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, Clock3 } from "lucide-react";
 import { useRef, useState } from "react";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 import StickyNoteCard, { StickyNoteDetailModal } from "./StickyNoteCard";
 
 type Task = {
@@ -75,10 +76,6 @@ export default function TaskCard({
   const [showConfirm, setShowConfirm] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errorAlert, setErrorAlert] = useState<{
-    isOpen: boolean;
-    message: string;
-  }>({ isOpen: false, message: "" });
   const pointerOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleDelete = async () => {
@@ -96,12 +93,10 @@ export default function TaskCard({
 
       onDelete(task.id);
       setShowConfirm(false);
+      showToast.success("Sticky note deleted");
     } catch (err: unknown) {
       console.error(err);
-      setErrorAlert({
-        isOpen: true,
-        message: err instanceof Error ? err.message : "Failed to delete note",
-      });
+      showToast.error(err, "Failed to delete note");
     } finally {
       setLoading(false);
     }
@@ -203,46 +198,18 @@ export default function TaskCard({
         />
       ) : null}
 
-      {mode === "notes" && showConfirm ? (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30">
-          <div className="w-[90%] max-w-[300px] space-y-3 rounded bg-white p-4">
-            <div className="space-y-1">
-              <h3 className="text-lg font-semibold text-gray-900">
-                Delete note
-              </h3>
-              <p className="text-sm text-gray-600">
-                Are you sure you want to delete this note?
-              </p>
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setShowConfirm(false)}
-                className="rounded bg-gray-200 px-3 py-1"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={handleDelete}
-                disabled={loading}
-                className="rounded bg-red-500 px-3 py-1 text-white"
-              >
-                {loading ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
+      {mode === "notes" ? (
+        <ConfirmationAlert
+          isOpen={showConfirm}
+          title="Delete Note"
+          description="Are you sure you want to delete this note? This action cannot be undone."
+          type="error"
+          confirmLabel={loading ? "Deleting..." : "Delete"}
+          cancelLabel="Cancel"
+          onConfirm={handleDelete}
+          onCancel={() => setShowConfirm(false)}
+        />
       ) : null}
-
-      <ConfirmationAlert
-        isOpen={errorAlert.isOpen}
-        title="Error"
-        description={errorAlert.message}
-        type="error"
-        cancelLabel="Close"
-        onCancel={() => setErrorAlert({ isOpen: false, message: "" })}
-      />
     </>
   );
 }

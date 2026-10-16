@@ -1,12 +1,11 @@
 "use client";
 
-import { Check, Upload } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft, Check, Upload, User } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import CustomToast from "@/components/pages/resources/components/Toast";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +19,6 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState("");
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const [formData, setFormData] = useState({
@@ -43,7 +40,6 @@ export default function ProfilePage() {
 
         if (response.ok && result?.success) {
           const profile = result.data;
-          // ponytail: store avatar directly with user data
           if (profile.avatar_url) {
             setAvatar(profile.avatar_url);
             setIsUploaded(true);
@@ -60,15 +56,11 @@ export default function ProfilePage() {
             biography: profile.biography || "",
           });
         } else {
-          setToastMessage(result?.message || "Profile not found");
-          setShowToast(true);
-          setTimeout(() => setShowToast(false), 3000);
+          showToast.error(result?.message || "Profile not found");
         }
       } catch (error) {
         console.error("Failed to load profile:", error);
-        setToastMessage("Error loading profile");
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 3000);
+        showToast.error("Error loading profile");
       } finally {
         setLoading(false);
       }
@@ -93,9 +85,7 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (file) {
       if (!file.type.startsWith("image/")) {
-        setToastMessage("Please select a valid image file");
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 3000);
+        showToast.warning("Please select a valid image file");
         return;
       }
       const reader = new FileReader();
@@ -119,18 +109,15 @@ export default function ProfilePage() {
           const compressed = canvas.toDataURL("image/jpeg", 0.85);
           setAvatar(compressed);
           setIsUploaded(true);
+          showToast.success("Avatar image loaded. Click Save Changes to apply.");
         };
         img.onerror = () => {
-          setToastMessage("Failed to process image");
-          setShowToast(true);
-          setTimeout(() => setShowToast(false), 3000);
+          showToast.error("Failed to process image");
         };
         img.src = event.target?.result as string;
       };
       reader.onerror = () => {
-        setToastMessage("Error reading file");
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 3000);
+        showToast.error("Error reading file");
       };
       reader.readAsDataURL(file);
     }
@@ -148,7 +135,6 @@ export default function ProfilePage() {
       ...prev,
       [name]: value,
     }));
-    // Clear error for this field when user starts typing
     if (errors[name]) {
       setErrors((prev) => ({
         ...prev,
@@ -161,6 +147,7 @@ export default function ProfilePage() {
     e.preventDefault();
 
     if (!validateForm()) {
+      showToast.warning("Please fill in the required fields");
       return;
     }
 
@@ -191,21 +178,16 @@ export default function ProfilePage() {
             JSON.stringify({ ...parsed, ...result.data }),
           );
         }
-        setToastMessage("Profile saved successfully!");
-        setShowToast(true);
+        showToast.success("Profile saved successfully");
         setTimeout(() => {
           router.push("/dashboard/employee");
-        }, 1500);
+        }, 1200);
       } else {
-        setToastMessage(result?.message || "Error saving profile");
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 3000);
+        showToast.error(result?.message || "Error saving profile");
       }
     } catch (error) {
       console.error("Save error:", error);
-      setToastMessage("Connection error");
-      setShowToast(true);
-      setTimeout(() => setShowToast(false), 3000);
+      showToast.error("Failed to connect to server");
     } finally {
       setSaving(false);
     }
@@ -216,24 +198,44 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen w-screen bg-gradient-to-br from-slate-50 to-slate-100 overflow-auto">
-      <div className="mx-auto max-w-5xl p-8">
-        <div className="mb-12">
-          <h1 className="text-3xl font-bold text-slate-900">Profile</h1>
-          <p className="text-slate-600 mt-2">
-            Please fill in all required fields to continue
-          </p>
+    <div className="min-h-screen w-full bg-[#F4F9FD] overflow-y-auto">
+      {/* Top Header Bar */}
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 sm:px-8 py-3.5 shadow-2xs">
+        <div className="mx-auto flex max-w-5xl items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 shadow-2xs"
+              title="Back"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div>
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 font-michroma">
+                Profile Settings
+              </h1>
+              <p className="text-xs text-slate-500 hidden sm:block">
+                Manage your personal and professional profile
+              </p>
+            </div>
+          </div>
         </div>
+      </header>
 
-        <div className="w-full grid grid-cols-1 gap-12 lg:grid-cols-3">
-          <div className="space-y-8">
-            <div className="rounded-2xl bg-white p-8 shadow-sm">
-              <div className="mb-6 flex flex-col items-center">
+      {/* Main Content */}
+      <div className="mx-auto max-w-5xl p-4 sm:p-6 lg:p-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Avatar and Credentials */}
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+              <div className="mb-5 flex flex-col items-center">
                 <div
                   onClick={handleAvatarClick}
-                  className="group relative mb-4 cursor-pointer"
+                  className="group relative mb-3 cursor-pointer"
+                  title="Click to change photo"
                 >
-                  <div className="relative h-40 w-40 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-300 to-slate-400">
+                  <div className="relative h-32 w-32 overflow-hidden rounded-2xl bg-slate-100 border-2 border-slate-200">
                     {avatar ? (
                       <img
                         src={avatar}
@@ -241,26 +243,20 @@ export default function ProfilePage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex items-center justify-center h-full">
-                        <svg
-                          className="h-20 w-20 text-slate-500"
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                        </svg>
+                      <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400">
+                        <User className="h-16 w-16" />
                       </div>
                     )}
                   </div>
 
                   {isUploaded && (
-                    <div className="absolute bottom-2 end-2 rounded-full bg-blue-600 p-2 shadow-lg">
-                      <Check className="h-5 w-5 text-white" />
+                    <div className="absolute -bottom-1 -end-1 rounded-full bg-[#073933] p-1.5 shadow-md text-white border-2 border-white">
+                      <Check className="h-3.5 w-3.5" />
                     </div>
                   )}
 
-                  <div className="absolute inset-0 rounded-2xl bg-black/0 opacity-0 transition-all group-hover:bg-black/20 group-hover:opacity-100 flex items-center justify-center">
-                    <Upload className="h-8 w-8 text-white" />
+                  <div className="absolute inset-0 rounded-2xl bg-black/30 opacity-0 transition-all group-hover:opacity-100 flex items-center justify-center backdrop-blur-xs">
+                    <Upload className="h-6 w-6 text-white" />
                   </div>
                 </div>
 
@@ -272,105 +268,107 @@ export default function ProfilePage() {
                   className="hidden"
                 />
 
-                <h3 className="text-center text-sm font-semibold text-slate-900">
-                  Avatar Upload
-                </h3>
+                <button
+                  type="button"
+                  onClick={handleAvatarClick}
+                  className="text-xs font-semibold text-[#073933] hover:underline"
+                >
+                  Change Profile Photo
+                </button>
+                <p className="mt-1 text-center text-[11px] text-slate-400">
+                  Recommended PNG/JPEG under 2MB
+                </p>
               </div>
 
-              <p className="mb-6 text-center text-xs text-slate-500">
-                Recommended min. dimension 410px or PNG max 2MB.
-              </p>
+              <div className="space-y-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Full Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleInputChange}
+                    placeholder="e.g. Alex Morgan"
+                    className={`text-sm w-full rounded-xl border bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none ${
+                      errors.fullName
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-slate-200"
+                    }`}
+                  />
+                  {errors.fullName && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.fullName}
+                    </p>
+                  )}
+                </div>
 
-              <div className="mb-6">
-                <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                  Full Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleInputChange}
-                  placeholder="Full Name"
-                  className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none ${
-                    errors.fullName ? "border-2 border-red-500" : ""
-                  }`}
-                />
-                {errors.fullName && (
-                  <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                  Email Address <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  placeholder="email@example.com"
-                  className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none ${
-                    errors.email ? "border-2 border-red-500" : ""
-                  }`}
-                />
-                {errors.email && (
-                  <p className="text-red-500 text-xs mt-1">{errors.email}</p>
-                )}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Email Address <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="email@example.com"
+                    className={`text-sm w-full rounded-xl border bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none ${
+                      errors.email
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-slate-200"
+                    }`}
+                  />
+                  {errors.email && (
+                    <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
+          {/* Professional Details & Bio */}
           <div className="lg:col-span-2">
-            <div className="rounded-2xl h-full bg-white p-8 shadow-sm">
-              <div className="space-y-6">
-                <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-6 font-michroma">
+                Professional Details
+              </h2>
+
+              <div className="space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                      Job Title <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Job Title
                     </label>
                     <input
                       type="text"
                       name="jobTitle"
                       value={formData.jobTitle}
                       onChange={handleInputChange}
-                      placeholder="Senior Strategy Lead"
-                      className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none ${
-                        errors.jobTitle ? "border-2 border-red-500" : ""
-                      }`}
+                      placeholder="e.g. Senior Strategy Lead"
+                      className="text-sm w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none"
                     />
-                    {errors.jobTitle && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.jobTitle}
-                      </p>
-                    )}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                      Department <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Department
                     </label>
                     <input
                       type="text"
                       name="department"
                       value={formData.department}
                       onChange={handleInputChange}
-                      placeholder="Product Design"
-                      className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none ${
-                        errors.department ? "border-2 border-red-500" : ""
-                      }`}
+                      placeholder="e.g. Product Design"
+                      className="text-sm w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none"
                     />
-                    {errors.department && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.department}
-                      </p>
-                    )}
                   </div>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                      Phone Number <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Phone Number
                     </label>
                     <input
                       type="tel"
@@ -378,74 +376,59 @@ export default function ProfilePage() {
                       value={formData.phoneNumber}
                       onChange={handleInputChange}
                       placeholder="+91 (555) 000-0000"
-                      className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none ${
-                        errors.phoneNumber ? "border-2 border-red-500" : ""
-                      }`}
+                      className="text-sm w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none"
                     />
-                    {errors.phoneNumber && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.phoneNumber}
-                      </p>
-                    )}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                      Join Date <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Join Date
                     </label>
                     <input
                       type="date"
                       name="joinDate"
                       value={formData.joinDate}
                       onChange={handleInputChange}
-                      className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none ${
-                        errors.joinDate ? "border-2 border-red-500" : ""
-                      }`}
+                      className="text-sm w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none"
                     />
-                    {errors.joinDate && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.joinDate}
-                      </p>
-                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-600 mb-3">
-                    Biography & Focus <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Biography & Focus
                   </label>
                   <textarea
                     name="biography"
                     value={formData.biography}
                     onChange={handleInputChange}
-                    placeholder="Briefly describe your expertise and professional trajectory..."
-                    rows={6}
-                    className={`text-xs w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-700 placeholder-slate-400 transition-colors focus:bg-slate-200 focus:outline-none resize-none ${
-                      errors.biography ? "border-2 border-red-500" : ""
-                    }`}
+                    placeholder="Briefly describe your expertise, responsibilities, and professional trajectory..."
+                    rows={5}
+                    className="text-sm w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-[#073933] focus:ring-2 focus:ring-[#073933]/15 focus:outline-none resize-none"
                   />
-                  {errors.biography && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.biography}
-                    </p>
-                  )}
                 </div>
               </div>
 
-              <div className="mt-8 flex gap-4">
+              <div className="mt-8 flex justify-end gap-3 pt-6 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
                 <button
                   onClick={handleSubmit}
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-8 py-3 text-sm font-semibold text-white transition-all hover:bg-blue-700 active:scale-95 disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-xl bg-[#073933] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#0b534b] active:scale-95 disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : "Complete Profile"}
+                  {saving ? "Saving..." : "Save Profile"}
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <CustomToast show={showToast} message={toastMessage} />
     </div>
   );
 }
+

@@ -1,23 +1,24 @@
 "use client";
 
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, Menu } from "lucide-react";
 import { useState } from "react";
 import supportImg from "@/assets/images/employee/illustration.png";
 import Sidebar from "@/components/dashboard/Sidebar";
 import SkeletonLoading from "@/components/SkelitonLoading";
+import { formatHumanErrorMessage } from "@/lib/toast";
+import Header from "../employee/components/Header";
 import { useDashboardData } from "../useDashboardData";
 import ProjectsSection from "./sections/ProjectsSection";
 
 export const dynamic = "force-dynamic";
 
 export default function ClientDashboard() {
-  const { loading, error, refetch } = useDashboardData("client");
+  const { loading, error, refetch, user } = useDashboardData("client");
   const [activeSection, setActiveSection] = useState("projects");
   const [supportOpen, setSupportOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const navItems = [
-    // {label:'Dashboard', icon:LayoutDashboard, key:'dashboard'},
     { label: "Projects", icon: FolderOpen, key: "projects" },
   ];
 
@@ -27,14 +28,19 @@ export default function ClientDashboard() {
   if (error) {
     return (
       <div className="flex-1 flex items-center justify-center p-4">
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-center">
-          <p className="font-bold">Error loading dashboard</p>
-          <p className="text-sm mb-4">{error}</p>
+        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-5 rounded-2xl text-center shadow-xs max-w-md">
+          <p className="font-bold text-base text-red-900">Dashboard Unavailable</p>
+          <p className="text-xs text-red-700 mt-1 mb-4 leading-relaxed">
+            {formatHumanErrorMessage(
+              error,
+              "We encountered an issue loading your client projects. Please try again.",
+            )}
+          </p>
           <button
             onClick={() => refetch()}
-            className="text-xs bg-red-100 hover:bg-red-200 px-3 py-1 rounded transition"
+            className="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-4 py-2 rounded-xl font-semibold transition"
           >
-            Retry
+            Retry Connection
           </button>
         </div>
       </div>
@@ -43,7 +49,7 @@ export default function ClientDashboard() {
 
   return (
     <>
-      <div className="flex rounded-2xl flex-col">
+      <div className="contents md:flex md:h-full md:w-auto md:flex-col md:rounded-2xl shrink-0">
         <Sidebar
           navItems={navItems}
           activeSection={activeSection}
@@ -55,23 +61,32 @@ export default function ClientDashboard() {
         />
       </div>
 
-      <div className="flex-1 flex flex-col gap-2 overflow-hidden">
-        {/* {activeSection === "dashboard" ? (
-        <div>
-          <div className='flex-row flex justify-between p-2'>
-            <p className="text-lg font-bold">Client Dashboard</p>
-          </div>
+      <div className="flex-1 flex flex-col gap-2 overflow-hidden min-w-0 min-h-0">
+        {/* Mobile menu bar */}
+        <div className="sticky top-2 z-30 flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-xs md:hidden shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsMobileSidebarOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+          >
+            <Menu className="h-4 w-4" />
+            Menu
+          </button>
+          <span className="text-sm font-semibold text-[#073933] capitalize">
+            {activeSection.replace("-", " ")}
+          </span>
         </div>
-      ) : null} */}
 
-        {/* {activeSection==='dashboard'&&(
-        <div>
-          <div className='flex-row flex justify-between p-2'>
-            <p className="text-lg font-bold">Client Dashboard</p>
-          </div>
+        {/* Global Dashboard Header */}
+        <Header
+          userName={user?.name || "Client"}
+          activeSection={activeSection}
+          onRefresh={() => refetch()}
+        />
+
+        <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden">
+          {activeSection === "projects" && <ProjectsSection />}
         </div>
-    )} */}
-        {activeSection === "projects" && <ProjectsSection />}
       </div>
       {supportOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-3 backdrop-blur-sm">

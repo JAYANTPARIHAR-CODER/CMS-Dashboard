@@ -16,22 +16,20 @@ export default function Column({
   if (mode === "tasks") {
     return (
       <div
-        className="flex min-w-0 flex-1 flex-col gap-4"
+        className="flex min-w-0 flex-1 flex-col gap-3"
         onDrop={(e) => onDrop(e, column)}
         onDragOver={(e) => e.preventDefault()}
       >
         {showLabel ? (
-          <div className="rounded-2xl bg-white p-1 shadow-sm">
-            <div className="flex min-h-12 w-full items-center justify-center rounded-full border border-[#dde3ea] bg-[#f1f4f8] px-6 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_24px_rgba(148,163,184,0.12)]">
-              <h2 className="text-sm font-semibold text-[#526274]">
-                {column.label}
-              </h2>
-            </div>
+          <div className="rounded-2xl bg-white p-3 border border-slate-100 shadow-2xs">
+            <h2 className="text-xs font-bold text-[#073933] text-center">
+              {column.label}
+            </h2>
           </div>
         ) : null}
 
-        <div className="flex min-h-0 flex-1 flex-col rounded-[28px] border border-[#e6edf5] bg-[#f8fafc] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_32px_rgba(148,163,184,0.14)]">
-          <div className="flex-1 space-y-4 overflow-y-auto pe-1">
+        <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs">
+          <div className="flex-1 space-y-3 overflow-y-auto pe-1 scrollbar-hide">
             {tasks.length > 0 ? (
               tasks.map((task: any) => (
                 <TaskCard
@@ -45,18 +43,12 @@ export default function Column({
                 />
               ))
             ) : (
-              <div className="flex min-h-[140px] items-center justify-center rounded-[24px] border-2 border-dashed border-[#c7d8e8] bg-[#f9fbfd] px-4 py-6 text-center">
-                <span className="text-sm font-medium text-[#8aa0b6]">
+              <div className="flex min-h-[100px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center">
+                <span className="text-xs font-medium text-slate-400">
                   Drop task here
                 </span>
               </div>
             )}
-
-            <div className="flex min-h-[140px] items-center justify-center rounded-[24px] border-2 border-dashed border-[#d3deea] bg-[#fbfcfe] px-4 py-6 text-center">
-              <span className="text-sm font-medium text-[#9caec0]">
-                Empty slot
-              </span>
-            </div>
           </div>
         </div>
       </div>
@@ -69,35 +61,37 @@ export default function Column({
 
   return (
     <div
-      className="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col rounded-[28px] border border-[#e6edf5] bg-[#f8fafc] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_28px_rgba(148,163,184,0.12)]"
+      className="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs transition-all"
       onDrop={(e) => onDrop(e, column)}
       onDragOver={(e) => e.preventDefault()}
     >
       <div
-        className={`mb-4 flex flex-col items-center justify-center rounded-full border bg-[#f1f4f8] px-4 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] ${
+        className={`mb-3 flex items-center justify-between rounded-xl px-3 py-2 border transition ${
           column.isToday
-            ? "border-[#9fc5eb] ring-2 ring-[#cfe6ff]/90 ring-offset-2 ring-offset-[#f8fafc]"
+            ? "bg-[#eef7ff] border-blue-200"
             : column.isYesterday
-              ? "border-amber-200/90 ring-1 ring-amber-200/70 ring-offset-2 ring-offset-[#f8fafc]"
-              : "border-[#dde3ea]"
+              ? "bg-amber-50/70 border-amber-200"
+              : "bg-slate-50 border-slate-100"
         }`}
       >
-        <h2 className="text-sm font-semibold text-[#526274]">{column.label}</h2>
+        <h2 className="text-xs font-bold text-[#073933] truncate">
+          {column.label}
+        </h2>
         {column.isToday ? (
-          <span className="mt-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#1a472a]">
+          <span className="rounded-full bg-[#073933] px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider shrink-0">
             Today
           </span>
         ) : column.isYesterday ? (
-          <span className="mt-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-amber-800 uppercase tracking-wider shrink-0">
             Yesterday
           </span>
         ) : null}
       </div>
 
-      <div className="grid min-h-0 min-w-0 flex-1 auto-rows-max gap-3 overflow-y-auto overflow-x-hidden pe-1 scrollbar-hide">
+      <div className="grid min-h-0 min-w-0 flex-1 auto-rows-max gap-2.5 overflow-y-auto overflow-x-hidden pe-1 scrollbar-hide">
         {tasks.length === 0 ? (
-          <div className="flex min-h-[100px] items-center justify-center rounded-2xl border-2 border-dashed border-[#c7d8e8] bg-white/60 px-4 py-6 text-center">
-            <span className="text-sm font-medium text-[#8aa0b6]">
+          <div className="flex min-h-[80px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-3 py-4 text-center">
+            <span className="text-xs font-medium text-slate-400">
               {emptyHint}
             </span>
           </div>
@@ -118,15 +112,11 @@ export default function Column({
         {handleAddCardOpen ? (
           <button
             type="button"
-            className="flex min-h-[120px] w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#c7d8e8] bg-white/70 px-3 py-4 text-[#627d98] transition duration-200 hover:border-[#073933]/40 hover:bg-white hover:text-[#073933] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#073933]"
+            className="flex min-h-[50px] w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 hover:bg-[#eef7ff] hover:border-[#073933]/30 px-3 py-2 text-xs font-semibold text-slate-500 hover:text-[#073933] transition"
             onClick={() => handleAddCardOpen(column.id)}
           >
-            <span className="select-none text-2xl font-light leading-none">
-              +
-            </span>
-            <span className="shrink-0 text-center text-sm font-medium leading-snug whitespace-nowrap">
-              {addLabel}
-            </span>
+            <span className="text-base font-bold leading-none">+</span>
+            <span>{addLabel}</span>
           </button>
         ) : null}
       </div>

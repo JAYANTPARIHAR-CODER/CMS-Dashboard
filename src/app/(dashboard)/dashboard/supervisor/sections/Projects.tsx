@@ -162,9 +162,8 @@ const Projects = () => {
       <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden lg:flex-row">
         {/* Projects List */}
         <div
-          className={`${
-            isProjectListOpen ? "translate-x-0" : "-translate-x-full"
-          } fixed inset-y-3 start-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] transition-transform lg:static lg:w-64 lg:translate-x-0 lg:flex-shrink-0`}
+          className={`${isProjectListOpen ? "translate-x-0" : "-translate-x-full"
+            } fixed inset-y-3 start-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] transition-transform lg:static lg:w-64 lg:translate-x-0 lg:flex-shrink-0`}
         >
           <div className="h-full overflow-y-auto rounded-2xl bg-white p-3 shadow-sm">
             <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 lg:hidden">
@@ -202,11 +201,10 @@ const Projects = () => {
                       setSelectedProject(project);
                       setIsProjectListOpen(false);
                     }}
-                    className={`w-full rounded-lg px-3 py-2.5 text-start text-sm font-medium transition ${
-                      selectedProject?.id === project.id
+                    className={`w-full rounded-lg px-3 py-2.5 text-start text-sm font-medium transition ${selectedProject?.id === project.id
                         ? "bg-[#1a472a] text-white"
                         : "bg-gray-50 text-gray-700 hover:bg-gray-100"
-                    }`}
+                      }`}
                   >
                     <p className="truncate">{project.name}</p>
                     {project.team_members && (

@@ -27,10 +27,10 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
 
   useEffect(() => {
-    if (!me?.id) return;
-
     const token =
-      localStorage.getItem("token") || localStorage.getItem("accessToken");
+      typeof window !== "undefined"
+        ? localStorage.getItem("token") || localStorage.getItem("accessToken")
+        : null;
 
     if (!token) return;
 
