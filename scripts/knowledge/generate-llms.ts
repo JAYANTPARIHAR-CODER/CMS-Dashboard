@@ -859,7 +859,7 @@ async function main() {
   );
   fs.writeFileSync(
     path.join(AI_DIR, "knowledge.json"),
-    JSON.stringify(knowledgeJson, null, 2),
+    JSON.stringify(knowledgeJson, null, 2) + "\n",
     "utf-8",
   );
 

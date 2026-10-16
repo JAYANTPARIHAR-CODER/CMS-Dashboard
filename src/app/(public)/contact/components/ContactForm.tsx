@@ -192,15 +192,19 @@ function ContactFormContent() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-primary/80 text-sm font-bold mb-2">
+            <label
+              htmlFor="contact-name"
+              className="block text-primary/80 text-sm font-bold mb-2"
+            >
               Full Name *
             </label>
             <input
+              id="contact-name"
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full bg-white border ${errors.name ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors`}
+              className={`w-full bg-white border ${errors.name ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors`}
               placeholder="John Doe"
             />
             {errors.name && (
@@ -209,15 +213,19 @@ function ContactFormContent() {
           </div>
 
           <div>
-            <label className="block text-primary/80 text-sm font-bold mb-2">
+            <label
+              htmlFor="contact-email"
+              className="block text-primary/80 text-sm font-bold mb-2"
+            >
               Email Address *
             </label>
             <input
+              id="contact-email"
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full bg-white border ${errors.email ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors`}
+              className={`w-full bg-white border ${errors.email ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors`}
               placeholder="john@example.com"
             />
             {errors.email && (
@@ -226,43 +234,55 @@ function ContactFormContent() {
           </div>
 
           <div>
-            <label className="block text-primary/80 text-sm font-bold mb-2">
+            <label
+              htmlFor="contact-phone"
+              className="block text-primary/80 text-sm font-bold mb-2"
+            >
               Phone Number
             </label>
             <input
+              id="contact-phone"
               type="tel"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className="w-full bg-white border border-primary/20 text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors"
+              className="w-full bg-white border border-primary/20 text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors"
               placeholder="+1 (555) 000-0000"
             />
           </div>
 
           <div>
-            <label className="block text-primary/80 text-sm font-bold mb-2">
+            <label
+              htmlFor="contact-company"
+              className="block text-primary/80 text-sm font-bold mb-2"
+            >
               Company Name
             </label>
             <input
+              id="contact-company"
               type="text"
               name="company"
               value={formData.company}
               onChange={handleChange}
-              className="w-full bg-white border border-primary/20 text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors"
+              className="w-full bg-white border border-primary/20 text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors"
               placeholder="Acme Corp"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-primary/80 text-sm font-bold mb-2">
+          <label
+            htmlFor="contact-service"
+            className="block text-primary/80 text-sm font-bold mb-2"
+          >
             Service of Interest *
           </label>
           <select
+            id="contact-service"
             name="service"
             value={formData.service}
             onChange={handleChange}
-            className={`w-full bg-white border ${errors.service ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors appearance-none`}
+            className={`w-full bg-white border ${errors.service ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors appearance-none`}
           >
             <option value="">Select a service...</option>
             {Object.values(PRICING_SERVICES_MAP).map((serviceName) => (
@@ -278,29 +298,37 @@ function ContactFormContent() {
         </div>
 
         <div>
-          <label className="block text-primary/80 text-sm font-bold mb-2">
+          <label
+            htmlFor="contact-requirement"
+            className="block text-primary/80 text-sm font-bold mb-2"
+          >
             Project / Requirement Scope
           </label>
           <input
+            id="contact-requirement"
             type="text"
             name="projectRequirement"
             value={formData.projectRequirement}
             onChange={handleChange}
-            className="w-full bg-white border border-primary/20 text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors"
+            className="w-full bg-white border border-primary/20 text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors"
             placeholder="e.g., E-commerce AR Viewer, Corporate Website Redesign"
           />
         </div>
 
         <div>
-          <label className="block text-primary/80 text-sm font-bold mb-2">
+          <label
+            htmlFor="contact-message"
+            className="block text-primary/80 text-sm font-bold mb-2"
+          >
             Message *
           </label>
           <textarea
+            id="contact-message"
             name="message"
             value={formData.message}
             onChange={handleChange}
             rows={5}
-            className={`w-full bg-white border ${errors.message ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 transition-colors resize-y`}
+            className={`w-full bg-white border ${errors.message ? "border-red-500" : "border-primary/20"} text-primary px-4 py-3.5 rounded-xl outline-none focus:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/20 transition-colors resize-y`}
             placeholder="Tell us about your goals, timeline, and any specific requirements..."
           />
           {errors.message && (
