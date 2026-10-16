@@ -9,46 +9,66 @@
 - **Contact:** https://obrive.com/contact
 
 ## Services
-- [Augmented Reality Development Services Across Industries.](https://obrive.com/services/augmented-reality-development)
+### Augmented Reality Development Services Across Industries.
+- URL: https://obrive.com/services/augmented-reality-development
 
-- [Virtual Reality Development Services Across Industries.](https://obrive.com/services/virtual-reality-development)
+### Virtual Reality Development Services Across Industries.
+- URL: https://obrive.com/services/virtual-reality-development
 
-- [3D Design & Development Services Across Industries.](https://obrive.com/services/3d-design-development)
+### 3D Design & Development Services Across Industries.
+- URL: https://obrive.com/services/3d-design-development
 
-- [Extend Your Capabilities With Obrive](https://obrive.com/services/white-label-technology-partnerships)
+### Extend Your Capabilities With Obrive
+- URL: https://obrive.com/services/white-label-technology-partnerships
 
-- [Spatial Computing App Development Services.](https://obrive.com/services/spatial-computing-app-development)
+### Spatial Computing App Development Services.
+- URL: https://obrive.com/services/spatial-computing-app-development
 
-- [Mixed Reality Development Services Across Industries](https://obrive.com/services/mixed-reality-development)
+### Mixed Reality Development Services Across Industries
+- URL: https://obrive.com/services/mixed-reality-development
 
-- [Answer Engine Optimization (AEO) Services Across Industries — For the AI Era](https://obrive.com/services/aeo-service)
+### Answer Engine Optimization (AEO) Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/aeo-service
 
-- [AI Consulting Services Across Industries — For the AI Era](https://obrive.com/services/ai-consulting)
+### AI Consulting Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/ai-consulting
 
-- [Content Marketing Services Across Industries — For the AI Era](https://obrive.com/services/content-marketing-service)
+### Content Marketing Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/content-marketing-service
 
-- [Generative Engine Optimization (GEO) Services Across Industries — For the AI Era](https://obrive.com/services/geo-service)
+### Generative Engine Optimization (GEO) Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/geo-service
 
-- [Mobile App Design Services for the AI Era — Across Industries](https://obrive.com/services/mobile-app-design-service)
+### Mobile App Design Services for the AI Era — Across Industries
+- URL: https://obrive.com/services/mobile-app-design-service
 
-- [Mobile App Development Services Across Industries — For the AI Era](https://obrive.com/services/mobile-app-development)
+### Mobile App Development Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/mobile-app-development
 
-- [SEO Services Across Industries — For the AI Era](https://obrive.com/services/seo-service)
+### SEO Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/seo-service
 
-- [Web App & SaaS MVP Development Services Across Industries — For the AI Era](https://obrive.com/services/web-app-saas-mvp-development)
+### Web App & SaaS MVP Development Services Across Industries — For the AI Era
+- URL: https://obrive.com/services/web-app-saas-mvp-development
 
-- [Website Design Services for the AI Era — Across Industries](https://obrive.com/services/website-design-service)
+### Website Design Services for the AI Era — Across Industries
+- URL: https://obrive.com/services/website-design-service
 
-- [Website Development Services for the AI Era — Across Industries](https://obrive.com/services/website-development-service)
+### Website Development Services for the AI Era — Across Industries
+- URL: https://obrive.com/services/website-development-service
 
 ## Products
-- [Obpark](https://obrive.com/products/obpark)
+### Obpark
+- URL: https://obrive.com/products/obpark
 
-- [Obnest](https://obrive.com/products/obnest)
+### Obnest
+- URL: https://obrive.com/products/obnest
 
-- [Obnavi](https://obrive.com/products/obnavi)
+### Obnavi
+- URL: https://obrive.com/products/obnavi
 
-- [Obmove](https://obrive.com/products/obmove)
+### Obmove
+- URL: https://obrive.com/products/obmove
 
 ## Industries
 - [Real Estate Industry Solutions](https://obrive.com/industries/real-estate)
