@@ -146,7 +146,7 @@ const Projects = () => {
           <Menu className="h-4 w-4" />
           Projects
         </button>
-        <span className="text-sm font-semibold text-[#1a472a]">
+        <span className="text-sm font-semibold text-[#073933]">
           {selectedProject ? "Project Details" : "All Projects"}
         </span>
       </div>
@@ -167,7 +167,7 @@ const Projects = () => {
         >
           <div className="h-full overflow-y-auto rounded-2xl bg-white p-3 shadow-sm">
             <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 lg:hidden">
-              <h2 className="text-sm font-semibold text-[#1a472a]">Projects</h2>
+              <h2 className="text-sm font-semibold text-[#073933]">Projects</h2>
               <button
                 type="button"
                 onClick={() => setIsProjectListOpen(false)}
@@ -202,7 +202,7 @@ const Projects = () => {
                       setIsProjectListOpen(false);
                     }}
                     className={`w-full rounded-lg px-3 py-2.5 text-start text-sm font-medium transition ${selectedProject?.id === project.id
-                        ? "bg-[#1a472a] text-white"
+                        ? "bg-[#073933] text-white"
                         : "bg-gray-50 text-gray-700 hover:bg-gray-100"
                       }`}
                   >
@@ -232,7 +232,7 @@ const Projects = () => {
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-lg font-bold text-[#1a472a] truncate">
+                  <h2 className="text-lg font-bold text-[#073933] truncate">
                     {selectedProject.name}
                   </h2>
                   {selectedProject.description && (
@@ -262,7 +262,7 @@ const Projects = () => {
                 <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#f1f4f8] shadow-inner">
                   <FolderOpen className="h-10 w-10 text-[#5f6f83]" />
                 </div>
-                <h3 className="mb-2 text-xl font-bold text-[#1a472a]">
+                <h3 className="mb-2 text-xl font-bold text-[#073933]">
                   No Project Selected
                 </h3>
                 <p className="text-gray-500 mb-8">

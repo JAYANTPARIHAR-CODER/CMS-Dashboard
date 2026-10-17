@@ -131,7 +131,7 @@ const MyProjectsDetailsSection = ({
         <div className="mb-2 flex items-start justify-between gap-3">
           <div>
             <p className="mb-1 text-xs text-gray-500">{project.code}</p>
-            <h2 className="text-2xl font-bold text-[#1a472a]">
+            <h2 className="text-2xl font-bold text-[#073933]">
               {project.name}
             </h2>
           </div>
@@ -153,7 +153,7 @@ const MyProjectsDetailsSection = ({
       >
         <div className="mb-2 flex items-center justify-between">
           <span className="text-sm font-semibold text-gray-700">Progress</span>
-          <span className="text-sm font-bold text-[#1a472a]">{progress}%</span>
+          <span className="text-sm font-bold text-[#073933]">{progress}%</span>
         </div>
         <div className="h-2.5 w-full rounded-full bg-gray-200 overflow-hidden">
           <motion.div
@@ -192,12 +192,12 @@ const MyProjectsDetailsSection = ({
       >
         <motion.div variants={itemVariants}>
           <p className="mb-1 text-xs text-gray-500">Total Tasks</p>
-          <p className="text-xl font-bold text-[#1a472a]">{details.allTasks || 0}</p>
+          <p className="text-xl font-bold text-[#073933]">{details.allTasks || 0}</p>
           <p className="mt-1 text-xs text-gray-500">{completedTasks} completed</p>
         </motion.div>
         <motion.div variants={itemVariants}>
           <p className="mb-1 text-xs text-gray-500">Active Tasks</p>
-          <p className="text-xl font-bold text-[#1a472a]">{details.activeTasks || 0}</p>
+          <p className="text-xl font-bold text-[#073933]">{details.activeTasks || 0}</p>
         </motion.div>
         <motion.div variants={itemVariants}>
           <p className="mb-1 text-xs text-gray-500">Priority</p>
@@ -221,7 +221,7 @@ const MyProjectsDetailsSection = ({
         initial="hidden"
         animate="visible"
       >
-        <h3 className="mb-3 text-sm font-semibold text-[#1a472a]">Timeline</h3>
+        <h3 className="mb-3 text-sm font-semibold text-[#073933]">Timeline</h3>
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Calendar className="h-4 w-4 text-gray-400" />
