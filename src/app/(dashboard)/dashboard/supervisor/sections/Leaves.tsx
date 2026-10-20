@@ -315,7 +315,7 @@ const Leaves = () => {
             <Menu className="h-4 w-4" />
             Leave Requests
           </button>
-          <span className="text-sm font-semibold text-[#1a472a]">
+          <span className="text-sm font-semibold text-[#073933]">
             {selectedLeave ? "Leave Details" : "Leaves"}
           </span>
         </div>
@@ -397,7 +397,7 @@ const Leaves = () => {
         >
           <div className="h-full overflow-y-auto rounded-2xl bg-white p-3 shadow-sm">
             <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 lg:hidden">
-              <h2 className="text-sm font-semibold text-[#1a472a]">Leaves</h2>
+              <h2 className="text-sm font-semibold text-[#073933]">Leaves</h2>
               <button
                 type="button"
                 onClick={() => setIsLeaveListOpen(false)}
@@ -409,7 +409,7 @@ const Leaves = () => {
 
             {/* Leave Requests List */}
             <div className="mb-4 hidden lg:block border-b border-gray-100 pb-3">
-              <h2 className="text-sm font-semibold text-[#1a472a] uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-[#073933] uppercase tracking-wider">
                 Leave Requests
               </h2>
             </div>
@@ -429,7 +429,7 @@ const Leaves = () => {
                       setIsLeaveListOpen(false);
                     }}
                     className={`w-full rounded-lg px-3 py-2.5 text-start text-sm transition ${selectedLeave?.id === leave.id
-                      ? "bg-[#1a472a] text-white"
+                      ? "bg-[#073933] text-white"
                       : "bg-gray-50 text-gray-700 hover:bg-gray-100"
                       }`}
                   >
@@ -532,7 +532,7 @@ const Leaves = () => {
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-lg font-bold text-[#1a472a] truncate">
+                  <h2 className="text-lg font-bold text-[#073933] truncate">
                     {selectedLeave.users?.name || "Unknown"}'s Leave Request
                   </h2>
                   <p className="text-xs text-gray-600 truncate">
@@ -643,14 +643,14 @@ const Leaves = () => {
                           handleUpdateStatus(selectedLeave.id, e.target.value)
                         }
                         disabled={updating}
-                        className={`rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-[#1a472a] disabled:opacity-50 ${getStatusColor(selectedLeave.status)}`}
+                        className={`rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-[#073933] disabled:opacity-50 ${getStatusColor(selectedLeave.status)}`}
                       >
                         <option value="pending">Pending</option>
                         <option value="approved">Approved</option>
                         <option value="rejected">Rejected</option>
                       </select>
                       {updating && (
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#1a472a] border-t-transparent"></div>
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#073933] border-t-transparent"></div>
                       )}
                     </div>
                   </div>

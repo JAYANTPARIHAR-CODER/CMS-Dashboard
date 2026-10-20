@@ -13,7 +13,7 @@ import ProjectsSection from "./sections/ProjectsSection";
 export const dynamic = "force-dynamic";
 
 export default function ClientDashboard() {
-  const { loading, error, refetch, user } = useDashboardData("client");
+  const { loading, error, refetch, user, me } = useDashboardData("client");
   const [activeSection, setActiveSection] = useState("projects");
   const [supportOpen, setSupportOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -79,7 +79,7 @@ export default function ClientDashboard() {
 
         {/* Global Dashboard Header */}
         <Header
-          userName={user?.name || "Client"}
+          userName={user?.name || me?.name || "Client"}
           activeSection={activeSection}
           onRefresh={() => refetch()}
         />

@@ -65,7 +65,7 @@ const ProjectsSection = () => {
           <Menu className="h-4 w-4" />
           Projects
         </button>
-        <span className="text-sm font-semibold text-[#1a472a]">
+        <span className="text-sm font-semibold text-[#073933]">
           {sectionLabel}
         </span>
       </div>
@@ -85,7 +85,7 @@ const ProjectsSection = () => {
         >
           <div className="h-full overflow-y-auto rounded-2xl bg-white p-3 shadow-sm">
             <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 lg:hidden">
-              <h2 className="text-sm font-semibold text-[#1a472a]">
+              <h2 className="text-sm font-semibold text-[#073933]">
                 Current Projects
               </h2>
               <button
@@ -111,7 +111,7 @@ const ProjectsSection = () => {
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="grid gap-3 rounded-2xl bg-[#eef7ff] p-3 shadow-sm sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] lg:items-center">
             <div className="min-w-0">
-              <span className="text-sm font-semibold capitalize text-[#1a472a]">
+              <span className="text-sm font-semibold capitalize text-[#073933]">
                 {sectionLabel}
               </span>
             </div>
@@ -133,8 +133,8 @@ const ProjectsSection = () => {
                   style={{ backgroundImage: `url(${s.iconSrc})` }}
                   className={`group inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl border bg-[center] bg-no-repeat transition duration-200 ${
                     section === s.section
-                      ? "border-[#1a472a]  bg-[#ffffff] bg-[length:18px_18px] "
-                      : "border-[#1a472a] bg-[#ffffff] bg-[length:16px_16px]  hover:-translate-y-1 hover:border-[#1a472a] hover:bg-[#1a472a] hover:bg-[length:20px_20px] hover:shadow-[0_16px_30px_rgba(59,130,246,0.22)]"
+                      ? "border-[#074139] bg-[#ffffff] bg-[length:18px_18px] "
+                      : "border-[#c9def4] bg-[#ffffff] bg-[length:16px_16px] hover:-translate-y-1 hover:border-[#074139] hover:bg-[#e9f4ff] hover:bg-[length:20px_20px] hover:shadow-[0_16px_30px_rgba(59,130,246,0.22)]"
                   }`}
                 >
                   <span className="sr-only">{s.iconAlt}</span>

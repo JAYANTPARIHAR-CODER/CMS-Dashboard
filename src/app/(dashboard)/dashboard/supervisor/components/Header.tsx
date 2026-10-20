@@ -30,7 +30,7 @@ export default function Header({
                 <input
                   type="text"
                   placeholder="Search..."
-                  className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 ps-8 pe-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#1a472a]"
+                  className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 ps-8 pe-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#073933]"
                 />
               </div>
             </div>

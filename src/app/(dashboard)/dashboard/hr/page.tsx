@@ -81,6 +81,7 @@ export default function HRDashboard() {
     events,
     activities,
     user,
+    me,
     loading: dashboardLoading,
     error: dashboardError,
     refetch,
@@ -250,7 +251,7 @@ export default function HRDashboard() {
   return (
     <>
       {/* 1. Official Obrive Sidebar */}
-      <div className="contents md:flex md:h-full md:w-auto md:flex-col md:rounded-2xl">
+      <div className="contents md:flex md:h-full md:w-auto md:flex-col md:rounded-2xl shrink-0">
         <Sidebar
           navItems={navItems}
           activeSection={activeSection}
@@ -281,11 +282,12 @@ export default function HRDashboard() {
 
         {/* Header */}
         <Header
-          userName={user?.name || "HR Admin"}
+          userName={user?.name || me?.name || "HR Admin"}
           activeSection={activeSection}
           onRefresh={() => refetch()}
         />
 
+        <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden">
         {/* SECTION: DASHBOARD */}
         {activeSection === "dashboard" && (
           <motion.div
@@ -664,12 +666,19 @@ export default function HRDashboard() {
 
         {/* OTHER SECTIONS */}
         {activeSection === "projects" && (
-          <Projects projects={projects} variant="projects" />
+          <div className="flex-1 overflow-y-auto p-4 w-full">
+            <Projects projects={projects} variant="projects" />
+          </div>
         )}
         {activeSection === "calender" && <Calender />}
         {activeSection === "Vacations" && <Vacations />}
         {activeSection === "tasks" && <Notes />}
-        {activeSection === "messenger" && <Messenger />}
+        {activeSection === "messenger" && (
+          <div className="flex-1 p-4 overflow-hidden h-full">
+            <Messenger />
+          </div>
+        )}
+        </div>
       </div>
 
       {/* History Modal */}

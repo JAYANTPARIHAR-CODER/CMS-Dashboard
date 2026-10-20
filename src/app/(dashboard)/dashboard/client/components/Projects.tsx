@@ -111,7 +111,7 @@ export default function Projects({
     return (
       <section className="bg-transparent">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-extrabold text-[#1a472a]">Projects</h2>
+          <h2 className="text-base font-extrabold text-[#073933]">Projects</h2>
 
           <button
             type="button"
@@ -141,7 +141,7 @@ export default function Projects({
       <div className="flex flex-col gap-6 h-full">
         <div className="bg-transparent">
           <div className="flex items-center justify-center mb-3 border-b p-2 border-[#d6d4d4]">
-            <h2 className="text-base font-extrabold text-[#1a472a]">
+            <h2 className="text-base font-extrabold text-[#073933]">
               Current Projects
             </h2>
           </div>

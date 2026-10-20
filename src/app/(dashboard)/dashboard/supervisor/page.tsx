@@ -14,6 +14,8 @@ import supportImg from "@/assets/images/employee/illustration.png";
 import Messenger from "@/components/chat/Messenger";
 import Calender from "@/components/dashboard/Calender";
 import Sidebar from "@/components/dashboard/Sidebar";
+import SkeletonLoading from "@/components/SkelitonLoading";
+import { formatHumanErrorMessage } from "@/lib/toast";
 import Header from "../employee/components/Header";
 import { useDashboardData } from "../useDashboardData";
 import Dashboard from "./sections/Dashboard";
@@ -24,7 +26,7 @@ import StickyNotes from "./sections/StickyNotes";
 export const dynamic = "force-dynamic";
 
 export default function SupervisorDashboard() {
-  const { user, me, refetch } = useDashboardData("supervisor");
+  const { user, me, refetch, loading, error } = useDashboardData("supervisor");
   const [activeSection, setActiveSection] = useState("dashboard");
   const [supportOpen, setSupportOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -37,6 +39,32 @@ export default function SupervisorDashboard() {
     { label: "Sticky Notes", icon: List, key: "sticky-notes" },
     { label: "Messenger", icon: MessageSquare, key: "messenger" },
   ];
+
+  if (loading) {
+    return <SkeletonLoading />;
+  }
+
+  if (error) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-4">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-5 rounded-2xl text-center shadow-xs max-w-md">
+          <p className="font-bold text-base text-red-900">Dashboard Unavailable</p>
+          <p className="text-xs text-red-700 mt-1 mb-4 leading-relaxed">
+            {formatHumanErrorMessage(
+              error,
+              "We encountered an issue loading the supervisor dashboard. Please try again.",
+            )}
+          </p>
+          <button
+            onClick={() => refetch()}
+            className="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-4 py-2 rounded-xl font-semibold transition"
+          >
+            Retry Connection
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -52,7 +80,7 @@ export default function SupervisorDashboard() {
         />
       </div>
 
-      <div className="flex w-full flex-1 min-w-0 min-h-0 flex-col gap-2 overflow-hidden">
+      <div className="flex-1 flex flex-col gap-2 overflow-hidden min-w-0 min-h-0">
         {/* Mobile menu bar */}
         <div className="sticky top-2 z-30 flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-xs md:hidden shrink-0">
           <button
