@@ -1,32 +1,39 @@
 const { prisma } = require("../../../db");
 const { hashPassword } = require("../../utils/bcrypt");
+
 exports.getAllUsers = async () => {
   const [users, clients] = await Promise.all([
-    prisma.user.findMany({
+    prisma.users.findMany({
+      where: { role: { not: "client" } },
       select: {
         id: true,
+        userid: true,
         email: true,
+        name: true,
         role: true,
-        isActive: true,
-        createdAt: true,
-        employee: {
-          select: { fullName: true, department: true, designation: true },
-        },
-        hr: { select: { fullName: true } },
+        department: true,
+        job_title: true,
+        phone_number: true,
+        is_active: true,
+        status: true,
+        created_at: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { created_at: "desc" },
     }),
-    prisma.client.findMany({
+    prisma.users.findMany({
+      where: { role: "client" },
       select: {
         id: true,
-        clientId: true,
-        companyName: true,
-        contactName: true,
+        userid: true,
+        name: true,
         email: true,
-        isActive: true,
-        createdAt: true,
+        phone_number: true,
+        department: true,
+        is_active: true,
+        status: true,
+        created_at: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { created_at: "desc" },
     }),
   ]);
   return { users, clients };
@@ -34,66 +41,88 @@ exports.getAllUsers = async () => {
 
 exports.createEmployee = async (data) => {
   const hash = await hashPassword(data.password);
-  return prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: { email: data.email, password: hash, role: "employee" },
-    });
-    const employee = await tx.employee.create({
-      data: {
-        userId: user.id,
-        fullName: data.fullName,
-        phone: data.phone,
-        department: data.department,
-        designation: data.designation,
-        dateJoined: data.dateJoined ? new Date(data.dateJoined) : undefined,
-      },
-    });
-    return {
-      user: { id: user.id, email: user.email, role: user.role },
-      employee: { id: employee.id, fullName: employee.fullName },
-    };
+  const count = await prisma.users.count({ where: { role: "employee" } });
+  const userid = `EMP-${String(count + 1).padStart(4, "0")}`;
+
+  const user = await prisma.users.create({
+    data: {
+      userid,
+      email: data.email,
+      name: data.fullName || data.name,
+      password: hash,
+      role: "employee",
+      department: data.department || null,
+      job_title: data.designation || data.job_title || null,
+      phone_number: data.phone || data.phone_number || null,
+      join_date: data.dateJoined ? new Date(data.dateJoined) : new Date(),
+      updated_at: new Date(),
+    },
+    select: {
+      id: true,
+      userid: true,
+      email: true,
+      name: true,
+      role: true,
+      department: true,
+      job_title: true,
+    },
   });
+
+  return { user, employee: user };
 };
 
 exports.createHr = async (data) => {
   const hash = await hashPassword(data.password);
-  return prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: { email: data.email, password: hash, role: "HR" },
-    });
-    const hr = await tx.hr.create({
-      data: { userId: user.id, fullName: data.fullName, phone: data.phone },
-    });
-    return {
-      user: { id: user.id, email: user.email, role: user.role },
-      hr: { id: hr.id, fullName: hr.fullName },
-    };
+  const count = await prisma.users.count({ where: { role: "hr" } });
+  const userid = `HR-${String(count + 1).padStart(4, "0")}`;
+
+  const user = await prisma.users.create({
+    data: {
+      userid,
+      email: data.email,
+      name: data.fullName || data.name,
+      password: hash,
+      role: "hr",
+      phone_number: data.phone || data.phone_number || null,
+      updated_at: new Date(),
+    },
+    select: {
+      id: true,
+      userid: true,
+      email: true,
+      name: true,
+      role: true,
+    },
   });
+
+  return { user, hr: user };
 };
 
 exports.createClient = async (data) => {
   const hash = await hashPassword(data.password);
-  const count = await prisma.client.count();
+  const count = await prisma.users.count({ where: { role: "client" } });
   const clientId = `CLT-${String(count + 1).padStart(4, "0")}`;
 
-  const client = await prisma.client.create({
+  const client = await prisma.users.create({
     data: {
-      clientId,
+      userid: clientId,
       email: data.email,
+      name: data.companyName || data.contactName || data.name,
       password: hash,
-      companyName: data.companyName,
-      contactName: data.contactName,
-      phone: data.phone,
-      industry: data.industry,
+      role: "client",
+      phone_number: data.phone || data.phone_number || null,
+      department: data.industry || null,
+      updated_at: new Date(),
     },
     select: {
       id: true,
-      clientId: true,
-      companyName: true,
+      userid: true,
+      name: true,
       email: true,
-      contactName: true,
+      role: true,
     },
   });
+
   return client;
 };
 

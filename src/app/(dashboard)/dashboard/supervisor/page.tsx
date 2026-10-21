@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Building2,
   Calendar,
   FolderOpen,
   LayoutDashboard,
@@ -8,11 +9,14 @@ import {
   Menu,
   MessageSquare,
   Palmtree,
+  TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
 import supportImg from "@/assets/images/employee/illustration.png";
 import Messenger from "@/components/chat/Messenger";
 import Calender from "@/components/dashboard/Calender";
+import CrmDirectory from "@/components/dashboard/crm/CrmDirectory";
+import DealsPipeline from "@/components/dashboard/crm/DealsPipeline";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Dashboard from "./sections/Dashboard";
 import Leaves from "./sections/Leaves";
@@ -29,6 +33,8 @@ export default function SupervisorDashboard() {
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
     { label: "Projects", icon: FolderOpen, key: "projects" },
+    { label: "Pipeline", icon: TrendingUp, key: "pipeline" },
+    { label: "Accounts", icon: Building2, key: "crm-directory" },
     { label: "Calender", icon: Calendar, key: "calender" },
     { label: "Leaves", icon: Calendar, key: "leaves" },
     { label: "Sticky Notes", icon: List, key: "sticky-notes" },
@@ -69,6 +75,8 @@ export default function SupervisorDashboard() {
           <Dashboard setActiveSection={setActiveSection} />
         )}
         {activeSection === "projects" && <Projects />}
+        {activeSection === "pipeline" && <DealsPipeline />}
+        {activeSection === "crm-directory" && <CrmDirectory />}
         {activeSection === "calender" && <Calender />}
         {activeSection === "leaves" && <Leaves />}
         {activeSection === "sticky-notes" && <StickyNotes />}

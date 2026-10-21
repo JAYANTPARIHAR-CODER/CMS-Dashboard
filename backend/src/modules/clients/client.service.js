@@ -49,57 +49,117 @@ exports.clientLogin = async (clientId) => {
   };
 };
 
-// ========== HIS EXISTING CODE (Keep as is - DON'T CHANGE) ==========
-exports.getMyProfile = async (clientId) => {
-  const client = await prisma.client.findUnique({
-    where: { id: clientId },
+// ========== CLIENT QUERIES (FIXED FOR PRISMA SCHEMA) ==========
+exports.getMyProfile = async (userId) => {
+  const client = await prisma.users.findUnique({
+    where: { id: Number(userId) },
     select: {
       id: true,
-      clientId: true,
-      companyName: true,
-      contactName: true,
+      userid: true,
+      name: true,
       email: true,
-      phone: true,
-      industry: true,
+      phone_number: true,
+      department: true,
+      status: true,
+      avatar_url: true,
+      created_at: true,
     },
   });
   if (!client) throw { status: 404, message: "Client not found" };
-  return client;
+  return {
+    id: client.id,
+    clientId: client.userid,
+    companyName: client.department || client.name,
+    contactName: client.name,
+    email: client.email,
+    phone: client.phone_number,
+    status: client.status,
+    avatarUrl: client.avatar_url,
+    createdAt: client.created_at,
+  };
 };
 
-exports.getMyProjects = async (clientId) => {
-  return prisma.project.findMany({
-    where: { clientId },
+exports.getMyProjects = async (userId) => {
+  const user = await prisma.users.findUnique({
+    where: { id: Number(userId) },
+    select: { id: true, userid: true },
+  });
+  if (!user) throw { status: 404, message: "Client not found" };
+
+  const clientIds = [String(user.id), user.userid].filter(Boolean);
+
+  return prisma.projects.findMany({
+    where: { client_id: { in: clientIds } },
     include: {
-      assignments: {
+      project_assignments: {
         include: {
-          employee: { select: { fullName: true, designation: true } },
+          employee: {
+            select: { id: true, name: true, role: true, email: true },
+          },
+        },
+      },
+      tasks: {
+        select: {
+          id: true,
+          task_number: true,
+          title: true,
+          status: true,
+          deadline: true,
         },
       },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { created_at: "desc" },
   });
 };
 
-exports.getProjectById = async (clientId, projectId) => {
-  const project = await prisma.project.findFirst({
-    where: { id: projectId, clientId },
+exports.getProjectById = async (userId, projectId) => {
+  const user = await prisma.users.findUnique({
+    where: { id: Number(userId) },
+    select: { id: true, userid: true },
+  });
+  if (!user) throw { status: 404, message: "Client not found" };
+
+  const clientIds = [String(user.id), user.userid].filter(Boolean);
+
+  const project = await prisma.projects.findFirst({
+    where: {
+      id: Number(projectId),
+      client_id: { in: clientIds },
+    },
     include: {
-      assignments: { include: { employee: true } },
-      meetings: true,
+      project_assignments: {
+        include: {
+          employee: {
+            select: { id: true, name: true, role: true, email: true },
+          },
+        },
+      },
+      tasks: true,
     },
   });
   if (!project) throw { status: 404, message: "Project not found" };
   return project;
 };
 
-exports.requestProject = async (clientId, data) => {
-  return prisma.project.create({
+exports.requestProject = async (userId, data) => {
+  const user = await prisma.users.findUnique({
+    where: { id: Number(userId) },
+    select: { id: true, userid: true },
+  });
+  if (!user) throw { status: 404, message: "Client not found" };
+
+  const count = await prisma.projects.count();
+  const projectId = `PRJ-${String(count + 1).padStart(5, "0")}`;
+
+  return prisma.projects.create({
     data: {
-      title: data.title,
-      description: data.description,
-      clientId,
-      status: "PENDING",
+      project_id: projectId,
+      name: data.title || data.name || "Untitled Project Request",
+      description: data.description || null,
+      client_id: user.userid || String(user.id),
+      project_status: "PENDING",
+      priority: data.priority || "Medium",
     },
   });
 };
+

@@ -65,9 +65,12 @@ model projects {
   created_at          DateTime?             @default(now()) @db.Timestamp(6)
   project_status      String?               @db.Text
   client_id           String?               @db.VarChar(255)
+  crm_company_id      Int?
   project_assignments project_assignments[]
   tasks               tasks[]
   leader              users?                @relation("ProjectLeader", fields: [leader_id], references: [id])
+  crm_company         crm_companies?        @relation(fields: [crm_company_id], references: [id], onDelete: SetNull)
+  crm_activities      crm_activities[]
 }
 
 model sticky_notes {
@@ -98,6 +101,7 @@ model tasks {
   assigned_user users?    @relation("TaskAssignedTo", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
   creator       users?    @relation("TaskCreatedBy", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projects      projects? @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  crm_activities crm_activities[]
 
   @@index([project_id], map: "idx_tasks_project_id")
   @@index([assigned_to], map: "idx_tasks_assigned_to")
@@ -159,6 +163,11 @@ model users {
   //Room relations
   room_role_assignments room_role_assignments[] @relation("RoomRoleAssignmentUser")
   room_invites          room_invites[]          @relation("RoomInviteUser")
+
+  // CRM relations
+  crm_companies_owned   crm_companies[]
+  crm_deals_owned       crm_deals[]
+  crm_activities        crm_activities[]
 }
 
 model leaves {
@@ -925,3 +934,94 @@ model obrive_statistics {
 
   asset obrive_research_assets @relation(fields: [asset_id], references: [id], onDelete: Cascade)
 }
+
+// =====================================================
+// TWENTY-STYLE CRM MODELS
+// =====================================================
+
+model crm_companies {
+  id           Int            @id @default(autoincrement())
+  name         String         @db.VarChar(255)
+  domain       String?        @db.VarChar(255)
+  industry     String?        @db.VarChar(100)
+  address      String?        @db.Text
+  phone        String?        @db.VarChar(50)
+  website      String?        @db.VarChar(255)
+  owner_id     Int?
+  created_at   DateTime       @default(now()) @db.Timestamp(6)
+  updated_at   DateTime       @updatedAt @db.Timestamp(6)
+  owner        users?         @relation(fields: [owner_id], references: [id], onDelete: SetNull)
+  contacts     crm_contacts[]
+  deals        crm_deals[]
+  projects     projects[]
+
+  @@map("crm_companies")
+}
+
+model crm_contacts {
+  id           Int            @id @default(autoincrement())
+  company_id   Int?
+  name         String         @db.VarChar(100)
+  email        String         @db.VarChar(255)
+  phone        String?        @db.VarChar(50)
+  job_title    String?        @db.VarChar(100)
+  avatar_url   String?        @db.Text
+  created_at   DateTime       @default(now()) @db.Timestamp(6)
+  updated_at   DateTime       @updatedAt @db.Timestamp(6)
+  company      crm_companies? @relation(fields: [company_id], references: [id], onDelete: SetNull)
+  deals        crm_deals[]
+  activities   crm_activities[]
+
+  @@map("crm_contacts")
+}
+
+model crm_pipeline_stages {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(50) // Lead, Qualified, Proposal, Negotiation, Won, Lost
+  position    Int         @default(0)
+  color       String?     @default("#073933") @db.VarChar(20)
+  deals       crm_deals[]
+
+  @@map("crm_pipeline_stages")
+}
+
+model crm_deals {
+  id           Int                 @id @default(autoincrement())
+  title        String              @db.VarChar(255)
+  value        Decimal             @default(0.00) @db.Decimal(12, 2)
+  currency     String              @default("USD") @db.VarChar(10)
+  stage_id     Int
+  company_id   Int?
+  contact_id   Int?
+  owner_id     Int?
+  close_date   DateTime?           @db.Date
+  created_at   DateTime            @default(now()) @db.Timestamp(6)
+  updated_at   DateTime            @updatedAt @db.Timestamp(6)
+  stage        crm_pipeline_stages @relation(fields: [stage_id], references: [id], onDelete: Cascade)
+  company      crm_companies?      @relation(fields: [company_id], references: [id], onDelete: SetNull)
+  contact      crm_contacts?       @relation(fields: [contact_id], references: [id], onDelete: SetNull)
+  owner        users?              @relation(fields: [owner_id], references: [id], onDelete: SetNull)
+  activities   crm_activities[]
+
+  @@map("crm_deals")
+}
+
+model crm_activities {
+  id          Int           @id @default(autoincrement())
+  user_id     Int
+  type        String        @db.VarChar(30) // note, status_change, task_update, meeting, email
+  content     String        @db.Text
+  deal_id     Int?
+  contact_id  Int?
+  task_id     Int?
+  project_id  Int?
+  created_at  DateTime      @default(now()) @db.Timestamp(6)
+  user        users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  deal        crm_deals?    @relation(fields: [deal_id], references: [id], onDelete: Cascade)
+  contact     crm_contacts? @relation(fields: [contact_id], references: [id], onDelete: Cascade)
+  task        tasks?        @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  project     projects?     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@map("crm_activities")
+}
+

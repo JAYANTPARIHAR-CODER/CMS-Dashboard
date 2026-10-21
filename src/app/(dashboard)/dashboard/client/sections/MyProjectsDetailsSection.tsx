@@ -57,8 +57,9 @@ const MyProjectsDetailsSection = ({
   const handleUpdateProgress = async (newProgress: number) => {
     try {
       setUpdatingProgress(true);
-      const response = await apiFetch(`/projects/${project.id}/status`, {
+      const response = await apiFetch(`/projects/${project.id}/progress`, {
         method: "PUT",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ progress: newProgress }),
       });
       const result = await response.json();

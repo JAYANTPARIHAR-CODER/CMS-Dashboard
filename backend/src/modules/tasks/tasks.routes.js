@@ -63,4 +63,20 @@ router.get(
   ctrl.getProjectTeamMembers,
 );
 
+// Task activities/updates
+router.post(
+  "/:taskId/updates",
+  authenticate,
+  zodValidate({ part: "params", schema: TaskIdParamSchema }),
+  ctrl.addTaskUpdate,
+);
+
+router.get(
+  "/:taskId/updates",
+  authenticate,
+  zodValidate({ part: "params", schema: TaskIdParamSchema }),
+  ctrl.getTaskUpdates,
+);
+
 module.exports = router;
+

@@ -129,3 +129,33 @@ exports.getProjectTeamMembers = async (req, res) => {
     errorResponse(res, err.message, 400);
   }
 };
+
+exports.addTaskUpdate = async (req, res) => {
+  try {
+    const { taskId } = req.params;
+    const { content } = req.body;
+    if (!content || !content.trim()) {
+      return errorResponse(res, "Update content is required", 400);
+    }
+
+    const activity = await taskService.addTaskUpdate(
+      taskId,
+      req.user.id,
+      content,
+    );
+    successResponse(res, activity, "Task update added successfully", 201);
+  } catch (err) {
+    errorResponse(res, err.message, 400);
+  }
+};
+
+exports.getTaskUpdates = async (req, res) => {
+  try {
+    const { taskId } = req.params;
+    const updates = await taskService.getTaskUpdates(taskId);
+    successResponse(res, updates, "Task updates retrieved successfully");
+  } catch (err) {
+    errorResponse(res, err.message, 400);
+  }
+};
+

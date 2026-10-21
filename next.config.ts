@@ -242,6 +242,7 @@ const nextConfig: NextConfig = {
 
     const expressRoutes = [
       "auth",
+      "crm",
       "employee",
       "clients",
       "client",

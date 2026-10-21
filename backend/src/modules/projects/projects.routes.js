@@ -52,6 +52,11 @@ router.put(
   ctrl.updateProjectProgress,
 );
 router.put(
+  "/:id/status",
+  authenticate,
+  ctrl.updateProjectProgress,
+);
+router.put(
   "/:id/leader",
   authenticate,
   zodValidate({ part: "params", schema: ProjectIdParamSchema }),

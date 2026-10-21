@@ -67,6 +67,49 @@ const MyProjectTasksSection = ({ project }: Props) => {
   const [_updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [updateText, setUpdateText] = useState("");
+  const [taskActivities, setTaskActivities] = useState<Record<number, any[]>>({});
+  const [savingUpdate, setSavingUpdate] = useState(false);
+
+  const fetchTaskActivities = async (taskId: number) => {
+    try {
+      const res = await apiFetch(`/tasks/${taskId}/updates`);
+      const json = await res.json();
+      if (res.ok && Array.isArray(json.data)) {
+        setTaskActivities((prev) => ({ ...prev, [taskId]: json.data }));
+      }
+    } catch (err) {
+      console.error("Failed to fetch task updates:", err);
+    }
+  };
+
+  const handleSelectTask = (task: Task) => {
+    setSelectedTask(task);
+    fetchTaskActivities(task.id);
+  };
+
+  const handleSaveUpdate = async () => {
+    if (!selectedTask || !updateText.trim()) return;
+    try {
+      setSavingUpdate(true);
+      const res = await apiFetch(`/tasks/${selectedTask.id}/updates`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: updateText.trim() }),
+      });
+      const json = await res.json();
+      if (res.ok && json.data) {
+        setTaskActivities((prev) => ({
+          ...prev,
+          [selectedTask.id]: [json.data, ...(prev[selectedTask.id] || [])],
+        }));
+        setUpdateText("");
+      }
+    } catch (err) {
+      console.error("Failed to save task update:", err);
+    } finally {
+      setSavingUpdate(false);
+    }
+  };
 
   useEffect(() => {
     const projectId = project?.id ? Number(project.id) : null;
@@ -172,7 +215,7 @@ const MyProjectTasksSection = ({ project }: Props) => {
               return (
                 <motion.div layout key={task.id}>
                   <div
-                    onClick={() => setSelectedTask(task)}
+                    onClick={() => handleSelectTask(task)}
                     className="cursor-pointer rounded-2xl bg-white px-4 py-4 sm:px-5 scrollbar-hide"
                   >
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 ">
@@ -228,49 +271,51 @@ const MyProjectTasksSection = ({ project }: Props) => {
                           Description
                         </label>
                         <p className="text-sm text-gray-600 mt-3">
-                          {task.description}
+                          {task.description || "No description provided."}
                         </p>
 
                         {/* RECENT ACTIVITY */}
                         <div className="mt-6">
-                          <p className="text-xs text-gray-500 mb-2">
+                          <p className="text-xs text-gray-500 mb-2 font-semibold">
                             Recent Activity
                           </p>
 
                           <div className="space-y-3">
-                            {/* dummy users */}
-                            {[
-                              {
-                                name: "Oscar Holloway",
-                                role: "UI/UX",
-                                text: "Updated task UI",
-                                img: "https://i.pravatar.cc/40?img=1",
-                              },
-                              {
-                                name: "Emily Tyler",
-                                role: "Copywriter",
-                                text: "Added content changes",
-                                img: "https://i.pravatar.cc/40?img=2",
-                              },
-                            ].map((u, i) => (
-                              <div key={i} className="flex gap-3 items-start">
-                                <img
-                                  src={u.img}
-                                  className="w-8 h-8 rounded-full"
-                                />
-                                <div>
-                                  <p className="text-sm font-medium">
-                                    {u.name}
-                                  </p>
-                                  <p className="text-[11px] text-gray-500">
-                                    {u.role}
-                                  </p>
-                                  <p className="text-sm bg-gray-100 px-3 py-1 rounded mt-1">
-                                    {u.text}
-                                  </p>
+                            {(taskActivities[task.id] || []).length === 0 ? (
+                              <p className="text-xs text-gray-400 italic">No activity updates yet.</p>
+                            ) : (
+                              (taskActivities[task.id] || []).map((u, i) => (
+                                <div key={u.id || i} className="flex gap-3 items-start">
+                                  {u.user?.avatar_url ? (
+                                    <img
+                                      src={u.user.avatar_url}
+                                      alt={u.user?.name || "User"}
+                                      className="w-8 h-8 rounded-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-8 h-8 rounded-full bg-[#073933] text-white text-xs font-bold flex items-center justify-center">
+                                      {u.user?.name ? u.user.name.charAt(0).toUpperCase() : "U"}
+                                    </div>
+                                  )}
+                                  <div>
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-sm font-medium">
+                                        {u.user?.name || "Team Member"}
+                                      </p>
+                                      <span className="text-[10px] text-gray-400">
+                                        {u.created_at ? new Date(u.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] text-gray-500">
+                                      {u.user?.job_title || u.user?.role || "Staff"}
+                                    </p>
+                                    <p className="text-sm bg-gray-100 px-3 py-1 rounded mt-1 text-gray-700">
+                                      {u.content}
+                                    </p>
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              ))
+                            )}
                           </div>
                         </div>
                       </motion.div>
@@ -323,22 +368,22 @@ const MyProjectTasksSection = ({ project }: Props) => {
             </select>
 
             {/* ADD UPDATE */}
-            <p className="text-xs text-gray-500 mb-1">Add Update</p>
+            <p className="text-xs text-gray-500 mb-1 font-medium">Add Update</p>
             <textarea
               value={updateText}
               onChange={(e) => setUpdateText(e.target.value)}
-              placeholder="Describe changes..."
-              className="w-full border rounded-lg p-2 text-sm"
+              placeholder="Describe changes or progress..."
+              className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#073933]/20"
+              rows={3}
+              disabled={savingUpdate}
             />
 
             <button
-              className="mt-3 w-full bg-blue-500 text-white py-2 rounded-lg text-sm"
-              onClick={() => {
-                console.log(updateText);
-                setUpdateText("");
-              }}
+              className="mt-3 w-full bg-[#073933] hover:bg-[#0a4a42] text-white py-2.5 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+              onClick={handleSaveUpdate}
+              disabled={savingUpdate || !updateText.trim()}
             >
-              Save Update
+              {savingUpdate ? "Saving..." : "Save Update"}
             </button>
           </motion.div>
         )}

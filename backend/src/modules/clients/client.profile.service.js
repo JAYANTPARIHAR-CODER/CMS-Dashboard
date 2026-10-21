@@ -4,10 +4,13 @@ const { prisma } = require("../../../db");
 class ClientProfileService {
   // Get client profile
   async getProfile(clientId) {
+    const idStr = String(clientId || "");
+    const idNum = Number(clientId) || 0;
+
     const result = await prisma.$queryRaw`
       SELECT id, userid, name, email, date_of_birth, status, created_at
       FROM users 
-      WHERE userid = ${clientId} AND role = 'client'
+      WHERE (userid = ${idStr} OR id = ${idNum}) AND role = 'client'
       LIMIT 1
     `;
 

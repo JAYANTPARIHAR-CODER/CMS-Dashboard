@@ -93,7 +93,7 @@ export function useDashboardData(userRole: UserRole) {
             ? "/projects/client/projects"
             : "/projects/user/projects";
 
-      const [projectsRes, eventsRes, usersRes, meRes, calendarRes] =
+      const [projectsRes, eventsRes, usersRes, meRes, calendarRes, activitiesRes] =
         await Promise.all(
           userRole === "client"
             ? [
@@ -111,6 +111,7 @@ export function useDashboardData(userRole: UserRole) {
                   ok: true,
                   json: async () => ({ success: true, data: [] }),
                 } as unknown as Response),
+                apiFetch("/crm/activities?limit=8", { method: "GET" }),
               ]
             : [
                 apiFetch(projectsEndpoint, { method: "GET" }),
@@ -118,6 +119,7 @@ export function useDashboardData(userRole: UserRole) {
                 apiFetch("/auth/users", { method: "GET" }),
                 apiFetch("/auth/me", { method: "GET" }),
                 apiFetch("/calendar/tasks", { method: "GET" }),
+                apiFetch("/crm/activities?limit=8", { method: "GET" }),
               ],
         );
 
@@ -168,6 +170,9 @@ export function useDashboardData(userRole: UserRole) {
         : { success: false, data: [] };
       const calendarResult = (await calendarRes?.ok)
         ? await calendarRes.json()
+        : { success: false, data: [] };
+      const activitiesResult = (await activitiesRes?.ok)
+        ? await activitiesRes.json()
         : { success: false, data: [] };
 
       console.log("Projects API Response:", projectsResult);
@@ -291,7 +296,7 @@ export function useDashboardData(userRole: UserRole) {
           projects: mappedProjects,
           workloadMembers: usersResult.data || [],
           events: mergedEvents,
-          activities: [],
+          activities: activitiesResult.data || [],
         });
       } else {
         throw new Error(projectsResult.message || "Failed to fetch projects");

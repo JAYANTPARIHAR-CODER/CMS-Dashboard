@@ -137,10 +137,10 @@ class ProjectService {
     }));
   }
 
-  async getClientProjects(clientId) {
-    // Fetch projects associated with a client. Note: this assumes a numeric `client_id` column
-    // exists on the `projects` table. If your schema uses a different relationship, update
-    // the WHERE clause accordingly.
+  async getClientProjects(clientId, userId) {
+    const idStr = clientId ? String(clientId) : "";
+    const userStr = userId ? String(userId) : "";
+
     const result = await prisma.$queryRaw`
       SELECT 
         p.id,
@@ -157,7 +157,7 @@ class ProjectService {
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'completed') as completed_tasks,
         (SELECT COUNT(*) FROM project_assignments pa WHERE pa.project_id = p.id) as assignees_count
       FROM projects p
-      WHERE p.client_id = ${clientId}
+      WHERE (p.client_id IS NOT NULL AND (p.client_id = ${idStr} OR p.client_id = ${userStr}))
       ORDER BY p.created_at DESC
     `;
 

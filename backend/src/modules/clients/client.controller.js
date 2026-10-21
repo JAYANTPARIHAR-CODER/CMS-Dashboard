@@ -20,9 +20,8 @@ exports.login = async (req, res, _next) => {
 
 // ========== DASHBOARD CONTROLLER (NEW) ==========
 exports.getDashboard = async (req, res, _next) => {
-  //here next means next middleware function which in this case is error handling middleware provided by express and default error handler of express will be used if next is not called with an error. wherever next is called with an error it will be passed to the error handling middleware and it will handle the error and send the response to the client.
   try {
-    const clientId = req.user.clientId;
+    const clientId = req.user.clientId || req.user.userid || req.user.id;
 
     // Get profile
     const profile = await profileService.getProfile(clientId);
@@ -40,7 +39,7 @@ exports.getDashboard = async (req, res, _next) => {
 // ========== PROFILE CONTROLLERS (NEW) ==========
 exports.getProfile = async (req, res, _next) => {
   try {
-    const clientId = req.user.clientId;
+    const clientId = req.user.clientId || req.user.userid || req.user.id;
     const profile = await profileService.getProfile(clientId);
     successResponse(res, profile, "Profile retrieved successfully");
   } catch (err) {
@@ -54,7 +53,7 @@ exports.getProfile = async (req, res, _next) => {
 
 exports.updateProfile = async (req, res, _next) => {
   try {
-    const clientId = req.user.clientId;
+    const clientId = req.user.clientId || req.user.userid || req.user.id;
     const { name, dateOfBirth } = req.body;
 
     const updatedProfile = await profileService.updateProfile(clientId, {

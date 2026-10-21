@@ -1,17 +1,21 @@
 "use client";
 
 import {
+  Building2,
   Calendar,
   FolderOpen,
   LayoutDashboard,
   List,
   MessageSquare,
   Palmtree,
+  TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
 import supportImg from "@/assets/images/employee/illustration.png";
 import Messenger from "@/components/chat/Messenger";
 import Calender from "@/components/dashboard/Calender";
+import CrmDirectory from "@/components/dashboard/crm/CrmDirectory";
+import DealsPipeline from "@/components/dashboard/crm/DealsPipeline";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Vacations from "@/components/dashboard/Vacations";
 import SkeletonLoading from "@/components/SkelitonLoading";
@@ -33,6 +37,8 @@ export default function EmployeeDashboard() {
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
     { label: "Projects", icon: FolderOpen, key: "projects" },
+    { label: "Pipeline", icon: TrendingUp, key: "pipeline" },
+    { label: "Accounts", icon: Building2, key: "crm-directory" },
     { label: "Calender", icon: Calendar, key: "calender" },
     { label: "Vacations", icon: Palmtree, key: "Vacations" },
     { label: "Sticky Notes", icon: List, key: "tasks" },
@@ -87,6 +93,8 @@ export default function EmployeeDashboard() {
           <Dashboard setActiveSection={setActiveSection} />
         )}
         {activeSection === "projects" && <ProjectsSection />}
+        {activeSection === "pipeline" && <DealsPipeline />}
+        {activeSection === "crm-directory" && <CrmDirectory />}
         {activeSection === "calender" && <Calender />}
         {activeSection === "events" && (
           <NearestEventsSection setActiveSection={setActiveSection} />

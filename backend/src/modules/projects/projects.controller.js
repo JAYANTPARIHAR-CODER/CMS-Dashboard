@@ -146,9 +146,9 @@ exports.assignProjectLeader = async (req, res) => {
 
 exports.getClientProjects = async (req, res) => {
   try {
-    // Prefer numeric user id from token (set during client login), fall back to any provided clientId
-    const clientId = req.user.clientId; //
-    const projects = await projectService.getClientProjects(clientId);
+    const clientId = req.user.clientId || req.user.userid;
+    const userId = req.user.id;
+    const projects = await projectService.getClientProjects(clientId, userId);
     successResponse(res, projects, "Client projects retrieved");
   } catch (err) {
     errorResponse(res, err.message, 500);

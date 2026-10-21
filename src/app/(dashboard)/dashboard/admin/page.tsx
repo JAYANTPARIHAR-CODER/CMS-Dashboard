@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
+  Building2,
   Calendar,
   FolderOpen,
   LayoutDashboard,
@@ -10,11 +11,14 @@ import {
   MessageSquare,
   RefreshCw,
   Shield,
+  TrendingUp,
   Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import Messenger from "@/components/chat/Messenger";
 import Calender from "@/components/dashboard/Calender";
+import CrmDirectory from "@/components/dashboard/crm/CrmDirectory";
+import DealsPipeline from "@/components/dashboard/crm/DealsPipeline";
 import Sidebar from "@/components/dashboard/Sidebar";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
@@ -59,6 +63,8 @@ export default function AdminDashboard() {
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
     { label: "Users", icon: Users, key: "users" },
+    { label: "Pipeline", icon: TrendingUp, key: "pipeline" },
+    { label: "Accounts", icon: Building2, key: "crm-directory" },
     { label: "Projects", icon: FolderOpen, key: "projects" },
     { label: "Calender", icon: Calendar, key: "calender" },
     { label: "Sticky Notes", icon: List, key: "sticky-notes" },
@@ -401,6 +407,8 @@ export default function AdminDashboard() {
           </motion.div>
         )}
 
+        {activeSection === "pipeline" && <DealsPipeline />}
+        {activeSection === "crm-directory" && <CrmDirectory />}
         {activeSection === "projects" && (
           <Projects projects={projects} variant="projects" />
         )}
