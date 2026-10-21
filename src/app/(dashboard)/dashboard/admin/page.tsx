@@ -38,6 +38,12 @@ interface AdminStats {
   totalProjects: number;
   activeProjects: number;
   recentLogs: any[];
+  crm?: {
+    totalCompanies: number;
+    totalDeals: number;
+    totalContacts: number;
+    pipelineValue: number;
+  };
 }
 
 export default function AdminDashboard() {
@@ -233,6 +239,62 @@ export default function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+
+                {/* Executive CRM Metrics */}
+                {stats?.crm && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="rounded-2xl bg-white border border-[#073933]/10 shadow-xs p-4 flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Pipeline Value
+                        </span>
+                        <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
+                          <TrendingUp className="w-4 h-4" />
+                        </div>
+                      </div>
+                      <p className="text-xl font-bold text-[#073933]">
+                        ${Number(stats.crm.pipelineValue || 0).toLocaleString()}
+                      </p>
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        Active pipeline volume
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-[#073933]/10 shadow-xs p-4 flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Deals in Pipeline
+                        </span>
+                        <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700">
+                          <RefreshCw className="w-4 h-4" />
+                        </div>
+                      </div>
+                      <p className="text-xl font-bold text-[#073933]">
+                        {stats.crm.totalDeals ?? 0}
+                      </p>
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        Opportunities tracked
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-[#073933]/10 shadow-xs p-4 flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Corporate Accounts
+                        </span>
+                        <div className="p-1.5 rounded-lg bg-purple-50 text-purple-700">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                      </div>
+                      <p className="text-xl font-bold text-[#073933]">
+                        {stats.crm.totalCompanies ?? 0}
+                      </p>
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        Enterprises in CRM
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Workload */}
                 <WorkloadSection members={workloadMembers} />

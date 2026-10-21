@@ -51,6 +51,12 @@ interface CompanyOption {
   name: string;
 }
 
+interface ContactOption {
+  id: number;
+  name: string;
+  company_id?: number | null;
+}
+
 interface ActivityItem {
   id: string;
   userName: string;
@@ -68,6 +74,7 @@ export default function DealsPipeline() {
   const [search, setSearch] = useState("");
   const [isNewDealOpen, setIsNewDealOpen] = useState(false);
   const [companies, setCompanies] = useState<CompanyOption[]>([]);
+  const [contacts, setContacts] = useState<ContactOption[]>([]);
   const [draggedDeal, setDraggedDeal] = useState<Deal | null>(null);
 
   // New Deal Form state
@@ -75,6 +82,7 @@ export default function DealsPipeline() {
   const [newDealValue, setNewDealValue] = useState("");
   const [newDealStageId, setNewDealStageId] = useState<number | "">("");
   const [newDealCompanyId, setNewDealCompanyId] = useState<number | "">("");
+  const [newDealContactId, setNewDealContactId] = useState<number | "">("");
   const [newDealCloseDate, setNewDealCloseDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -86,6 +94,7 @@ export default function DealsPipeline() {
   const [editValue, setEditValue] = useState("");
   const [editStageId, setEditStageId] = useState<number>(0);
   const [editCompanyId, setEditCompanyId] = useState<number | "">("");
+  const [editContactId, setEditContactId] = useState<number | "">("");
   const [editCloseDate, setEditCloseDate] = useState("");
   const [isUpdatingDeal, setIsUpdatingDeal] = useState(false);
   const [activeDetailTab, setActiveDetailTab] = useState<
@@ -132,10 +141,29 @@ export default function DealsPipeline() {
     }
   }, []);
 
+  const fetchContacts = useCallback(async () => {
+    try {
+      const res = await apiFetch("/crm/contacts");
+      const json = await res.json();
+      if (res.ok && json.data) {
+        setContacts(
+          json.data.map((c: any) => ({
+            id: c.id,
+            name: `${c.first_name || ""} ${c.last_name || ""}`.trim() || c.email,
+            company_id: c.company_id,
+          })),
+        );
+      }
+    } catch (err) {
+      console.error("Failed to load contacts:", err);
+    }
+  }, []);
+
   useEffect(() => {
     fetchPipeline();
     fetchCompanies();
-  }, [fetchPipeline, fetchCompanies]);
+    fetchContacts();
+  }, [fetchPipeline, fetchCompanies, fetchContacts]);
 
   const fetchDealActivities = async (dealId: number) => {
     try {
@@ -158,6 +186,7 @@ export default function DealsPipeline() {
     setEditValue(String(deal.value));
     setEditStageId(deal.stage_id);
     setEditCompanyId(deal.company?.id || "");
+    setEditContactId(deal.contact?.id || "");
     setEditCloseDate(deal.close_date ? deal.close_date.split("T")[0] : "");
     setActiveDetailTab("details");
     fetchDealActivities(deal.id);
@@ -223,6 +252,7 @@ export default function DealsPipeline() {
           value: parseFloat(newDealValue) || 0,
           stage_id: Number(newDealStageId),
           company_id: newDealCompanyId ? Number(newDealCompanyId) : null,
+          contact_id: newDealContactId ? Number(newDealContactId) : null,
           close_date: newDealCloseDate || null,
         }),
       });
@@ -233,6 +263,7 @@ export default function DealsPipeline() {
         setNewDealValue("");
         setNewDealStageId("");
         setNewDealCompanyId("");
+        setNewDealContactId("");
         setNewDealCloseDate("");
         fetchPipeline(true);
       }
@@ -257,6 +288,7 @@ export default function DealsPipeline() {
           value: parseFloat(editValue) || 0,
           stage_id: Number(editStageId),
           company_id: editCompanyId ? Number(editCompanyId) : null,
+          contact_id: editContactId ? Number(editContactId) : null,
           close_date: editCloseDate || null,
         }),
       });
@@ -586,11 +618,16 @@ export default function DealsPipeline() {
                   </label>
                   <select
                     value={newDealCompanyId}
-                    onChange={(e) =>
-                      setNewDealCompanyId(
-                        e.target.value ? Number(e.target.value) : "",
-                      )
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value ? Number(e.target.value) : "";
+                      setNewDealCompanyId(val);
+                      if (val && newDealContactId) {
+                        const ct = contacts.find((c) => c.id === newDealContactId);
+                        if (ct && ct.company_id && ct.company_id !== val) {
+                          setNewDealContactId("");
+                        }
+                      }
+                    }}
                     className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#073933]/20 bg-white"
                   >
                     <option value="">No Company</option>
@@ -604,15 +641,44 @@ export default function DealsPipeline() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-                    Expected Close Date
+                    Primary Contact
                   </label>
-                  <input
-                    type="date"
-                    value={newDealCloseDate}
-                    onChange={(e) => setNewDealCloseDate(e.target.value)}
+                  <select
+                    value={newDealContactId}
+                    onChange={(e) =>
+                      setNewDealContactId(
+                        e.target.value ? Number(e.target.value) : "",
+                      )
+                    }
                     className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#073933]/20 bg-white"
-                  />
+                  >
+                    <option value="">No Contact</option>
+                    {contacts
+                      .filter(
+                        (c) =>
+                          !newDealCompanyId ||
+                          !c.company_id ||
+                          c.company_id === newDealCompanyId,
+                      )
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
+                  Expected Close Date
+                </label>
+                <input
+                  type="date"
+                  value={newDealCloseDate}
+                  onChange={(e) => setNewDealCloseDate(e.target.value)}
+                  className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#073933]/20 bg-white"
+                />
               </div>
 
               <div className="mt-6 flex justify-end gap-2 pt-2 border-t border-gray-100">
@@ -756,11 +822,16 @@ export default function DealsPipeline() {
                       </label>
                       <select
                         value={editCompanyId}
-                        onChange={(e) =>
-                          setEditCompanyId(
-                            e.target.value ? Number(e.target.value) : "",
-                          )
-                        }
+                        onChange={(e) => {
+                          const val = e.target.value ? Number(e.target.value) : "";
+                          setEditCompanyId(val);
+                          if (val && editContactId) {
+                            const ct = contacts.find((c) => c.id === editContactId);
+                            if (ct && ct.company_id && ct.company_id !== val) {
+                              setEditContactId("");
+                            }
+                          }
+                        }}
                         className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-[#073933]/20 outline-none"
                       >
                         <option value="">No Company</option>
@@ -774,15 +845,44 @@ export default function DealsPipeline() {
 
                     <div>
                       <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-                        Target Close Date
+                        Primary Contact
                       </label>
-                      <input
-                        type="date"
-                        value={editCloseDate}
-                        onChange={(e) => setEditCloseDate(e.target.value)}
+                      <select
+                        value={editContactId}
+                        onChange={(e) =>
+                          setEditContactId(
+                            e.target.value ? Number(e.target.value) : "",
+                          )
+                        }
                         className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-[#073933]/20 outline-none"
-                      />
+                      >
+                        <option value="">No Contact</option>
+                        {contacts
+                          .filter(
+                            (c) =>
+                              !editCompanyId ||
+                              !c.company_id ||
+                              c.company_id === editCompanyId,
+                          )
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                      </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
+                      Target Close Date
+                    </label>
+                    <input
+                      type="date"
+                      value={editCloseDate}
+                      onChange={(e) => setEditCloseDate(e.target.value)}
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-[#073933]/20 outline-none"
+                    />
                   </div>
 
                   <div className="flex items-center justify-between pt-4 border-t border-gray-100">

@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import {
   Building2,
   Calendar,
+  Download,
+  Edit3,
   ExternalLink,
   FileText,
   Globe,
@@ -61,9 +63,11 @@ export default function CrmDirectory() {
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
 
-  // Modals
+  // Modals & Editing State
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [editingCompany, setEditingCompany] = useState<Company | null>(null);
+  const [editingContact, setEditingContact] = useState<Contact | null>(null);
 
   // New Company form
   const [compName, setCompName] = useState("");
@@ -137,15 +141,44 @@ export default function CrmDirectory() {
     }
   }, [activeTab, fetchCompanies, fetchContacts]);
 
-  const handleCreateCompany = async (e: React.FormEvent) => {
+  const handleOpenNewCompany = () => {
+    setEditingCompany(null);
+    setCompName("");
+    setCompDomain("");
+    setCompIndustry("");
+    setCompSize("");
+    setCompPhone("");
+    setCompAddress("");
+    setActionError(null);
+    setIsCompanyModalOpen(true);
+  };
+
+  const handleEditCompany = (c: Company) => {
+    setEditingCompany(c);
+    setCompName(c.name);
+    setCompDomain(c.domain || "");
+    setCompIndustry(c.industry || "");
+    setCompSize(c.size || "");
+    setCompPhone(c.phone || "");
+    setCompAddress(c.address || "");
+    setActionError(null);
+    setIsCompanyModalOpen(true);
+  };
+
+  const handleSaveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!compName.trim()) return;
 
     try {
       setSubmitting(true);
       setActionError(null);
-      const res = await apiFetch("/crm/companies", {
-        method: "POST",
+      const url = editingCompany
+        ? `/crm/companies/${editingCompany.id}`
+        : "/crm/companies";
+      const method = editingCompany ? "PUT" : "POST";
+
+      const res = await apiFetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: compName.trim(),
@@ -159,9 +192,10 @@ export default function CrmDirectory() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.message || "Failed to create company");
+        throw new Error(data.message || "Failed to save company");
       }
 
+      setEditingCompany(null);
       setCompName("");
       setCompDomain("");
       setCompIndustry("");
@@ -177,15 +211,42 @@ export default function CrmDirectory() {
     }
   };
 
-  const handleCreateContact = async (e: React.FormEvent) => {
+  const handleOpenNewContact = () => {
+    setEditingContact(null);
+    setContName("");
+    setContEmail("");
+    setContPhone("");
+    setContJobTitle("");
+    setContCompanyId("");
+    setActionError(null);
+    setIsContactModalOpen(true);
+  };
+
+  const handleEditContact = (c: Contact) => {
+    setEditingContact(c);
+    setContName(c.name);
+    setContEmail(c.email);
+    setContPhone(c.phone || "");
+    setContJobTitle(c.job_title || "");
+    setContCompanyId(c.company_id || "");
+    setActionError(null);
+    setIsContactModalOpen(true);
+  };
+
+  const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contName.trim() || !contEmail.trim()) return;
 
     try {
       setSubmitting(true);
       setActionError(null);
-      const res = await apiFetch("/crm/contacts", {
-        method: "POST",
+      const url = editingContact
+        ? `/crm/contacts/${editingContact.id}`
+        : "/crm/contacts";
+      const method = editingContact ? "PUT" : "POST";
+
+      const res = await apiFetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: contName.trim(),
@@ -198,9 +259,10 @@ export default function CrmDirectory() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.message || "Failed to create contact");
+        throw new Error(data.message || "Failed to save contact");
       }
 
+      setEditingContact(null);
       setContName("");
       setContEmail("");
       setContPhone("");
@@ -287,6 +349,51 @@ export default function CrmDirectory() {
         c.company.name.toLowerCase().includes(search.toLowerCase())),
   );
 
+  const exportCsv = () => {
+    if (activeTab === "companies") {
+      const headers = ["ID", "Name", "Domain", "Industry", "Size", "Phone", "Address", "Created At"];
+      const rows = filteredCompanies.map((c) => [
+        c.id,
+        `"${(c.name || "").replace(/"/g, '""')}"`,
+        `"${(c.domain || "").replace(/"/g, '""')}"`,
+        `"${(c.industry || "").replace(/"/g, '""')}"`,
+        `"${(c.size || "").replace(/"/g, '""')}"`,
+        `"${(c.phone || "").replace(/"/g, '""')}"`,
+        `"${(c.address || "").replace(/"/g, '""')}"`,
+        `"${new Date(c.created_at).toLocaleDateString()}"`,
+      ]);
+      const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `crm_accounts_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      const headers = ["ID", "Name", "Email", "Phone", "Job Title", "Company", "Created At"];
+      const rows = filteredContacts.map((c) => [
+        c.id,
+        `"${(c.name || "").replace(/"/g, '""')}"`,
+        `"${(c.email || "").replace(/"/g, '""')}"`,
+        `"${(c.phone || "").replace(/"/g, '""')}"`,
+        `"${(c.job_title || "").replace(/"/g, '""')}"`,
+        `"${(c.company?.name || "").replace(/"/g, '""')}"`,
+        `"${new Date(c.created_at).toLocaleDateString()}"`,
+      ]);
+      const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `crm_contacts_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -357,10 +464,20 @@ export default function CrmDirectory() {
             />
           </button>
 
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 border border-gray-200 text-gray-700 hover:text-[#073933] hover:bg-gray-100 rounded-xl text-xs font-semibold transition"
+            title="Export CSV"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Export CSV</span>
+          </button>
+
           {activeTab === "companies" ? (
             <button
               type="button"
-              onClick={() => setIsCompanyModalOpen(true)}
+              onClick={handleOpenNewCompany}
               className="flex items-center gap-2 bg-[#073933] hover:bg-[#0a4a42] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm"
             >
               <Plus className="w-4 h-4" />
@@ -371,7 +488,7 @@ export default function CrmDirectory() {
               type="button"
               onClick={() => {
                 fetchCompanies(true);
-                setIsContactModalOpen(true);
+                handleOpenNewContact();
               }}
               className="flex items-center gap-2 bg-[#073933] hover:bg-[#0a4a42] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm"
             >
@@ -513,6 +630,14 @@ export default function CrmDirectory() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
+                            onClick={() => handleEditCompany(comp)}
+                            className="p-1.5 text-gray-400 hover:text-[#073933] rounded-lg hover:bg-gray-100 transition"
+                            title="Edit Company"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() =>
                               setActivityTarget({
                                 type: "company",
@@ -635,6 +760,17 @@ export default function CrmDirectory() {
                     </td>
                     <td className="py-3 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            fetchCompanies(true);
+                            handleEditContact(cont);
+                          }}
+                          className="p-1.5 text-gray-400 hover:text-[#073933] rounded-lg hover:bg-gray-100 transition"
+                          title="Edit Contact"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
@@ -774,7 +910,7 @@ export default function CrmDirectory() {
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-[#073933]" />
                 <h2 className="font-bold text-[#073933] text-base font-michroma">
-                  Add Account / Company
+                  {editingCompany ? "Edit Company Account" : "Add Account / Company"}
                 </h2>
               </div>
               <button
@@ -792,7 +928,7 @@ export default function CrmDirectory() {
               </div>
             )}
 
-            <form onSubmit={handleCreateCompany} className="space-y-3.5">
+            <form onSubmit={handleSaveCompany} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Company Name *
@@ -892,7 +1028,11 @@ export default function CrmDirectory() {
                   disabled={submitting}
                   className="bg-[#073933] hover:bg-[#0a4a42] text-white px-5 py-2 rounded-xl text-xs font-semibold transition shadow-sm disabled:opacity-50"
                 >
-                  {submitting ? "Saving..." : "Create Account"}
+                  {submitting
+                    ? "Saving..."
+                    : editingCompany
+                      ? "Save Changes"
+                      : "Create Account"}
                 </button>
               </div>
             </form>
@@ -912,7 +1052,7 @@ export default function CrmDirectory() {
               <div className="flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#073933]" />
                 <h2 className="font-bold text-[#073933] text-base font-michroma">
-                  Add Contact
+                  {editingContact ? "Edit Contact" : "Add Contact"}
                 </h2>
               </div>
               <button
@@ -930,7 +1070,7 @@ export default function CrmDirectory() {
               </div>
             )}
 
-            <form onSubmit={handleCreateContact} className="space-y-3.5">
+            <form onSubmit={handleSaveContact} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Full Name *
@@ -1021,7 +1161,11 @@ export default function CrmDirectory() {
                   disabled={submitting}
                   className="bg-[#073933] hover:bg-[#0a4a42] text-white px-5 py-2 rounded-xl text-xs font-semibold transition shadow-sm disabled:opacity-50"
                 >
-                  {submitting ? "Saving..." : "Create Contact"}
+                  {submitting
+                    ? "Saving..."
+                    : editingContact
+                      ? "Save Changes"
+                      : "Create Contact"}
                 </button>
               </div>
             </form>

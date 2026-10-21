@@ -1,66 +1,81 @@
 const { prisma } = require("../../../db");
+
 exports.getMeetings = async (userId, role) => {
-  if (role === "EMPLOYEE") {
-    const emp = await prisma.employee.findUnique({ where: { userId } });
-    return prisma.meeting.findMany({
-      where: { participants: { some: { employeeId: emp.id } } },
+  try {
+    const where = {
+      event_type: "meeting",
+    };
+    if (role === "EMPLOYEE" && userId) {
+      const numericUserId = parseInt(userId, 10);
+      if (!isNaN(numericUserId)) {
+        where.created_by = numericUserId;
+      }
+    }
+    const events = await prisma.events.findMany({
+      where,
       include: {
-        participants: { include: { employee: { select: { fullName: true } } } },
+        users: { select: { id: true, name: true, email: true } },
       },
+      orderBy: { event_date: "asc" },
     });
+    return events.map((e) => ({
+      id: e.id,
+      title: e.title,
+      description: e.description,
+      date: e.event_date,
+      startTime: e.event_time,
+      endTime: e.end_time,
+      location: e.location,
+      status: "SCHEDULED",
+      participants: e.users ? [{ employee: { fullName: e.users.name } }] : [],
+    }));
+  } catch (err) {
+    console.error("meeting.service.getMeetings error:", err);
+    return [];
   }
-  return prisma.meeting.findMany({
-    include: {
-      participants: { include: { employee: { select: { fullName: true } } } },
-    },
-    orderBy: { date: "asc" },
-  });
 };
 
 exports.scheduleMeeting = async (createdBy, data) => {
-  // Check availability for all participants
-  const conflicts = await prisma.availabilitySlot.findMany({
-    where: {
-      employeeId: { in: data.participantIds },
-      date: new Date(data.date),
-      slotType: "BUSY",
-      startTime: { lt: data.endTime },
-      endTime: { gt: data.startTime },
-    },
-    include: { employee: { select: { fullName: true } } },
-  });
-
-  if (conflicts.length > 0) {
-    const names = conflicts.map((c) => c.employee.fullName).join(", ");
-    throw { status: 409, message: `Scheduling conflict for: ${names}` };
-  }
-
-  return prisma.meeting.create({
-    data: {
-      title: data.title,
-      description: data.description,
-      projectId: data.projectId,
-      date: new Date(data.date),
-      startTime: data.startTime,
-      endTime: data.endTime,
-      createdBy,
-      participants: {
-        create: data.participantIds.map((empId) => ({ employeeId: empId })),
+  try {
+    const numericUserId = parseInt(createdBy, 10);
+    const eventDate = data.date ? new Date(data.date) : new Date();
+    const event = await prisma.events.create({
+      data: {
+        title: data.title || "Meeting",
+        description: data.description || "",
+        event_date: eventDate,
+        event_type: "meeting",
+        created_by: isNaN(numericUserId) ? null : numericUserId,
+        priority: "medium",
       },
-    },
-    include: {
-      participants: { include: { employee: { select: { fullName: true } } } },
-    },
-  });
+      include: {
+        users: { select: { id: true, name: true, email: true } },
+      },
+    });
+    return {
+      id: event.id,
+      title: event.title,
+      description: event.description,
+      date: event.event_date,
+      participants: event.users ? [{ employee: { fullName: event.users.name } }] : [],
+    };
+  } catch (err) {
+    console.error("meeting.service.scheduleMeeting error:", err);
+    throw err;
+  }
 };
 
 exports.updateMeetingStatus = async (meetingId, status) => {
-  return prisma.meeting.update({
-    where: { id: meetingId },
-    data: { status },
+  const numericId = parseInt(meetingId, 10);
+  if (isNaN(numericId)) return null;
+  return prisma.events.update({
+    where: { id: numericId },
+    data: { description: `Status: ${status}` },
   });
 };
 
 exports.cancelMeeting = async (meetingId) => {
-  return prisma.meeting.delete({ where: { id: meetingId } });
+  const numericId = parseInt(meetingId, 10);
+  if (isNaN(numericId)) return null;
+  return prisma.events.delete({ where: { id: numericId } });
 };

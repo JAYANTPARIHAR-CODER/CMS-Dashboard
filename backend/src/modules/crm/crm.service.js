@@ -166,7 +166,11 @@ class CrmService {
         job_title: data.job_title,
         avatar_url: data.avatar_url,
         company_id:
-          data.company_id !== undefined ? Number(data.company_id) : undefined,
+          data.company_id !== undefined
+            ? data.company_id
+              ? Number(data.company_id)
+              : null
+            : undefined,
       },
     });
   }
@@ -301,12 +305,29 @@ class CrmService {
         currency: data.currency,
         stage_id: data.stage_id ? Number(data.stage_id) : undefined,
         company_id:
-          data.company_id !== undefined ? Number(data.company_id) : undefined,
+          data.company_id !== undefined
+            ? data.company_id
+              ? Number(data.company_id)
+              : null
+            : undefined,
         contact_id:
-          data.contact_id !== undefined ? Number(data.contact_id) : undefined,
+          data.contact_id !== undefined
+            ? data.contact_id
+              ? Number(data.contact_id)
+              : null
+            : undefined,
         owner_id:
-          data.owner_id !== undefined ? Number(data.owner_id) : undefined,
-        close_date: data.close_date ? new Date(data.close_date) : undefined,
+          data.owner_id !== undefined
+            ? data.owner_id
+              ? Number(data.owner_id)
+              : null
+            : undefined,
+        close_date:
+          data.close_date !== undefined
+            ? data.close_date
+              ? new Date(data.close_date)
+              : null
+            : undefined,
       },
       include: {
         stage: true,

@@ -159,6 +159,10 @@ exports.getDashboardStats = async () => {
     totalProjects,
     activeProjects,
     recentLogs,
+    totalCompanies,
+    totalDeals,
+    totalContacts,
+    pipelineDeals,
   ] = await Promise.all([
     prisma.users.count({ where: { role: "employee" } }),
     prisma.users.count({ where: { role: "client" } }),
@@ -169,7 +173,21 @@ exports.getDashboardStats = async () => {
       orderBy: { loginTime: "desc" },
       include: { users: { select: { email: true, role: true } } },
     }),
+    prisma.crm_companies.count().catch(() => 0),
+    prisma.crm_deals.count().catch(() => 0),
+    prisma.crm_contacts.count().catch(() => 0),
+    prisma.crm_deals
+      .findMany({
+        select: { amount: true, stage: { select: { name: true } } },
+      })
+      .catch(() => []),
   ]);
+
+  const pipelineValue = Array.isArray(pipelineDeals)
+    ? pipelineDeals
+        .filter((d) => d.stage?.name !== "Lost")
+        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0)
+    : 0;
 
   return {
     totalEmployees,
@@ -177,6 +195,12 @@ exports.getDashboardStats = async () => {
     totalProjects,
     activeProjects,
     recentLogs,
+    crm: {
+      totalCompanies,
+      totalDeals,
+      totalContacts,
+      pipelineValue,
+    },
   };
 };
 
