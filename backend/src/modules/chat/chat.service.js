@@ -32,6 +32,7 @@ exports.getConversationById = async (conversationId, userId) => {
           'name', u.name,
           'status', u.status,
           'job_title', u.job_title,
+          'avatar_url', u.avatar_url,
           'is_admin', (u.id = c.created_by)
         ))
         FROM conversation_participants cp
@@ -78,6 +79,7 @@ exports.getConversations = async (userId) => {
           'name', u.name,
           'status', u.status,
           'job_title', u.job_title,
+          'avatar_url', u.avatar_url,
           'is_admin', (u.id = c.created_by)
         ))
         FROM conversation_participants cp
@@ -120,7 +122,8 @@ exports.getMessages = async (conversationId, userId, page = 1, limit = 50) => {
       m.sender_id,
       m.is_edited,
       m.type,
-      u.name as sender_name
+      u.name as sender_name,
+      u.avatar_url as sender_avatar
     FROM messages m
     LEFT JOIN users u ON m.sender_id = u.id
     WHERE m.conversation_id = ${parseInt(conversationId, 10)}

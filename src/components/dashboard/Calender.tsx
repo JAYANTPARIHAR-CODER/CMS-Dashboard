@@ -9,6 +9,9 @@ import { apiFetch } from "@/lib/api"; // Or use your relative path
 // import ProfileNotifications from '@app/(dashboard)/dashboard/employee/components/ProfileNotifications'
 
 import { AlignLeft, Clock, MapPin, Trash2, User } from "lucide-react";
+import AddEventDialog from "./AddEventDialog";
+import ConfirmationAlert from "@/components/ConfirmationAlert";
+import { showToast } from "@/lib/toast";
 
 export default function Calendar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -21,6 +24,7 @@ export default function Calendar() {
   const [newEventLocation, setNewEventLocation] = useState("");
   const [newEventDuration, setNewEventDuration] = useState("1h");
   const [newEventTrend, setNewEventTrend] = useState("up");
+  const [eventToDelete, setEventToDelete] = useState<string | null>(null);
 
   // 1. Keep your state but start with an empty array
   const [events, setEvents] = useState<any[]>([]);
@@ -99,7 +103,10 @@ export default function Calendar() {
   };
 
   const handleSaveEvent = async () => {
-    if (!newEventTitle.trim()) return;
+    if (!newEventTitle.trim()) {
+      showToast.warning("Please enter a title for the event");
+      return;
+    }
 
     try {
       const response = await apiFetch("/calendar/tasks", {
@@ -128,14 +135,18 @@ export default function Calendar() {
               location: newEventLocation,
               created_by: currentUser?.id,
               status: "pending",
-              color: "#c084fc",
+              color: "#073933",
             },
           },
         ]);
         setIsModalOpen(false);
+        showToast.success("Event created successfully");
+      } else {
+        showToast.error(result.message || "Failed to create event");
       }
     } catch (error) {
       console.error("Failed to create task:", error);
+      showToast.error(error, "Failed to create event. Please try again.");
     }
   };
 
@@ -149,7 +160,7 @@ export default function Calendar() {
       eventCreatedBy &&
       Number(currentUser.id) !== Number(eventCreatedBy)
     ) {
-      alert("Only the person who created this event can move it.");
+      showToast.warning("Only the person who created this event can reschedule it.");
       info.revert();
       return;
     }
@@ -170,15 +181,21 @@ export default function Calendar() {
             e.id === info.event.id ? { ...e, start: info.event.startStr } : e,
           ),
         );
+        showToast.success("Event date updated");
+      } else {
+        showToast.error(result.message || "Failed to update event date");
+        info.revert();
       }
     } catch (error) {
       console.error("Failed to update task:", error);
+      showToast.error(error, "Failed to update event date");
       info.revert();
     }
   };
 
-  const handleDeleteEvent = async (eventId: string) => {
-    if (!window.confirm("Are you sure you want to delete this event?")) return;
+  const confirmDeleteEvent = async () => {
+    if (!eventToDelete) return;
+    const eventId = eventToDelete;
 
     try {
       const response = await apiFetch(`/calendar/tasks/${eventId}`, {
@@ -188,9 +205,14 @@ export default function Calendar() {
       if (result.success) {
         setEvents(events.filter((e) => e.id !== eventId));
         setIsDetailModalOpen(false);
+        setEventToDelete(null);
+        showToast.success("Event deleted from calendar");
+      } else {
+        showToast.error(result.message || "Failed to delete event");
       }
     } catch (error) {
       console.error("Failed to delete event:", error);
+      showToast.error(error, "Failed to delete event");
     }
   };
 
@@ -199,10 +221,10 @@ export default function Calendar() {
 
     return (
       <div
-        style={{ borderLeftColor: color || "#60a5fa", borderLeftWidth: "3px" }}
-        className="flex flex-col p-1.5 bg-[#f4f6f8] rounded-[4px] w-full overflow-hidden"
+        style={{ borderLeftColor: color || "#073933", borderLeftWidth: "3px" }}
+        className="flex flex-col p-1.5 bg-[#F4F9FD] hover:bg-[#eef7ff] rounded-lg w-full overflow-hidden shadow-2xs border border-slate-100 transition"
       >
-        <div className="font-semibold text-xs text-gray-800 truncate leading-tight tracking-tight">
+        <div className="font-bold text-xs text-[#073933] truncate leading-tight tracking-tight">
           {eventInfo.event.title}
         </div>
         {duration && (
@@ -210,7 +232,7 @@ export default function Calendar() {
             {duration}
             {trend === "up" ? (
               <svg
-                className="w-3 h-3 text-yellow-500 ms-1"
+                className="w-3 h-3 text-amber-500 ms-1"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -224,7 +246,7 @@ export default function Calendar() {
               </svg>
             ) : (
               <svg
-                className="w-3 h-3 text-green-500 ms-1"
+                className="w-3 h-3 text-emerald-600 ms-1"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -244,20 +266,17 @@ export default function Calendar() {
   };
 
   return (
-    <div
-      className="relative flex h-full min-h-0 flex-1 flex-col gap-4 p-3 sm:p-4
-"
-    >
+    <div className="relative flex h-full min-h-0 flex-1 flex-col gap-3 p-3 overflow-hidden">
       <style>{`
         .fc .fc-toolbar.fc-header-toolbar {
-          padding: 0rem;
-          margin:0.4rem;
+          padding: 0.25rem;
+          margin-bottom: 0.5rem;
         }
         .fc .fc-toolbar-title {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #0f172a;
-          margin: 0 1rem;
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: #073933;
+          margin: 0 0.75rem;
         }
         .fc .fc-toolbar-chunk {
           display: flex !important;
@@ -267,94 +286,96 @@ export default function Calendar() {
         .fc .fc-button-group {
           display: flex;
           align-items: center;
+          gap: 2px;
         }
         .fc .fc-button-primary {
-          background-color: transparent !important;
-          border: none !important;
-          color: #3b82f6 !important;
+          background-color: #f4f9fd !important;
+          border: 1px solid #e2e8f0 !important;
+          color: #073933 !important;
           box-shadow: none !important;
-          padding: 0.25rem 0.5rem;
+          padding: 0.25rem 0.6rem;
+          border-radius: 10px !important;
+          font-weight: 600;
+          font-size: 0.75rem;
+          transition: all 0.2s;
         }
         .fc .fc-button-primary:not(:disabled):active,
         .fc .fc-button-primary:not(:disabled):hover {
-          background-color: #eff6ff !important;
-          color: #2563eb !important;
+          background-color: #073933 !important;
+          color: #ffffff !important;
+          border-color: #073933 !important;
         }
         .fc .fc-button .fc-icon {
-          font-size: 1.25rem;
+          font-size: 1.1rem;
         }
         .fc-theme-standard th {
-          background: white;
-          font-weight: 800;
+          background: #ffffff;
+          font-weight: 700;
           color: #64748b;
-          font-size: 0.875rem;
-          text-align: left;
+          font-size: 0.75rem;
+          text-align: center;
+          padding: 0.4rem 0;
         }
         .fc-theme-standard td, .fc-theme-standard th {
           border-color: #f1f5f9;
         }
         .fc .fc-daygrid-day-top {
           flex-direction: row;
-          padding: 0.75rem;
+          padding: 0.4rem;
         }
         .fc .fc-daygrid-day-number {
           padding: 0;
-          font-size: 0.875rem;
+          font-size: 0.8rem;
           color: #64748b;
-          font-weight: 500;
+          font-weight: 600;
         }
         .fc .fc-daygrid-day-events {
-          padding: 0 0.5rem 0.5rem 0.5rem !important;
+          padding: 0 0.35rem 0.35rem 0.35rem !important;
         }
         .fc-col-header-cell-cushion {
-          background: #f1f5f9;
-          padding: 2px 8px;
-          border-radius: 4px;
+          background: #f8fafc;
+          padding: 2px 10px;
+          border-radius: 9999px;
           display: inline-block;
-          font-size: 0.rem;
+          font-size: 0.75rem;
+          font-weight: 700;
+          color: #073933;
         }
         .fc .fc-day-today {
-          background-color: #fafafa !important; // day color
+          background-color: #f0fdf4 !important;
         }
         .fc-h-event {
           background-color: transparent !important;
           border: transparent !important;
         }
       `}</style>
+      <div className="flex items-center justify-between shrink-0 mb-1 px-1">
+        {/* <p className="text-xs text-slate-500 font-medium">
+          Calendar schedule & tasks
+        </p> */}
 
-      <div className=" ">
-        {/* <div className="flex justify-end mb-2">
-              <ProfileNotifications/>
-          </div> */}
-
-        <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="ms-1 text-2xl font-bold text-[#0f172a] sm:text-3xl">
-            Calendar
-          </h1>
-
-          <button
-            onClick={() => openAddEventModal()}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#074139] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#154e47] sm:w-auto cursor-pointer"
+        <button
+          onClick={() => openAddEventModal()}
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#073933] hover:bg-[#0b534b] px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition-colors cursor-pointer"
+        >
+          <svg
+            className="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M12 4v16m8-8H4"
-              ></path>
-            </svg>
-            Add Event
-          </button>
-        </div>
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M12 4v16m8-8H4"
+            ></path>
+          </svg>
+          Add Event
+        </button>
       </div>
 
-      <div className="h-[70vh] min-h-[520px] w-full flex-1 overflow-hidden rounded-xl bg-white p-2 shadow-sm md:h-full">
+      <div className="flex-1 min-h-0 w-full overflow-hidden rounded-2xl bg-white p-3 shadow-2xs border border-slate-100 flex flex-col">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="dayGridMonth"
@@ -363,196 +384,26 @@ export default function Calendar() {
             center: "prev title next",
             right: "",
           }}
-          editable={true} // drag & resize
+          editable={true}
           selectable={true}
           events={events}
-          dateClick={handleDateClick} // create event
-          eventClick={handleEventClick} // view details
-          eventDrop={handleEventDrop} // drag
-          eventContent={renderEventContent} // custom render
+          dateClick={handleDateClick}
+          eventClick={handleEventClick}
+          eventDrop={handleEventDrop}
+          eventContent={renderEventContent}
           height="100%"
-          dayHeaderFormat={{ weekday: "short" }} // "Mon", "Tue"
+          dayHeaderFormat={{ weekday: "short" }}
         />
       </div>
 
       {/* Add Event Modal */}
-      {isModalOpen && (
-        <div className="text-sm fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-xl font-bold text-gray-800">Add New Event</h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-full hover:bg-gray-100"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  ></path>
-                </svg>
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Event Title
-                </label>
-                <input
-                  type="text"
-                  value={newEventTitle}
-                  onChange={(e) => setNewEventTitle(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#3b82f6]/20 focus:border-[#3b82f6] outline-none transition-all"
-                  placeholder="e.g. Design Sync"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description
-                </label>
-                <textarea
-                  value={newEventDescription}
-                  onChange={(e) => setNewEventDescription(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#3b82f6]/20 focus:border-[#3b82f6] outline-none transition-all resize-none"
-                  placeholder="Add more details..."
-                  rows={3}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Location
-                </label>
-                <div className="relative">
-                  <MapPin className="absolute start-3 top-2.5 h-4 w-4 text-gray-400" />
-                  <input
-                    type="text"
-                    value={newEventLocation}
-                    onChange={(e) => setNewEventLocation(e.target.value)}
-                    className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#3b82f6]/20 focus:border-[#3b82f6] outline-none transition-all"
-                    placeholder="Office, Zoom, etc."
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Date
-                  </label>
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="text-sm w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#3b82f6]/20 focus:border-[#3b82f6] outline-none transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Duration
-                  </label>
-                  <select
-                    value={newEventDuration}
-                    onChange={(e) => setNewEventDuration(e.target.value)}
-                    className="text-sm w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#3b82f6]/20 focus:border-[#074139] outline-none transition-all"
-                  >
-                    <option value="30m">30 minutes</option>
-                    <option value="1h">1 hour</option>
-                    <option value="2h">2 hours</option>
-                    <option value="3h">3 hours</option>
-                    <option value="All Day">All Day</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Trend / Priority
-                </label>
-                <div className="flex flex-col gap-4 sm:flex-row">
-                  <label className="flex items-center gap-2 cursor-pointer p-3 border border-gray-200 rounded-lg flex-1 hover:bg-gray-50 transition-colors">
-                    <input
-                      type="radio"
-                      name="trend"
-                      value="up"
-                      checked={newEventTrend === "up"}
-                      onChange={() => setNewEventTrend("up")}
-                      className="text-[#3b82f6] focus:ring-[#3b82f6]"
-                    />
-                    <span className="flex items-center gap-1 text-sm font-medium text-gray-700">
-                      Blue / Up
-                      <svg
-                        className="w-4 h-4 text-yellow-500"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M5 10l7-7m0 0l7 7m-7-7v18"
-                        ></path>
-                      </svg>
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer p-3 border border-gray-200 rounded-lg flex-1 hover:bg-gray-50 transition-colors">
-                    <input
-                      type="radio"
-                      name="trend"
-                      value="down"
-                      checked={newEventTrend === "down"}
-                      onChange={() => setNewEventTrend("down")}
-                      className="text-[#c084fc] focus:ring-[#c084fc]"
-                    />
-                    <span className="flex items-center gap-1 text-sm font-medium text-gray-700">
-                      Purple / Down
-                      <svg
-                        className="w-4 h-4 text-green-500"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M19 14l-7 7m0 0l-7-7m7 7V3"
-                        ></path>
-                      </svg>
-                    </span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3 rounded-b-2xl">
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveEvent}
-                disabled={!newEventTitle.trim()}
-                className="px-6 py-2 text-sm font-medium text-white bg-[#074139] hover:bg-[#154e47] disabled:bg-[#074139]/50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-sm cursor-pointer"
-              >
-                Save Event
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AddEventDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={fetchCalendarTasks}
+        defaultDate={selectedDate}
+        currentUserId={currentUser?.id}
+      />
 
       {/* Event Details Modal */}
       {isDetailModalOpen && selectedEvent && (
@@ -648,7 +499,7 @@ export default function Calendar() {
                   </p>
                   <p className="text-sm font-medium">
                     {Number(selectedEvent.created_by) ===
-                    Number(currentUser?.id)
+                      Number(currentUser?.id)
                       ? "You"
                       : `User ID: ${selectedEvent.created_by}`}
                   </p>
@@ -659,7 +510,7 @@ export default function Calendar() {
             <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-between items-center rounded-b-2xl">
               {Number(selectedEvent.created_by) === Number(currentUser?.id) ? (
                 <button
-                  onClick={() => handleDeleteEvent(selectedEvent.id)}
+                  onClick={() => setEventToDelete(selectedEvent.id)}
                   className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -671,7 +522,7 @@ export default function Calendar() {
 
               <button
                 onClick={() => setIsDetailModalOpen(false)}
-                className="px-6 py-2 text-sm font-medium text-white bg-[#074139] hover:bg-[#154e47] rounded-lg transition-colors shadow-sm cursor-pointer"
+                className="px-5 py-2 text-xs font-semibold text-white bg-[#073933] hover:bg-[#0b534b] rounded-xl transition shadow-xs cursor-pointer"
               >
                 Close
               </button>
@@ -679,6 +530,17 @@ export default function Calendar() {
           </div>
         </div>
       )}
+
+      <ConfirmationAlert
+        isOpen={Boolean(eventToDelete)}
+        title="Delete Calendar Event?"
+        description="Are you sure you want to remove this event from your calendar? This action cannot be undone."
+        type="warning"
+        confirmLabel="Delete Event"
+        cancelLabel="Cancel"
+        onConfirm={confirmDeleteEvent}
+        onCancel={() => setEventToDelete(null)}
+      />
     </div>
   );
 }

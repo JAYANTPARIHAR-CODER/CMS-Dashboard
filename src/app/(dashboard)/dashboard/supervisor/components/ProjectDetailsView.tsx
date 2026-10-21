@@ -455,7 +455,7 @@ export default function ProjectDetailsView({
                     className={`flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition ${
                       project.leader_id === member.id
                         ? "bg-amber-100 text-amber-800 ring-1 ring-amber-200"
-                        : "bg-[#eef7ff] text-[#1a472a]"
+                        : "bg-[#eef7ff] text-[#073933]"
                     }`}
                   >
                     {project.leader_id === member.id && (

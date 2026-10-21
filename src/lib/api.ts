@@ -46,8 +46,17 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
       headers,
     });
 
-    //  If access token expired (usually 401)
-    if (response.status === 401 && retry) {
+    const isAuthEndpoint =
+      endpoint.startsWith("/auth/login") ||
+      endpoint.startsWith("/auth/client/login") ||
+      endpoint.startsWith("/auth/register") ||
+      endpoint.startsWith("/auth/forgot-password") ||
+      endpoint.startsWith("/auth/verify-otp") ||
+      endpoint.startsWith("/auth/reset-password") ||
+      endpoint.startsWith("/auth/refresh");
+
+    //  If access token expired on protected endpoints (usually 401)
+    if (response.status === 401 && retry && !isAuthEndpoint) {
       const refreshed = await refreshAccessToken();
 
       if (refreshed) {
@@ -57,15 +66,21 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
         clearAuthStorage();
 
         if (typeof window !== "undefined" && !isRedirecting) {
+          const currentPath = window.location.pathname;
           const isCommunityForum =
-            window.location.pathname.startsWith("/community-forum");
+            currentPath.startsWith("/community-forum");
           const isAuthMe = endpoint.includes("/auth/me");
+          const isAuthPage =
+            currentPath === "/employee-login" ||
+            currentPath === "/client-login" ||
+            currentPath.startsWith("/forgot-password") ||
+            currentPath.startsWith("/reset-password");
 
-          if (!(isCommunityForum && isAuthMe)) {
+          if (!isAuthPage && !(isCommunityForum && isAuthMe)) {
             isRedirecting = true;
             const isClientRoute =
-              window.location.pathname.startsWith("/client") ||
-              window.location.pathname.includes("/dashboard/client");
+              currentPath.startsWith("/client") ||
+              currentPath.includes("/dashboard/client");
             window.location.href = isClientRoute
               ? "/client-login"
               : "/employee-login";

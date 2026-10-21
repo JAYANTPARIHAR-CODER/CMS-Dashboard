@@ -23,6 +23,12 @@ export interface ProjectItem {
   activeTasks: number;
   assignees: ProjectAssignee[];
   extraAssigneesCount?: number;
+  progress?: number;
+  completedTasks?: number;
+  description?: string;
+  status?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 function initials(name: string) {
@@ -62,42 +68,59 @@ export default function ProjectCard({
     (project.extraAssigneesCount ?? 0) +
     Math.max(0, project.assignees.length - visibleAssignees.length);
 
+  const calculatedProgress =
+    typeof project.progress === "number" && Number.isFinite(project.progress)
+      ? Math.max(0, Math.min(100, Math.round(project.progress)))
+      : project.allTasks > 0
+        ? Math.round(
+            ((project.completedTasks ??
+              Math.max(0, project.allTasks - project.activeTasks)) /
+              project.allTasks) *
+              100,
+          )
+        : 0;
+
   if (variant === "dashboard") {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-3">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-3.5 transition-all hover:border-slate-200 hover:shadow-md">
         <div className="flex flex-col md:flex-row">
-          {/* LEFT SECTION */}
-          <div className="flex-[1.2] p-4 sm:p-5">
+          {/* LEFT SECTION: Project Identity & Metadata */}
+          <div className="flex-[1.1] p-4 sm:p-5 flex flex-col justify-between">
             <div className="flex items-start gap-3 sm:gap-4">
-              {/* ICON */}
-              <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-100">
-                <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-white opacity-50" />
-                <div className="absolute bottom-0 start-0 w-full h-1/2 bg-amber-200/40 rounded-full blur-xl transform -translate-x-1/2 translate-y-1/2" />
-                <div className="absolute top-0 end-0 w-6 h-6 bg-purple-500 rounded-full blur-lg opacity-60 transform translate-x-1/2 -translate-y-1/2" />
-                <div className="z-10 w-8 h-8 sm:w-9 sm:h-9 bg-white rounded-lg  flex items-center justify-center">
-                  <div className="w-full h-full bg-gradient-to-tr from-amber-400 via-amber-200 to-purple-500 rounded-lg" />
-                </div>
+              {/* Distinct Code Badge */}
+              <div className="relative w-12 h-12 rounded-xl bg-[#F4F9FD] border border-blue-100/60 flex items-center justify-center flex-shrink-0">
+                <span className="font-extrabold text-xs text-[#073933] font-michroma">
+                  {project.code?.slice(-3) || "PRJ"}
+                </span>
               </div>
 
               <div className="min-w-0 flex-1">
-                {/* KEEP SAME SIZE */}
-                <p className="text-xs md:text-[10px] font-medium text-slate-400 tracking-wider mb-1 uppercase">
-                  {project.code}
-                </p>
+                {/* Project Code Pill */}
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="inline-block px-2 py-0.5 rounded-md bg-[#F4F9FD] text-[10px] font-bold text-[#073933] border border-slate-200/50 uppercase tracking-wider">
+                    {project.code}
+                  </span>
+                  {project.status && (
+                    <span className="text-[10px] text-slate-400 capitalize">
+                      • {project.status.replace("_", " ")}
+                    </span>
+                  )}
+                </div>
 
-                {/* KEEP SAME SIZE */}
-                <h3 className="text-sm sm:text-sm font-black text-[#073933] leading-tight mb-3">
+                {/* Project Title */}
+                <h3 className="text-sm sm:text-base font-bold text-[#073933] leading-snug mb-2.5 truncate">
                   {project.name}
                 </h3>
 
-                <div className="flex items-center gap-4 sm:gap-6">
-                  <div className="flex items-center gap-2 text-slate-400 text-xs sm:text-xs">
-                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
+                {/* Sub-elements: Due Date & Priority */}
+                <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+                  <div className="flex items-center gap-1.5 text-slate-500 text-xs bg-slate-50 px-2 py-1 rounded-lg border border-slate-100">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
                     <span>{project.createdAtLabel}</span>
                   </div>
 
-                  <div className="flex items-center gap-1 text-xs sm:text-xs font-semibold">
-                    <PriorityIcon className={`w-4 h-4 ${p.color}`} />
+                  <div className="flex items-center gap-1 text-xs font-semibold bg-slate-50 px-2 py-1 rounded-lg border border-slate-100">
+                    <PriorityIcon className={`w-3.5 h-3.5 ${p.color}`} />
                     <span className={p.color}>{p.label}</span>
                   </div>
                 </div>
@@ -105,39 +128,59 @@ export default function ProjectCard({
             </div>
           </div>
 
-          {/* DIVIDER */}
-          <div className="hidden md:block w-[1px] bg-gray-200 my-4" />
+          {/* VERTICAL DIVIDER */}
+          <div className="hidden md:block w-px bg-slate-100 my-3" />
 
-          {/* RIGHT SECTION */}
-          <div className="flex-1 p-4 sm:p-5 flex flex-col justify-center">
-            <h4 className="text-sm sm:text-sm font-medium text-[#073933] mb-4">
-              Project Data
-            </h4>
+          {/* RIGHT SECTION: Progress & Work Metrics */}
+          <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between bg-slate-50/40">
+            {/* Progress Header & Bar */}
+            <div className="mb-3.5">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-bold text-[#073933] uppercase tracking-wider">
+                  Progress
+                </span>
+                <span className="text-xs font-extrabold text-[#073933]">
+                  {calculatedProgress}%
+                </span>
+              </div>
+              <div className="w-full bg-slate-200/70 h-2 rounded-full overflow-hidden">
+                <div
+                  className="bg-[#073933] h-full rounded-full transition-all duration-500"
+                  style={{ width: `${calculatedProgress}%` }}
+                />
+              </div>
+            </div>
 
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs text-slate-400">All tasks</p>
-                <p className="text-lg sm:text-sm font-bold text-[#073933]">
+            {/* Metrics Grouped in Structured Containers */}
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-xl bg-white p-2 text-center border border-slate-100 shadow-2xs">
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight">
+                  All Tasks
+                </p>
+                <p className="text-sm font-extrabold text-[#073933] mt-0.5">
                   {project.allTasks}
                 </p>
               </div>
 
-              <div>
-                <p className="text-xs text-slate-400">Active</p>
-                <p className="text-lg sm:text-sm font-bold text-[#073933]">
+              <div className="rounded-xl bg-white p-2 text-center border border-slate-100 shadow-2xs">
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight">
+                  Active
+                </p>
+                <p className="text-sm font-extrabold text-[#073933] mt-0.5">
                   {project.activeTasks}
                 </p>
               </div>
 
-              <div>
-                <p className="text-xs text-slate-400 mb-1">Assignees</p>
-
-                <div className="flex items-center">
+              <div className="rounded-xl bg-white p-2 flex flex-col items-center justify-center border border-slate-100 shadow-2xs">
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-1">
+                  Team
+                </p>
+                <div className="flex items-center justify-center">
                   {visibleAssignees.map((a, idx) => (
                     <div
                       key={a.id}
-                      className="relative w-7 h-7 sm:w-7 sm:h-7 rounded-full border-2 border-white overflow-hidden"
-                      style={{ marginLeft: idx === 0 ? 0 : -8 }}
+                      className="relative w-5 h-5 rounded-full border-2 border-white overflow-hidden shadow-2xs"
+                      style={{ marginLeft: idx === 0 ? 0 : -6 }}
                     >
                       {a.avatarUrl ? (
                         <Image
@@ -147,7 +190,7 @@ export default function ProjectCard({
                           className="object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-500">
+                        <div className="w-full h-full bg-[#eef7ff] flex items-center justify-center text-[8px] font-bold text-[#073933]">
                           {initials(a.name)}
                         </div>
                       )}
@@ -156,8 +199,8 @@ export default function ProjectCard({
 
                   {extra > 0 && (
                     <div
-                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#4293f5] text-white flex items-center justify-center text-[9px] font-bold border-2 border-white"
-                      style={{ marginLeft: -8 }}
+                      className="w-5 h-5 rounded-full bg-[#073933] text-white flex items-center justify-center text-[8px] font-bold border-2 border-white shadow-2xs"
+                      style={{ marginLeft: -6 }}
                     >
                       +{extra}
                     </div>
@@ -175,13 +218,39 @@ export default function ProjectCard({
     return (
       <div
         onClick={() => onSelectProject?.(project)}
-        className="rounded-xl p-3 sm:p-4 flex flex-col justify-between cursor-pointer transition-all
-                   bg-white border border-transparent
-                   hover:border-r-4 hover:border-r-teal-600 hover:bg-[#eef4f8]"
+        className="rounded-2xl p-4 flex flex-col justify-between cursor-pointer transition-all
+                   bg-white border border-slate-100 shadow-sm
+                   hover:border-r-4 hover:border-r-[#073933] hover:shadow-md"
       >
-        <div>
-          <p className="text-xs text-gray-400">{project.code}</p>
-          <p className="text-sm font-semibold text-[#1a1a1a]">{project.name}</p>
+        <div className="mb-3">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="px-2 py-0.5 rounded-md bg-[#F4F9FD] text-[10px] font-bold text-[#073933] border border-slate-200/50 uppercase">
+              {project.code}
+            </span>
+            <div className="flex items-center gap-1 text-[11px] font-semibold">
+              <PriorityIcon className={`w-3.5 h-3.5 ${p.color}`} />
+              <span className={p.color}>{p.label}</span>
+            </div>
+          </div>
+          <p className="text-sm font-bold text-[#073933] truncate">
+            {project.name}
+          </p>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="my-2">
+          <div className="flex items-center justify-between text-[11px] mb-1">
+            <span className="text-slate-400 font-medium">Progress</span>
+            <span className="font-bold text-[#073933]">
+              {calculatedProgress}%
+            </span>
+          </div>
+          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div
+              className="bg-[#073933] h-full rounded-full transition-all duration-300"
+              style={{ width: `${calculatedProgress}%` }}
+            />
+          </div>
         </div>
 
         <button
@@ -189,9 +258,9 @@ export default function ProjectCard({
             e.stopPropagation();
             onSelectProject?.(project);
           }}
-          className="text-[11px] font-semibold hover:text-teal-800 flex items-center gap-1 mt-2"
+          className="text-xs font-semibold text-[#073933] hover:text-[#0b534b] flex items-center gap-1 mt-2 transition-colors pt-2 border-t border-slate-50"
         >
-          View details <ChevronRight className="w-4 h-4" />
+          View details <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>
     );

@@ -104,22 +104,23 @@ export default function Notes() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
     >
-      <header className="shrink-0 rounded-lg border border-[#e8f0fb] bg-[#eef7ff]/50 px-2.5 py-2 shadow-sm sm:px-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <h1 className="text-[12px] font-bold text-[#1a472a]">Sticky notes</h1>
+      <header className="shrink-0 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-[#073933]">Daily Sticky Notes</h2>
+            <p className="text-xs text-slate-500">
+              Drag notes across columns to reschedule. Click a note to view details.
+            </p>
+          </div>
           {dateRangeLabel ? (
-            <span className="text-[11px] text-gray-500 sm:text-xs">
+            <span className="rounded-full bg-[#eef7ff] px-3 py-1 text-xs font-semibold text-[#073933] border border-blue-100">
               {dateRangeLabel}
             </span>
           ) : null}
         </div>
-        <p className="text-xs text-gray-500">
-          Yesterday through the next four days. Drag a note to another column to
-          reschedule.
-        </p>
         {fetchError ? (
           <p
-            className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] text-amber-800 sm:text-xs"
+            className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700"
             role="alert"
           >
             {fetchError}

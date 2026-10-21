@@ -160,25 +160,48 @@ export default function Projects({
     fetchMyProjects();
   }, [variant]);
 
+  const [showAllDashboard, setShowAllDashboard] = useState(false);
+
   const displayProjects = variant === "projects" ? myProjects : projects;
+  const visibleDashboardProjects = showAllDashboard
+    ? displayProjects
+    : displayProjects.slice(0, 3);
 
   if (variant === "dashboard") {
     return (
       <section className="bg-transparent">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-extrabold text-[#1a472a]">Projects</h2>
+          <h2 className="text-base font-extrabold text-[#073933]">Projects</h2>
 
-          <button
-            type="button"
-            onClick={() => setActiveSection?.("projects")}
-            className="text-sm font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
-          >
-            View all <ChevronRight className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {displayProjects.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllDashboard(!showAllDashboard)}
+                className="text-xs font-semibold text-[#073933] hover:text-[#0b534b] inline-flex items-center gap-1 transition-colors"
+              >
+                {showAllDashboard ? "Show less" : "View all"}{" "}
+                <ChevronRight
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    showAllDashboard ? "rotate-90" : ""
+                  }`}
+                />
+              </button>
+            )}
+            {setActiveSection && (
+              <button
+                type="button"
+                onClick={() => setActiveSection("projects")}
+                className="text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors ps-2 border-s border-slate-200"
+              >
+                All Projects
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="space-y-4">
-          {displayProjects.map((p) => (
+          {visibleDashboardProjects.map((p) => (
             <ProjectCard
               key={p.id}
               project={p}

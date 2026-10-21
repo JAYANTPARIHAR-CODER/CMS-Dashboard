@@ -25,12 +25,11 @@ const Dashboard = ({
   if (loading) return <SkeletonLoading />;
 
   return (
-    // h-screen ensures the dashboard fills the entire viewport
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="h-screen w-full flex flex-col overflow-hidden bg-[#F4F9FD] "
+      className="flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-[#F4F9FD]"
     >
       {/* Top Header Row (Notifications / User info) */}
 

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
+import { useState } from "react";
 import type React from "react";
 
 interface WorkloadMember {
@@ -20,18 +21,31 @@ interface WorkloadSectionProps {
 }
 
 const WorkloadSection: React.FC<WorkloadSectionProps> = ({ members = [] }) => {
+  const [showAll, setShowAll] = useState(false);
+  const visibleMembers = showAll ? members : members.slice(0, 5);
+
   return (
     <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm border border-slate-100 w-full">
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-xl font-bold text-[#073933]">Workload</h2>
-        <button className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-600 transition-colors">
-          View all
-          <ChevronRight className="h-4 w-4" />
-        </button>
+        {members.length > 5 && (
+          <button
+            type="button"
+            onClick={() => setShowAll(!showAll)}
+            className="flex items-center gap-1 text-xs font-semibold text-[#073933] hover:text-[#0b534b] transition-colors"
+          >
+            {showAll ? "Show less" : "View all"}
+            <ChevronRight
+              className={`h-4 w-4 transition-transform duration-200 ${
+                showAll ? "rotate-90" : ""
+              }`}
+            />
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {members.map((member, index) => (
+        {visibleMembers.map((member, index) => (
           <motion.div
             key={member.id}
             initial={{ opacity: 0, y: 10 }}

@@ -3,12 +3,12 @@ import { useRouter } from "next/navigation";
 import type React from "react";
 import { useState } from "react";
 import FONTS from "@/assets/fonts";
-import CustomToast from "@/components/pages/resources/components/Toast";
 import WhiteLogo from "@/components/shared/logo/WhiteLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 
 export default function ForgotPassword() {
   const router = useRouter();
@@ -19,7 +19,9 @@ export default function ForgotPassword() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
-      setError("Please enter your email address.");
+      const msg = "Please enter your email address.";
+      setError(msg);
+      showToast.warning(msg);
       return;
     }
 
@@ -33,12 +35,16 @@ export default function ForgotPassword() {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to request password reset.");
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.message || "Failed to request password reset.");
       }
 
+      showToast.success("OTP sent to your email!");
       router.push("/reset-password?email=" + encodeURIComponent(email));
     } catch (err: any) {
-      setError(err.message || "An error occurred.");
+      const msg = err.message || "An error occurred.";
+      setError(msg);
+      showToast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -88,7 +94,13 @@ export default function ForgotPassword() {
               />
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <div className="min-h-[22px] -mt-1 flex items-center">
+              {error && (
+                <p className="text-red-600 text-xs font-medium transition-opacity duration-150">
+                  {error}
+                </p>
+              )}
+            </div>
 
             <Button
               size="lg"

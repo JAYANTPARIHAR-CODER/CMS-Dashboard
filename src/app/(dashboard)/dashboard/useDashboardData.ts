@@ -37,7 +37,7 @@ const startOfDay = (date: Date) => {
   return normalized;
 };
 
-const isWithinNextTwoDays = (value?: string | null) => {
+const isUpcoming = (value?: string | null) => {
   if (!value) return false;
 
   const targetDate = new Date(value);
@@ -45,10 +45,9 @@ const isWithinNextTwoDays = (value?: string | null) => {
 
   const today = startOfDay(new Date());
   const target = startOfDay(targetDate);
-  const diffInMs = target.getTime() - today.getTime();
-  const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
 
-  return diffInDays >= 0 && diffInDays <= 2;
+  // Return true if the event/deadline is today or in the future
+  return target.getTime() >= today.getTime();
 };
 
 const formatCalendarEventTime = (deadline?: string | null) => {
@@ -66,6 +65,7 @@ interface DashboardData {
     name?: string;
     email?: string;
     role?: string;
+    avatar_url?: string | null;
   };
   user?: {
     name: string;
@@ -258,14 +258,18 @@ export function useDashboardData(userRole: UserRole) {
         });
 
         const mappedCalendarEvents = (calendarResult.data || [])
-          .filter((task: any) => isWithinNextTwoDays(task.deadline))
+          .filter((task: any) => isUpcoming(task.deadline))
           .map((task: any) => ({
             id: `calendar-${task.id}`,
             title: task.title,
             time: formatCalendarEventTime(task.deadline),
-            priority: "medium" as const,
-            borderColor: "bg-purple-500",
-            duration: "Calendar task",
+            priority: ((task.priority || "medium").toLowerCase() as
+              | "high"
+              | "medium"
+              | "low"),
+            borderColor:
+              task.priority === "high" ? "bg-blue-500" : "bg-purple-500",
+            duration: task.location || "Calendar event",
             sortDate: task.deadline,
           }));
 
@@ -282,8 +286,81 @@ export function useDashboardData(userRole: UserRole) {
               ? new Date(b.sortDate).getTime()
               : Number.MAX_SAFE_INTEGER;
             return aTime - bTime;
-          })
-          .slice(0, 4);
+          });
+
+        // Derive activity stream items sorted in order of NEWEST FIRST
+        const derivedActivities: any[] = [];
+
+        projectsData.forEach((project: any) => {
+          if (Array.isArray(project.tasks)) {
+            project.tasks.forEach((task: any) => {
+              const taskDate =
+                task.updated_at || task.created_at || task.deadline;
+              const timestamp = taskDate ? new Date(taskDate).getTime() : 0;
+              const userName =
+                task.assigned_to_name || task.created_by_name || "Team Member";
+              const initials =
+                userName
+                  .split(" ")
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((n: string) => n[0]?.toUpperCase())
+                  .join("") || "TM";
+
+              let action = `Updated task "${task.title}" in ${project.name}`;
+              let actionType: "update" | "attachment" | "comment" = "update";
+
+              if (task.status === "completed") {
+                action = `Completed task "${task.title}" in ${project.name}`;
+                actionType = "update";
+              } else if (task.status === "in_progress") {
+                action = `Working on "${task.title}" in ${project.name}`;
+                actionType = "comment";
+              }
+
+              derivedActivities.push({
+                id: `act-task-${task.id}`,
+                userName,
+                userRole: project.name,
+                avatar: initials,
+                action,
+                actionType,
+                timestamp: Number.isNaN(timestamp) ? 0 : timestamp,
+              });
+            });
+          }
+
+          if (project.created_at) {
+            const projectDate = project.updated_at || project.created_at;
+            const timestamp = projectDate ? new Date(projectDate).getTime() : 0;
+            derivedActivities.push({
+              id: `act-proj-${project.id}`,
+              userName: project.leader_name || "Project Lead",
+              userRole: project.name,
+              avatar: "PL",
+              action: `Project "${project.name}" updated (Progress: ${project.progress || 0}%)`,
+              actionType: "update",
+              timestamp: Number.isNaN(timestamp) ? 0 : timestamp,
+            });
+          }
+        });
+
+        (calendarResult.data || []).forEach((cTask: any) => {
+          const dateVal = cTask.created_at || cTask.deadline;
+          const timestamp = dateVal ? new Date(dateVal).getTime() : 0;
+          derivedActivities.push({
+            id: `act-cal-${cTask.id}`,
+            userName: "Calendar",
+            userRole: "Schedule",
+            avatar: "EV",
+            action: `New schedule: "${cTask.title}" (${formatDateLabel(cTask.deadline) || "Upcoming"})`,
+            actionType: "update",
+            timestamp: Number.isNaN(timestamp) ? 0 : timestamp,
+          });
+        });
+
+        // Newest first
+        derivedActivities.sort((a, b) => b.timestamp - a.timestamp);
 
         // Also try to get user info from localStorage as fallback for UI
         const userStr =
@@ -296,7 +373,10 @@ export function useDashboardData(userRole: UserRole) {
           projects: mappedProjects,
           workloadMembers: usersResult.data || [],
           events: mergedEvents,
-          activities: activitiesResult.data || [],
+          activities:
+            Array.isArray(activitiesResult.data) && activitiesResult.data.length > 0
+              ? activitiesResult.data
+              : derivedActivities,
         });
       } else {
         throw new Error(projectsResult.message || "Failed to fetch projects");

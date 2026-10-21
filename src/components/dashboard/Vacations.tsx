@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 // --- Sub-Components (Assuming these paths are correct) ---
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 import VacationCalendarView from "./VacationCalendarView";
 import VacationEmployeeList from "./VacationEmployeeList";
 
@@ -90,10 +91,10 @@ export default function VacationsCalendar() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // --- Leave Request Handler (The logic you liked from File 2) ---
+  // --- Leave Request Handler ---
   const handleCreateLeave = async () => {
     if (!newLeave.start_date || !newLeave.end_date) {
-      alert("Please select both start and end dates");
+      showToast.warning("Please select both start and end dates for your leave request.");
       return;
     }
 
@@ -113,11 +114,13 @@ export default function VacationsCalendar() {
           end_date: "",
           reason: "",
         });
-        await fetchAllData(); // Refresh both the dashboard and the lists
-        alert("Leave request submitted!");
+        await fetchAllData();
+        showToast.success("Leave request submitted successfully!");
+      } else {
+        showToast.error(result.message || "Failed to submit leave request.");
       }
     } catch (_error) {
-      alert("Failed to submit request");
+      showToast.error(_error, "Failed to submit request. Please try again.");
     } finally {
       setLoading(false);
     }

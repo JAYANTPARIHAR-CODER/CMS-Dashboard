@@ -7,6 +7,8 @@ interface HeaderProps {
   userName?: string;
   onRefresh?: () => void;
   isRefreshing?: boolean;
+  activeSection: string;
+  action?: React.ReactNode;
 }
 
 export default function Header({
@@ -14,30 +16,33 @@ export default function Header({
   onRefresh,
   isRefreshing = false,
   activeSection,
-}: HeaderProps & { activeSection: string }) {
-  return (
-    <div className="flex-row flex justify-between p-2">
-      <div className="w-1/2">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex-1 max-w-xs">
-            <div className="relative">
-              <Search className="w-2.5 absolute start-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-gray-400" />
+  action,
+}: HeaderProps) {
+  const displayTitle =
+    activeSection === "tasks" || activeSection === "sticky-notes"
+      ? "Sticky Notes"
+      : activeSection.replace("-", " ");
 
-              <input
-                type="text"
-                placeholder="Search..."
-                // value={searchQuery}
-                // onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-85 w-min-60 ps-7 pe-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1a472a] focus:border-transparent transition"
-              />
-            </div>
+  return (
+    <div className="flex flex-row items-center justify-between px-3 py-2 shrink-0">
+      <div className="flex-1 min-w-0 pr-4">
+        <div className="flex items-center gap-3">
+          <div className="relative w-full max-w-xs">
+            <Search className="absolute start-2.5 top-1/2 transform -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search..."
+              className="w-full ps-8 pe-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#073933]/20 focus:border-[#073933] transition"
+            />
           </div>
+
+          {action}
 
           {onRefresh && (
             <button
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="self-start rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+              className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
               title="Refresh dashboard"
             >
               <RotateCcw
@@ -47,17 +52,19 @@ export default function Header({
           )}
         </div>
 
-        <div>
-          <p className="text-[14px] text-gray-500 mb-1 mt-5 font-semibold">
-            Welcome back!
+        <div className="mt-1.5">
+          <p className="text-xs text-gray-500 font-medium">
+            Welcome back{userName ? `, ${userName}` : ""}!
           </p>
-          <h1 className="text-[37px] font-extrabold text-[#074139] sm:text-xl">
-            {activeSection}
+          <h1 className="text-lg sm:text-xl font-extrabold text-[#074139] capitalize tracking-tight">
+            {displayTitle}
           </h1>
         </div>
       </div>
 
-      <ProfileNotifications />
+      <div className="shrink-0">
+        <ProfileNotifications />
+      </div>
     </div>
   );
 }

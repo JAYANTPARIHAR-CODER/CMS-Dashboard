@@ -27,6 +27,7 @@ exports.socketAuthMiddleware = async (socket, next) => {
         role: true,
         status: true,
         is_active: true,
+        avatar_url: true,
       },
     });
 

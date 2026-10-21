@@ -22,6 +22,7 @@ exports.registerMessageHandler = (io, socket) => {
       io.to(`conversation:${convId}`).emit("message_received", {
         ...payload,
         sender_name: socket.user.name,
+        sender_avatar: socket.user.avatar_url || null,
         created_at: new Date(),
       });
 

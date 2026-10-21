@@ -21,11 +21,11 @@ async function initQueue() {
   if (isStarted) return boss;
   await boss.start();
 
-  await boss.createQueue("oblink.discovery").catch(() => {});
-  await boss.createQueue("oblink.analysis").catch(() => {});
-  await boss.createQueue("oblink.matching").catch(() => {});
-  await boss.createQueue("oblink.publish").catch(() => {});
-  await boss.createQueue("oblink.verify").catch(() => {});
+  await boss.createQueue("oblink.discovery").catch(() => { });
+  await boss.createQueue("oblink.analysis").catch(() => { });
+  await boss.createQueue("oblink.matching").catch(() => { });
+  await boss.createQueue("oblink.publish").catch(() => { });
+  await boss.createQueue("oblink.verify").catch(() => { });
 
   isStarted = true;
   console.log("OBLINK pg-boss queue started successfully.");

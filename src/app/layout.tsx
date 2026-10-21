@@ -181,7 +181,7 @@ export default async function RootLayout({
             style={{ display: "none", visibility: "hidden" }}
           ></iframe>
         </noscript>
-        <Toaster position="top-right" toastOptions={{ duration: 4000 }} />
+        <Toaster position="bottom-left" toastOptions={{ duration: 4000 }} />
         {children}
 
         {/* Google Analytics */}

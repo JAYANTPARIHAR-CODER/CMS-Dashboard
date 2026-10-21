@@ -1,7 +1,7 @@
-"use client";
-
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, Plus } from "lucide-react";
+import AddEventDialog from "@/components/dashboard/AddEventDialog";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { useDashboardData } from "../../useDashboardData";
 
@@ -19,7 +19,8 @@ export default function NearestEventsSection({
 }: {
   setActiveSection: (key: string) => void;
 }) {
-  const { events = [], loading } = useDashboardData("employee");
+  const { events = [], loading, refetch } = useDashboardData("employee");
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   if (loading) {
     return <SkeletonLoading />;
@@ -47,18 +48,22 @@ export default function NearestEventsSection({
             Nearest Events
           </h2>
 
-          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#073933] px-4 py-2 text-white shadow transition hover:bg-[#0a4a42] sm:w-auto">
-            <span className="text-lg">+</span>
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#073933] px-4 py-2 text-white shadow transition hover:bg-[#0a4a42] sm:w-auto"
+          >
+            <Plus className="h-4 w-4" />
             Add Event
           </button>
         </div>
         <div>
-          <h1>Stay Updated About The Nearest Events</h1>
+          <h1 className="text-xs text-slate-500">Stay Updated About The Nearest Events</h1>
         </div>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {(events ?? []).map((event: EventItem, i: number) => (
           <motion.div
             key={event.id}
@@ -119,6 +124,12 @@ export default function NearestEventsSection({
           </motion.div>
         ))}
       </div>
+
+      <AddEventDialog
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onSuccess={() => refetch()}
+      />
     </div>
   );
 }

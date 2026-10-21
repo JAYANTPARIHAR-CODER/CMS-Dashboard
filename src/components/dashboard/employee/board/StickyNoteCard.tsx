@@ -89,7 +89,7 @@ export default function StickyNoteCard({
     displayDate.length > 18 ? `${displayDate.slice(0, 16)}…` : displayDate;
 
   return (
-    <div className="relative h-[7.25rem] w-full max-w-full min-w-0 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e8f0fb] bg-white shadow-sm">
+    <div className="relative min-h-[7rem] w-full max-w-full min-w-0 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-2xs hover:shadow-xs hover:border-[#073933]/30 transition-all duration-200">
       {canDelete && onDeletePress ? (
         <button
           type="button"
@@ -99,49 +99,47 @@ export default function StickyNoteCard({
             e.stopPropagation();
             onDeletePress();
           }}
-          className="absolute end-1 top-1 z-10 rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-red-500"
+          className="absolute end-1.5 top-1.5 z-10 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-red-500"
           aria-label="Remove note"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       ) : null}
 
-      <div className="flex h-full flex-col p-2 pe-8 pt-5">
-        <div className="flex min-h-0 flex-1 gap-1.5">
+      <div className="flex h-full flex-col">
+        <div className="flex min-h-0 flex-1 gap-2 pe-5">
           <div
-            className={`mt-0.5 h-4 w-4 flex-shrink-0 rounded border ${style.box}`}
+            className={`mt-0.5 h-3.5 w-3.5 flex-shrink-0 rounded-md border ${style.box}`}
             aria-hidden
           />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex justify-between items-center">
-              <p className="truncate text-[8px] tabular-nums leading-none text-gray-400">
-                NOTE-{noteId}
-              </p>
+            <div className="flex justify-between items-center gap-1">
+              <span className="truncate text-[9px] tabular-nums font-semibold text-slate-400">
+                #{noteId}
+              </span>
               {authorName && (
-                <p className="truncate text-[8px] font-bold text-blue-500 max-w-[50%]">
+                <span className="truncate text-[9px] font-bold text-[#073933] max-w-[60%]">
                   {authorName}
-                </p>
+                </span>
               )}
             </div>
             <p
-              className="mt-1 line-clamp-2 text-[10px] font-semibold leading-snug text-[#1a472a]"
+              className="mt-1 line-clamp-3 text-xs font-medium leading-snug text-slate-800"
               title={content}
             >
               {content}
             </p>
           </div>
         </div>
-        <div className="mt-auto flex shrink-0 items-center justify-between gap-1 border-t border-[#f0f4fa] pt-1.5 text-[8px] text-gray-500">
-          <span className="min-w-0 truncate" title={displayDate}>
+
+        <div className="mt-2 flex shrink-0 items-center justify-between gap-1 border-t border-slate-100 pt-1.5 text-[9px] text-slate-400">
+          <span className="min-w-0 truncate font-medium" title={displayDate}>
             {shortDate}
           </span>
-          <span className={`shrink-0 capitalize ${style.priorityTone}`}>
+          <span className={`shrink-0 font-bold capitalize ${style.priorityTone}`}>
             {color ?? "yellow"}
           </span>
         </div>
-        <span className="mt-1 text-center text-[7px] uppercase tracking-wide text-gray-400">
-          Click to open
-        </span>
       </div>
     </div>
   );
@@ -179,38 +177,38 @@ export function StickyNoteDetailModal({
         <div className="flex items-start justify-between border-b border-[#eef4ff] px-4 py-3">
           <h2
             id="sticky-note-detail-title"
-            className="text-sm font-bold text-[#1a472a]"
+            className="text-sm font-bold text-[#073933]"
           >
-            Sticky note
+            Sticky Note Details
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
             aria-label="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-3">
-          <div className="rounded-lg border border-[#e8f0fb] bg-white shadow-sm">
-            <div className="flex flex-col gap-3 p-3 sm:flex-row">
-              <div className="min-w-0 flex-1 sm:max-w-[44%]">
-                <div className="flex items-start gap-2">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 shadow-2xs">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="min-w-0 flex-1 sm:max-w-[48%]">
+                <div className="flex items-start gap-2.5">
                   <div
                     className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg border ${style.box}`}
                     aria-hidden
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] text-gray-400">NOTE-{noteId}</p>
-                    <div className="mt-1 max-h-[min(240px,40vh)] overflow-y-auto text-xs font-semibold leading-relaxed text-[#1a472a] sm:text-sm">
+                    <p className="text-[10px] font-semibold text-slate-400">NOTE-{noteId}</p>
+                    <div className="mt-1 max-h-[min(240px,40vh)] overflow-y-auto text-xs font-semibold leading-relaxed text-slate-800 sm:text-sm">
                       <p className="whitespace-pre-wrap break-words">
                         {content}
                       </p>
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1 text-[10px] text-gray-500">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-2">
+                      <div className="flex min-w-0 items-center gap-1 text-[10px] text-slate-500">
                         <CalendarDays
                           className="h-3 w-3 shrink-0"
                           aria-hidden
@@ -228,30 +226,30 @@ export function StickyNoteDetailModal({
                 </div>
               </div>
 
-              <div className="hidden h-auto w-px shrink-0 bg-[#eef4ff] sm:block" />
+              <div className="hidden h-auto w-px shrink-0 bg-slate-200 sm:block" />
 
               <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
                 <div>
-                  <p className="text-[10px] text-gray-400">Author</p>
-                  <p className="mt-0.5 break-all text-xs font-bold text-blue-500">
+                  <p className="text-[10px] text-slate-400 font-medium">Author</p>
+                  <p className="mt-0.5 break-all text-xs font-bold text-[#073933]">
                     {authorName || "Unknown"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-gray-400">Note date</p>
-                  <p className="mt-0.5 break-all text-xs font-bold text-[#1a472a]">
+                  <p className="text-[10px] text-slate-400 font-medium">Note Date</p>
+                  <p className="mt-0.5 break-all text-xs font-bold text-[#073933]">
                     {noteDateKey}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-gray-400">Color</p>
-                  <p className="mt-0.5 text-xs font-bold capitalize text-[#1a472a]">
+                  <p className="text-[10px] text-slate-400 font-medium">Color</p>
+                  <p className="mt-0.5 text-xs font-bold capitalize text-[#073933]">
                     {color ?? "yellow"}
                   </p>
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <p className="text-[10px] text-gray-400">Position</p>
-                  <p className="mt-0.5 text-xs font-bold text-[#1a472a]">
+                  <p className="text-[10px] text-slate-400 font-medium">Position</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#073933]">
                     {typeof position === "number" ? position : "—"}
                   </p>
                 </div>

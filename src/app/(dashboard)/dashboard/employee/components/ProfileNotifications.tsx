@@ -23,35 +23,109 @@ type UserData = {
   avatar_url?: string;
 };
 
+const formatRangeDate = (date: Date) => {
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+const getStartOfWeek = (d = new Date()) => {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = (day === 0 ? -6 : 1) - day;
+  date.setDate(date.getDate() + diff);
+  date.setHours(0, 0, 0, 0);
+  return date;
+};
+
+const getEndOfWeek = (d = new Date()) => {
+  const start = getStartOfWeek(d);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  end.setHours(23, 59, 59, 999);
+  return end;
+};
+
 export default function ProfileDropdown({
   notificationCount = 3,
-  dateRange = {
-    start: "Nov 16, 2020",
-    end: "Dec 16, 2020",
-  },
+  dateRange,
 }: ProfileDropdownProps) {
   const [user, setUser] = useState<UserData | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [computedRange, setComputedRange] = useState<{
+    start: string;
+    end: string;
+  }>(() => {
+    const start = getStartOfWeek();
+    const end = getEndOfWeek();
+    return {
+      start: formatRangeDate(start),
+      end: formatRangeDate(end),
+    };
+  });
   const router = useRouter();
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const res = await apiFetch("/auth/me");
+        const [meRes, calRes, evRes] = await Promise.all([
+          apiFetch("/auth/me"),
+          apiFetch("/calendar/tasks"),
+          apiFetch("/events/nearest"),
+        ]);
 
-        if (res.ok) {
-          const data = await res.json();
+        if (meRes.ok) {
+          const data = await meRes.json();
           if (data?.success) {
             setUser(data.data);
           }
         }
+
+        const startOfWeek = getStartOfWeek();
+        const calData = calRes.ok ? await calRes.json() : { data: [] };
+        const evData = evRes.ok ? await evRes.json() : { data: [] };
+
+        const allDates: Date[] = [];
+
+        (calData.data || []).forEach((item: any) => {
+          if (item.deadline) {
+            const d = new Date(item.deadline);
+            if (!Number.isNaN(d.getTime()) && d.getTime() >= startOfWeek.getTime()) {
+              allDates.push(d);
+            }
+          }
+        });
+
+        (evData.data || []).forEach((item: any) => {
+          const raw = item.event_date || item.deadline;
+          if (raw) {
+            const d = new Date(raw);
+            if (!Number.isNaN(d.getTime()) && d.getTime() >= startOfWeek.getTime()) {
+              allDates.push(d);
+            }
+          }
+        });
+
+        if (allDates.length > 0) {
+          allDates.sort((a, b) => a.getTime() - b.getTime());
+          const first = allDates[0];
+          const last = allDates[allDates.length - 1];
+          setComputedRange({
+            start: formatRangeDate(first),
+            end: formatRangeDate(last),
+          });
+        }
       } catch (error) {
-        console.error("Error fetching user data:", error);
+        console.error("Error fetching header data:", error);
       }
     };
 
     fetchUserData();
   }, []);
+
+  const activeRange = dateRange || computedRange;
 
   const handleRouting = () => {
     let targetId = user?.id;
@@ -102,7 +176,7 @@ export default function ProfileDropdown({
         <div className="flex items-center gap-1.5 rounded-lg bg-gray-50 p-2 text-xs text-gray-600">
           <Calendar className="h-3 w-3 text-gray-500" />
           <span className="truncate">
-            {dateRange.start} - {dateRange.end}
+            {activeRange.start} - {activeRange.end}
           </span>
         </div>
       </div>
@@ -114,7 +188,7 @@ export default function ProfileDropdown({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute end-0 mt-2 w-72 rounded-2xl border border-gray-100 bg-white p-3 shadow-xl"
+            className="absolute end-0 mt-2 w-72 rounded-2xl border border-gray-100 bg-white p-3 shadow-xl z-50"
           >
             <div className="space-y-4">
               <div className="flex items-center gap-3 border-b border-gray-100 pb-1">

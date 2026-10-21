@@ -224,7 +224,7 @@ export default function EmployeesList(_props: EmployeesListProps) {
   const renderEmployeeCard = (employee: Employee) => (
     <div
       key={employee.id}
-      className="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:shadow-md hover:border-[#1a472a]/20"
+      className="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:shadow-md hover:border-[#073933]/20"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
@@ -276,7 +276,7 @@ export default function EmployeesList(_props: EmployeesListProps) {
             <button
               type="button"
               onClick={() => handleImpersonate(employee)}
-              className="rounded-lg p-2 text-[#1a472a] transition hover:bg-[#1a472a]/10"
+              className="rounded-lg p-2 text-[#073933] transition hover:bg-[#073933]/10"
               title="Login as User"
             >
               <User className="h-4 w-4" />
@@ -333,8 +333,8 @@ export default function EmployeesList(_props: EmployeesListProps) {
       <div className="rounded-2xl bg-gradient-to-br from-[#eef7ff] to-[#e2f5f1] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <Users className="h-5 w-5 text-[#1a472a]" />
-            <h2 className="text-lg font-bold text-[#1a472a]">Team Members</h2>
+            <Users className="h-5 w-5 text-[#073933]" />
+            <h2 className="text-lg font-bold text-[#073933]">Team Members</h2>
           </div>
           <p className="text-sm text-gray-600">
             {employees.length} employee{employees.length !== 1 ? "s" : ""} in
@@ -343,11 +343,11 @@ export default function EmployeesList(_props: EmployeesListProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs font-bold text-[#1a472a]">Group By:</label>
+          <label className="text-xs font-bold text-[#073933]">Group By:</label>
           <select
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value as any)}
-            className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-[#1a472a]/20 bg-white text-gray-700"
+            className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-[#073933]/20 bg-white text-gray-700"
           >
             <option value="none">None</option>
             <option value="department">Department</option>

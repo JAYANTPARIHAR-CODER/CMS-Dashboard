@@ -15,9 +15,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     <TimerProvider>
       <SocketProvider>
         <LocationPermissionGate>
-          <div className="flex flex-col min-h-screen w-full bg-[#F4F9FD]">
+          <div className="flex flex-col h-screen max-h-screen w-full overflow-hidden bg-[#F4F9FD]">
             <ImpersonationBanner />
-            <div className="flex flex-1 gap-2 p-2 h-[calc(100vh-40px)] md:h-screen">
+            <div className="flex flex-1 min-h-0 min-w-0 gap-2 p-2 overflow-hidden">
               {children}
             </div>
           </div>

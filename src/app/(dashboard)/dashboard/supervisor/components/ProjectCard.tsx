@@ -47,7 +47,7 @@ export default function ProjectCard({
       <div>
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <FolderOpen className="h-5 w-5 text-[#1a472a] flex-shrink-0" />
+            <FolderOpen className="h-5 w-5 text-[#073933] flex-shrink-0" />
             <h3 className="font-semibold text-gray-900 truncate">{name}</h3>
           </div>
           <span

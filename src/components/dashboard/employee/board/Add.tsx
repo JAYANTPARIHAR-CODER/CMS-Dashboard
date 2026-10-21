@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 import { getNext3Days } from "../constants/dates";
 
 const COLOR_IDS = [
@@ -81,7 +82,10 @@ export default function AddTaskModal({
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      showToast.warning("Please enter note content before saving");
+      return;
+    }
 
     try {
       const res = await apiFetch("/sticky-notes", {
@@ -117,8 +121,10 @@ export default function AddTaskModal({
       setNoteDate(slots[0]?.id ?? "");
 
       onClose();
+      showToast.success("Sticky note added!");
     } catch (err: unknown) {
       console.error(err);
+      showToast.error(err, "Failed to add sticky note. Please try again.");
       setErrorAlert({
         isOpen: true,
         message: err instanceof Error ? err.message : "Failed to add note",
@@ -206,7 +212,7 @@ export default function AddTaskModal({
                 onClick={() => setColor(c)}
                 className={`h-9 w-9 rounded-full border-2 transition hover:scale-105 ${
                   color === c
-                    ? "border-[#1a472a] ring-2 ring-[#1a472a]/25"
+                    ? "border-[#073933] ring-2 ring-[#073933]/25"
                     : "border-transparent ring-2 ring-transparent"
                 }`}
                 style={{ backgroundColor: COLOR_HEX[c] }}

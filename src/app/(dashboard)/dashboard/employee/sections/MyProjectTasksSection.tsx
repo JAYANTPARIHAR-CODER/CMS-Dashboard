@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Circle, ClipboardList, Clock3, X } from "lucide-react";
+import { Calendar, CheckCircle2, Circle, ClipboardList, Clock3, FileText, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ProjectItem } from "@/components/dashboard/ProjectCard";
 import { apiFetch } from "@/lib/api";
@@ -189,132 +189,158 @@ const MyProjectTasksSection = ({ project }: Props) => {
   return (
     <div className="flex h-full min-h-0 w-full gap-4 overflow-hidden">
       {/* MAIN */}
-      <div className="flex-1 rounded-2xl bg-[#f5f9ff] p-4 sm:p-6  min-h-0 overflow-y-auto scrollbar-hide">
-        <h2 className="mb-5 text-xl font-bold text-[#1a472a]">
-          {project.name}
-        </h2>
+      <div className="flex-1 rounded-2xl bg-[#f5f9ff] p-4 sm:p-6 min-h-0 overflow-y-auto scrollbar-hide">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Project Tasks
+            </span>
+            <h2 className="text-xl font-bold text-[#073933] leading-tight">
+              {project.name}
+            </h2>
+          </div>
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-[#073933] border border-blue-200/60 shadow-2xs">
+            {tasks.length} {tasks.length === 1 ? "Task" : "Tasks"}
+          </span>
+        </div>
 
         <div className="space-y-3">
           {tasks.length === 0 ? (
-            <div className="text-center py-12 rounded-2xl bg-white border border-gray-100 shadow-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f1f4f8]">
-                <ClipboardList className="h-8 w-8 text-[#5f6f83]" />
+            <div className="text-center py-12 rounded-2xl bg-white border border-slate-200/70 shadow-2xs">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef7ff] text-[#073933] border border-blue-100">
+                <ClipboardList className="h-7 w-7 stroke-[1.8]" />
               </div>
-              <h3 className="mb-1 text-lg font-bold text-[#1a472a]">
+              <h3 className="mb-1 text-base font-bold text-[#073933]">
                 No Tasks Assigned
               </h3>
-              <p className="text-sm text-gray-500">
+              <p className="text-xs text-slate-500">
                 You don't have any tasks for this project yet.
               </p>
             </div>
           ) : (
             tasks.map((task) => {
-              const status = statusStyles[task.status];
+              const status = statusStyles[task.status] || statusStyles.pending;
               const isActive = selectedTask?.id === task.id;
 
               return (
-                <motion.div layout key={task.id}>
+                <motion.div layout key={task.id} className="group">
                   <div
                     onClick={() => handleSelectTask(task)}
-                    className="cursor-pointer rounded-2xl bg-white px-4 py-4 sm:px-5 scrollbar-hide"
+                    className={`cursor-pointer rounded-2xl bg-white p-4 sm:p-5 border transition-all duration-200 shadow-2xs ${
+                      isActive
+                        ? "border-[#073933] ring-2 ring-[#073933]/15 shadow-sm"
+                        : "border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+                    }`}
                   >
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 ">
-                      <div>
-                        <p className="text-[11px] text-gray-500">Task Title</p>
-                        <p className="text-xs font-medium text-gray-800">
-                          {task.title}
-                        </p>
-                      </div>
+                    {/* Card Header: Task ID & Status */}
+                    <div className="flex items-center justify-between gap-3 mb-2.5">
+                      <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-[#eef7ff] text-[#073933] border border-blue-200/60">
+                        {task.task_number || `TSK-${task.id}`}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${status.pill}`}
+                      >
+                        <status.icon className="w-3.5 h-3.5" />
+                        {status.label}
+                      </span>
+                    </div>
 
-                      <div>
-                        <p className="text-[11px] text-gray-500">Task ID</p>
-                        <p className="text-xs font-medium text-gray-800">
-                          {task.task_number}
+                    {/* Title & Description preview */}
+                    <div className="mb-3">
+                      <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#073933] leading-snug">
+                        {task.title}
+                      </h4>
+                      {task.description && (
+                        <p className="text-xs text-slate-500 line-clamp-1 mt-1 leading-relaxed">
+                          {task.description}
                         </p>
-                      </div>
+                      )}
+                    </div>
 
-                      <div>
-                        <p className="text-[11px] text-gray-500">Created At</p>
-                        <p className="text-xs font-medium text-gray-800">
+                    {/* Card Footer: Metadata info with icons */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-[11px]">
+                      <div className="flex items-center gap-1.5 text-slate-500">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="text-slate-400 font-medium">Created:</span>
+                        <span className="font-semibold text-slate-700">
                           {formatDateTime(task.created_at)}
-                        </p>
+                        </span>
                       </div>
-
-                      <div>
-                        <p className="text-[11px] text-gray-500">Deadline</p>
-                        <p className="text-xs font-medium text-gray-800">
+                      <div className="flex items-center gap-1.5 text-slate-500">
+                        <Clock3 className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="text-slate-400 font-medium">Deadline:</span>
+                        <span className="font-semibold text-slate-800">
                           {formatDateTime(task.deadline)}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-[11px] text-gray-500">Status</p>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${status.pill}`}
-                        >
-                          {status.label}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* EXPANDED */}
+                  {/* EXPANDED DETAILS */}
                   <AnimatePresence>
                     {isActive && (
                       <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="bg-white px-4 pb-4 rounded-b-2xl"
+                        className="bg-slate-50/80 px-5 pb-5 pt-3 rounded-b-2xl border-x border-b border-slate-200/80 -mt-2 space-y-4"
                       >
-                        <label htmlFor="" className="font-bold text-[]">
-                          Description
-                        </label>
-                        <p className="text-sm text-gray-600 mt-3">
-                          {task.description || "No description provided."}
-                        </p>
+                        <div>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                            Task Description
+                          </label>
+                          <p className="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs">
+                            {task.description || "No full description provided for this task."}
+                          </p>
+                        </div>
 
                         {/* RECENT ACTIVITY */}
-                        <div className="mt-6">
-                          <p className="text-xs text-gray-500 mb-2 font-semibold">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                             Recent Activity
                           </p>
-
-                          <div className="space-y-3">
-                            {(taskActivities[task.id] || []).length === 0 ? (
-                              <p className="text-xs text-gray-400 italic">No activity updates yet.</p>
-                            ) : (
-                              (taskActivities[task.id] || []).map((u, i) => (
-                                <div key={u.id || i} className="flex gap-3 items-start">
+                          <div className="space-y-2">
+                            {(taskActivities[task.id] && taskActivities[task.id].length > 0) ? (
+                              taskActivities[task.id].map((u, i) => (
+                                <div
+                                  key={u.id || i}
+                                  className="flex gap-3 items-center bg-white p-2.5 rounded-xl border border-slate-200/60 shadow-2xs"
+                                >
                                   {u.user?.avatar_url ? (
                                     <img
                                       src={u.user.avatar_url}
                                       alt={u.user?.name || "User"}
-                                      className="w-8 h-8 rounded-full object-cover"
+                                      className="w-8 h-8 rounded-full object-cover border border-slate-100"
                                     />
                                   ) : (
-                                    <div className="w-8 h-8 rounded-full bg-[#073933] text-white text-xs font-bold flex items-center justify-center">
+                                    <div className="w-8 h-8 rounded-full bg-[#073933] text-white text-xs font-bold flex items-center justify-center shrink-0">
                                       {u.user?.name ? u.user.name.charAt(0).toUpperCase() : "U"}
                                     </div>
                                   )}
-                                  <div>
-                                    <div className="flex items-center gap-2">
-                                      <p className="text-sm font-medium">
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <p className="text-xs font-bold text-slate-800">
                                         {u.user?.name || "Team Member"}
                                       </p>
-                                      <span className="text-[10px] text-gray-400">
-                                        {u.created_at ? new Date(u.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}
+                                      <span className="text-[10px] text-slate-400 font-medium">
+                                        {u.created_at
+                                          ? new Date(u.created_at).toLocaleTimeString([], {
+                                              hour: "2-digit",
+                                              minute: "2-digit",
+                                            })
+                                          : ""}
                                       </span>
                                     </div>
-                                    <p className="text-[11px] text-gray-500">
-                                      {u.user?.job_title || u.user?.role || "Staff"}
-                                    </p>
-                                    <p className="text-sm bg-gray-100 px-3 py-1 rounded mt-1 text-gray-700">
+                                    <p className="text-xs text-slate-600 truncate mt-0.5">
                                       {u.content}
                                     </p>
                                   </div>
                                 </div>
                               ))
+                            ) : (
+                              <p className="text-xs text-slate-400 italic bg-white p-2.5 rounded-xl border border-slate-200/60">
+                                No activity updates yet.
+                              </p>
                             )}
                           </div>
                         </div>
@@ -335,51 +361,85 @@ const MyProjectTasksSection = ({ project }: Props) => {
             initial={{ x: 300, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 300, opacity: 0 }}
-            className="w-[300px] bg-white rounded-2xl p-4 shadow-lg relative"
+            className="w-[320px] bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md relative flex flex-col"
           >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+              <div>
+                <span className="font-mono text-[11px] font-bold text-[#073933] bg-[#eef7ff] border border-blue-200/60 px-2 py-0.5 rounded">
+                  {selectedTask.task_number || `TSK-${selectedTask.id}`}
+                </span>
+                <h3 className="text-sm font-bold text-slate-900 mt-1">
+                  Task Details
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedTask(null)}
+                className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4 flex-1 overflow-y-auto">
+              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Task Title
+                </p>
+                <p className="text-xs font-bold text-slate-800">
+                  {selectedTask.title}
+                </p>
+              </div>
+
+              <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Deadline
+                </p>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <Clock3 className="w-3.5 h-3.5 text-slate-400" />
+                  {formatDateTime(selectedTask.deadline)}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                  Update Status
+                </label>
+                <select
+                  value={selectedTask.status}
+                  onChange={(e) =>
+                    handleStatusChange(
+                      selectedTask.id,
+                      e.target.value as TaskStatus,
+                    )
+                  }
+                  className={`w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#073933]/15 transition-all ${
+                    statusStyles[selectedTask.status]?.select || "border-slate-200 text-slate-700"
+                  }`}
+                >
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+
+              {/* ADD UPDATE */}
+              <div>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                  Add Activity Note
+                </label>
+                <textarea
+                  value={updateText}
+                  onChange={(e) => setUpdateText(e.target.value)}
+                  placeholder="Describe recent progress or notes..."
+                  rows={3}
+                  disabled={savingUpdate}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-[#073933]/15 focus:border-[#073933] transition-all resize-none placeholder:text-slate-400"
+                />
+              </div>
+            </div>
+
             <button
-              onClick={() => setSelectedTask(null)}
-              className="absolute top-3 end-3"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <h3 className="text-sm font-semibold mb-4">Task Info</h3>
-
-            <p className="text-xs text-gray-500">Deadline</p>
-            <p className="text-sm mb-4">{selectedTask.deadline}</p>
-
-            <p className="text-xs text-gray-500 mb-1">Update Status</p>
-            <select
-              value={selectedTask.status}
-              onChange={(e) =>
-                handleStatusChange(
-                  selectedTask.id,
-                  e.target.value as TaskStatus,
-                )
-              }
-              className={`w-full mb-4 border rounded-lg px-2 py-2 text-sm ${
-                statusStyles[selectedTask.status].select
-              }`}
-            >
-              <option value="pending">Pending</option>
-              <option value="in-progress">In Progress</option>
-              <option value="completed">Completed</option>
-            </select>
-
-            {/* ADD UPDATE */}
-            <p className="text-xs text-gray-500 mb-1 font-medium">Add Update</p>
-            <textarea
-              value={updateText}
-              onChange={(e) => setUpdateText(e.target.value)}
-              placeholder="Describe changes or progress..."
-              className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#073933]/20"
-              rows={3}
-              disabled={savingUpdate}
-            />
-
-            <button
-              className="mt-3 w-full bg-[#073933] hover:bg-[#0a4a42] text-white py-2.5 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+              className="mt-4 w-full bg-[#073933] hover:bg-[#0b534b] text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50"
               onClick={handleSaveUpdate}
               disabled={savingUpdate || !updateText.trim()}
             >

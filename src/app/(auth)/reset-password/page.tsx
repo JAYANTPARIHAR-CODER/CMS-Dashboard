@@ -3,12 +3,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import FONTS from "@/assets/fonts";
-import CustomToast from "@/components/pages/resources/components/Toast";
 import WhiteLogo from "@/components/shared/logo/WhiteLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 
 export default function ResetPassword() {
   const router = useRouter();
@@ -27,16 +27,32 @@ export default function ResetPassword() {
   }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showToast, setShowToast] = useState(false);
+
+  const triggerToast = (
+    message: string,
+    type: "success" | "error" | "warning" = "success",
+  ) => {
+    if (type === "success") {
+      showToast.success(message);
+    } else if (type === "error") {
+      showToast.error(message);
+    } else if (type === "warning") {
+      showToast.warning(message);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !token || !password || !confirmPassword) {
-      setError("Please fill in all fields.");
+      const msg = "Please fill in all fields.";
+      setError(msg);
+      triggerToast(msg, "warning");
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      const msg = "Passwords do not match.";
+      setError(msg);
+      triggerToast(msg, "warning");
       return;
     }
 
@@ -57,12 +73,14 @@ export default function ResetPassword() {
         );
       }
 
-      setShowToast(true);
+      triggerToast("Password reset successfully!", "success");
       setTimeout(() => {
         router.push("/employee-login");
       }, 2000);
     } catch (err: any) {
-      setError(err.message || "An error occurred.");
+      const msg = err.message || "An error occurred.";
+      setError(msg);
+      triggerToast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -158,12 +176,18 @@ export default function ResetPassword() {
               </div>
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <div className="min-h-[22px] -mt-1 flex items-center">
+              {error && (
+                <p className="text-red-600 text-xs font-medium transition-opacity duration-150">
+                  {error}
+                </p>
+              )}
+            </div>
 
             <Button
               size="lg"
               type="submit"
-              className="cursor-pointer uppercase mt-4 w-full text-accent text-xs py-6"
+              className="cursor-pointer uppercase mt-2 w-full text-accent text-xs py-6"
               disabled={loading}
             >
               {loading ? "Resetting..." : "Reset Password"}
@@ -181,9 +205,6 @@ export default function ResetPassword() {
           </form>
         </div>
       </div>
-      {showToast && (
-        <CustomToast show={showToast} message="Password reset successfully!" />
-      )}
     </div>
   );
 }
