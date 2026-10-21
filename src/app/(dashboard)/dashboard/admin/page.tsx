@@ -12,10 +12,12 @@ import {
   RefreshCw,
   Shield,
   TrendingUp,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import Messenger from "@/components/chat/Messenger";
+import AttendanceDashboard from "@/components/dashboard/attendance/AttendanceDashboard";
 import Calender from "@/components/dashboard/Calender";
 import CrmDirectory from "@/components/dashboard/crm/CrmDirectory";
 import DealsPipeline from "@/components/dashboard/crm/DealsPipeline";
@@ -70,6 +72,7 @@ export default function AdminDashboard() {
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
+    { label: "Attendance", icon: UserCheck, key: "attendance" },
     { label: "Users", icon: Users, key: "users" },
     { label: "Pipeline", icon: TrendingUp, key: "pipeline" },
     { label: "Accounts", icon: Building2, key: "crm-directory" },
@@ -479,6 +482,7 @@ export default function AdminDashboard() {
           </motion.div>
         )}
 
+        {activeSection === "attendance" && <AttendanceDashboard />}
         {activeSection === "pipeline" && <DealsPipeline />}
         {activeSection === "crm-directory" && <CrmDirectory />}
         {activeSection === "projects" && (

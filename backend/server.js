@@ -80,6 +80,10 @@ app.get("/api/health", async (_req, res) => {
 //CRM Routes ───────────────────────────────────────────────────────────
 app.use("/api/auth", require("./src/modules/auth/auth.routes"));
 app.use("/api/crm", require("./src/modules/crm/crm.routes"));
+app.use(
+  "/api/attendance",
+  require("./src/modules/attendance/attendance.routes"),
+);
 app.use("/api/employee", require("./src/modules/employee/employee.routes"));
 app.use("/api/clients", require("./src/modules/clients/client.routes"));
 app.use("/api/client", require("./src/modules/clients/client.routes"));

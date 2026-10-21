@@ -10,10 +10,12 @@ import {
   MessageSquare,
   Palmtree,
   TrendingUp,
+  UserCheck,
 } from "lucide-react";
 import { useState } from "react";
 import supportImg from "@/assets/images/employee/illustration.png";
 import Messenger from "@/components/chat/Messenger";
+import AttendanceDashboard from "@/components/dashboard/attendance/AttendanceDashboard";
 import Calender from "@/components/dashboard/Calender";
 import CrmDirectory from "@/components/dashboard/crm/CrmDirectory";
 import DealsPipeline from "@/components/dashboard/crm/DealsPipeline";
@@ -37,6 +39,7 @@ export default function SupervisorDashboard() {
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
+    { label: "Attendance", icon: UserCheck, key: "attendance" },
     { label: "Projects", icon: FolderOpen, key: "projects" },
     { label: "Pipeline", icon: TrendingUp, key: "pipeline" },
     { label: "Accounts", icon: Building2, key: "crm-directory" },
@@ -120,6 +123,7 @@ export default function SupervisorDashboard() {
           {activeSection === "calender" && <Calender />}
           {activeSection === "leaves" && <Leaves />}
           {activeSection === "sticky-notes" && <StickyNotes />}
+          {activeSection === "attendance" && <AttendanceDashboard />}
           {activeSection === "messenger" && (
             <div className="flex-1 p-4 overflow-hidden h-full">
               <Messenger />
