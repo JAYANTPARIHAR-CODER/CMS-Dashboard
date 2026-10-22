@@ -7,8 +7,8 @@ const { successResponse, errorResponse } = require("../../utils/apiResponse");
 exports.login = async (req, res, _next) => {
   try {
     const { clientId, password } = req.body;
-    if (!clientId) {
-      return errorResponse(res, "Client ID is required", 400);
+    if (!clientId || !password) {
+      return errorResponse(res, "Client ID and password are required", 400);
     }
 
     const result = await service.clientLogin(clientId, password);

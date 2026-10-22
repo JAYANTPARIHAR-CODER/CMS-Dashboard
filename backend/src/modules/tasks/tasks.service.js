@@ -17,13 +17,24 @@ async function syncProjectProgress(projectId) {
       return;
     }
     const completed = tasks.filter(
-      (t) => t.status === "completed" || t.status === "done",
+      (t) => {
+        const s = String(t.status || "").toLowerCase().trim();
+        return s === "completed" || s === "done";
+      },
     ).length;
     const progress = Math.round((completed / tasks.length) * 100);
     await prisma.projects.update({
       where: { id: pId },
       data: { progress },
     });
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.emit("project_updated", { projectId: pId, progress });
+        io.emit("task_updated", { projectId: pId });
+      }
+    } catch (_sockErr) {}
   } catch (err) {
     console.error("Failed to sync project progress:", err.message);
   }
@@ -122,16 +133,24 @@ class TaskService {
         })
       : null;
 
-    // Allow if user is creator, assigned person, leader, project member, OR supervisor/admin/hr
-    const canUpdate =
+    // Allow if user is creator, assigned person, leader, project member, OR supervisor/admin/hr/super_admin
+    const isPrivileged =
       Number(task.created_by) === numericUserId ||
-      Number(task.assigned_to) === numericUserId ||
       Number(task.projects?.leader_id) === numericUserId ||
-      Boolean(isProjectMember) ||
-      ["supervisor", "admin", "hr"].includes(user?.role);
+      ["supervisor", "admin", "hr", "super_admin", "superadmin"].includes(
+        String(user?.role || "").toLowerCase(),
+      );
+    const isAssignee = Number(task.assigned_to) === numericUserId;
+    const canUpdate = isPrivileged || isAssignee || Boolean(isProjectMember);
 
     if (!canUpdate) {
       throw new Error("You do not have permission to update this task");
+    }
+
+    if (!isPrivileged && !isAssignee) {
+      if (updateData.title || updateData.deadline || updateData.assigned_to !== undefined) {
+        throw new Error("Only assignees, project leaders, or supervisors can modify task details");
+      }
     }
 
     const nextStatus = updateData.status

@@ -24,6 +24,15 @@ exports.createTask = async (req, res) => {
       userId,
     );
 
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.emit("task_updated", { taskId: task.id, projectId });
+        io.emit("project_updated", { projectId });
+      }
+    } catch (_sockErr) {}
+
     successResponse(res, task, "Task created successfully", 201);
   } catch (err) {
     errorResponse(res, err.message, 400);
@@ -49,6 +58,15 @@ exports.updateTask = async (req, res) => {
       userId,
       updatePayload,
     );
+
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.emit("task_updated", { taskId: task.id, projectId: task.project_id });
+        io.emit("project_updated", { projectId: task.project_id });
+      }
+    } catch (_sockErr) {}
 
     successResponse(res, task, "Task updated successfully");
   } catch (err) {
@@ -99,6 +117,15 @@ exports.deleteTask = async (req, res) => {
     const userId = req.user.id;
 
     await taskService.deleteTask(parseInt(taskId, 10), userId);
+
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.emit("task_updated", { taskId });
+        io.emit("project_updated", {});
+      }
+    } catch (_sockErr) {}
 
     successResponse(res, null, "Task deleted successfully");
   } catch (err) {

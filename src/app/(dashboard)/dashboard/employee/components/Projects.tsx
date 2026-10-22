@@ -122,28 +122,29 @@ export default function Projects({
           const json = await res.json();
 
           const mapped = json.data.map((p: any) => {
-            const totalTasks = Array.isArray(p.tasks)
+            const hasTaskArray = Array.isArray(p.tasks) && p.tasks.length > 0;
+            const totalTasks = hasTaskArray
               ? p.tasks.length
               : typeof p.total_tasks === "number"
                 ? p.total_tasks
                 : typeof p.totalTasks === "number"
                   ? p.totalTasks
                   : p.allTasks || 0;
-            const completedTasks = Array.isArray(p.tasks)
-              ? p.tasks.filter(
-                  (task: any) =>
-                    task.status === "completed" || task.status === "done",
-                ).length
+            const completedTasks = hasTaskArray
+              ? p.tasks.filter((task: any) => {
+                  const s = String(task.status || "").toLowerCase().trim();
+                  return s === "completed" || s === "done";
+                }).length
               : typeof p.completed_tasks === "number"
                 ? p.completed_tasks
                 : typeof p.completedTasks === "number"
                   ? p.completedTasks
                   : 0;
-            const activeTasks = Array.isArray(p.tasks)
-              ? p.tasks.filter(
-                  (task: any) =>
-                    task.status !== "completed" && task.status !== "done",
-                ).length
+            const activeTasks = hasTaskArray
+              ? p.tasks.filter((task: any) => {
+                  const s = String(task.status || "").toLowerCase().trim();
+                  return s !== "completed" && s !== "done";
+                }).length
               : Math.max(0, totalTasks - completedTasks);
             const computedProgress =
               totalTasks > 0

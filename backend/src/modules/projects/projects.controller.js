@@ -90,9 +90,43 @@ exports.updateProjectProgress = async (req, res) => {
       progress,
       req.user.id,
     );
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.emit("project_updated", { projectId: Number(id), progress });
+      }
+    } catch (_sockErr) {}
     successResponse(res, project, "Project progress updated");
   } catch (err) {
     errorResponse(res, err.message, 400);
+  }
+};
+
+exports.updateProjectStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { project_status, status } = req.body;
+    const targetStatus = project_status || status;
+    if (!targetStatus) {
+      return errorResponse(res, "project_status or status is required", 400);
+    }
+    const project = await projectService.updateProject(
+      id,
+      { project_status: targetStatus },
+      req.user.id,
+    );
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.emit("project_updated", { projectId: Number(id), status: targetStatus });
+      }
+    } catch (_sockErr) {}
+    return successResponse(res, project, "Project status updated successfully");
+  } catch (err) {
+    const statusCode = err.message.includes("can update projects") ? 403 : 400;
+    return errorResponse(res, err.message, statusCode);
   }
 };
 

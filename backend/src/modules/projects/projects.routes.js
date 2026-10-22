@@ -58,7 +58,7 @@ router.put(
 router.put(
   "/:id/status",
   authenticate,
-  ctrl.updateProjectProgress,
+  ctrl.updateProjectStatus,
 );
 router.put(
   "/:id/leader",

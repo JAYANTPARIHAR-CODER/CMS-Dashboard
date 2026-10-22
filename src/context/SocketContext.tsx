@@ -95,22 +95,21 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     });
 
     // Global Push Notifications
-    socketInstance.on(
-      "notification",
-      (data: {
-        title: string;
-        message: string;
-        type: "success" | "error" | "info";
-      }) => {
-        if (data.type === "success") {
-          toast.success(data.message);
-        } else if (data.type === "error") {
-          toast.error(data.message);
-        } else {
-          toast(data.message);
-        }
-      },
-    );
+    const handleNotification = (data: {
+      title?: string;
+      message: string;
+      type?: "success" | "error" | "info";
+    }) => {
+      if (data.type === "success") {
+        toast.success(data.message);
+      } else if (data.type === "error") {
+        toast.error(data.message);
+      } else {
+        toast(data.message);
+      }
+    };
+    socketInstance.on("notification", handleNotification);
+    socketInstance.on("new_notification", handleNotification);
 
     setSocket(socketInstance);
 

@@ -351,17 +351,7 @@ const AudioRoomPage = () => {
       }
       hasJoinedRoom.current = false;
     };
-  }, [
-    currentUserId,
-    roomId,
-    socket,
-    userLoading,
-    connectLiveKit,
-    fetchRoomDetails,
-    joinRoom,
-    joinSocketRoom,
-    requestLiveKitToken,
-  ]);
+  }, [currentUserId, roomId, socket, userLoading]);
 
   // ==========================================
   // REALTIME PARTICIPANTS

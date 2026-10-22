@@ -49,10 +49,10 @@ class ProjectService {
                     '[]'::json
                 ) AS team_members
             FROM projects p
-            JOIN project_assignments pa ON p.id = pa.project_id
+            LEFT JOIN project_assignments pa ON p.id = pa.project_id
             LEFT JOIN project_assignments pa_inner ON p.id = pa_inner.project_id
             LEFT JOIN users u ON pa_inner.employee_id = u.id
-            WHERE pa.employee_id = ${uid}
+            WHERE (pa.employee_id = ${uid} OR p.leader_id = ${uid})
             GROUP BY p.id, p.project_id, p.name, p.description, p.priority, p.created_at, p.deadline, p.progress, p.leader_id`;
 
     // Convert BigInt to Number for JSON serialization
@@ -225,7 +225,7 @@ class ProjectService {
 
   async getEmployeeProjects(employeeId) {
     const result = await prisma.$queryRaw`
-      SELECT 
+      SELECT DISTINCT
         p.id,
         p.project_id,
         p.name,
@@ -237,10 +237,10 @@ class ProjectService {
         p.created_at,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as total_tasks,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND (t.status = 'completed' OR t.status = 'done')) as completed_tasks,
-        (SELECT COUNT(*) FROM project_assignments pa WHERE pa.project_id = p.id) as assignees_count
+        (SELECT COUNT(*) FROM project_assignments pa_cnt WHERE pa_cnt.project_id = p.id) as assignees_count
       FROM projects p
-      JOIN project_assignments pa ON pa.project_id = p.id
-      WHERE pa.employee_id = ${employeeId}
+      LEFT JOIN project_assignments pa ON pa.project_id = p.id
+      WHERE (pa.employee_id = ${employeeId} OR p.leader_id = ${employeeId})
       ORDER BY p.created_at DESC
     `;
 

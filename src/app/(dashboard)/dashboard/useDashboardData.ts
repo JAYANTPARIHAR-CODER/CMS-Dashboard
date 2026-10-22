@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ProjectItem } from "@/components/dashboard/ProjectCard";
 import type { UserRole } from "@/constants/dashboardConfig";
 import { apiFetch } from "@/lib/api";
+import { useSocket } from "@/context/SocketContext";
 
 const formatDateLabel = (value?: string | null) => {
   if (!value) return undefined;
@@ -280,7 +281,8 @@ export function useDashboardData(userRole: UserRole) {
           ? projectsResult.data
           : [];
         const mappedProjects: ProjectItem[] = projectsData.map((p: any) => {
-          const totalTasks = Array.isArray(p.tasks)
+          const hasTaskArray = Array.isArray(p.tasks) && p.tasks.length > 0;
+          const totalTasks = hasTaskArray
             ? p.tasks.length
             : typeof p.total_tasks === "number"
               ? p.total_tasks
@@ -290,16 +292,22 @@ export function useDashboardData(userRole: UserRole) {
                   ? p.allTasks
                   : 0;
 
-          const completedTasks = Array.isArray(p.tasks)
-            ? p.tasks.filter((t: any) => t.status === "completed" || t.status === "done").length
+          const completedTasks = hasTaskArray
+            ? p.tasks.filter((t: any) => {
+                const s = String(t.status || "").toLowerCase().trim();
+                return s === "completed" || s === "done";
+              }).length
             : typeof p.completed_tasks === "number"
               ? p.completed_tasks
               : typeof p.completedTasks === "number"
                 ? p.completedTasks
                 : 0;
 
-          const activeTasks = Array.isArray(p.tasks)
-            ? p.tasks.filter((t: any) => t.status !== "completed" && t.status !== "done").length
+          const activeTasks = hasTaskArray
+            ? p.tasks.filter((t: any) => {
+                const s = String(t.status || "").toLowerCase().trim();
+                return s !== "completed" && s !== "done";
+              }).length
             : Math.max(0, totalTasks - completedTasks);
 
           const computedProgress =
@@ -537,9 +545,24 @@ export function useDashboardData(userRole: UserRole) {
     [userRole],
   );
 
+  const { socket } = useSocket();
+
   useEffect(() => {
     fetchData(false);
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const handleRealtimeSync = () => {
+      fetchData(true);
+    };
+    socket.on("project_updated", handleRealtimeSync);
+    socket.on("task_updated", handleRealtimeSync);
+    return () => {
+      socket.off("project_updated", handleRealtimeSync);
+      socket.off("task_updated", handleRealtimeSync);
+    };
+  }, [socket, fetchData]);
 
   const refetch = useCallback(() => {
     return fetchData(true);

@@ -89,8 +89,9 @@ const MyProjectsDetailsSection = ({
   const statusText = formatStatus(details.status);
   const statusConfig = getStatusColor(statusText);
   const StatusIcon = statusConfig.icon;
+  const hasTaskArray = Array.isArray(details.tasks) && details.tasks.length > 0;
   const totalTasks =
-    Array.isArray(details.tasks)
+    hasTaskArray
       ? details.tasks.length
       : typeof details.allTasks === "number"
         ? details.allTasks
@@ -99,10 +100,11 @@ const MyProjectsDetailsSection = ({
           : 0;
 
   const completedTasks =
-    Array.isArray(details.tasks)
-      ? details.tasks.filter(
-          (t: any) => t.status === "completed" || t.status === "done",
-        ).length
+    hasTaskArray
+      ? details.tasks.filter((t: any) => {
+          const s = String(t.status || "").toLowerCase().trim();
+          return s === "completed" || s === "done";
+        }).length
       : typeof details.completedTasks === "number"
         ? details.completedTasks
         : typeof details.completed_tasks === "number"
@@ -110,10 +112,11 @@ const MyProjectsDetailsSection = ({
           : 0;
 
   const activeTasks =
-    Array.isArray(details.tasks)
-      ? details.tasks.filter(
-          (t: any) => t.status !== "completed" && t.status !== "done",
-        ).length
+    hasTaskArray
+      ? details.tasks.filter((t: any) => {
+          const s = String(t.status || "").toLowerCase().trim();
+          return s !== "completed" && s !== "done";
+        }).length
       : typeof details.activeTasks === "number"
         ? details.activeTasks
         : Math.max(0, totalTasks - completedTasks);
