@@ -1,7 +1,17 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, CheckCircle2, Circle, ClipboardList, Clock3, FileText, X } from "lucide-react";
+
+import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  Circle,
+  ClipboardList,
+  Clock3,
+  FileText,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ProjectItem } from "@/components/dashboard/ProjectCard";
 import { apiFetch } from "@/lib/api";
@@ -63,6 +73,9 @@ const statusStyles = {
 
 const MyProjectTasksSection = ({ project }: Props) => {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [filter, setFilter] = useState<
+    "all" | "pending" | "in-progress" | "completed" | "overdue"
+  >("all");
   const [_loading, setLoading] = useState(false);
   const [_updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -178,6 +191,40 @@ const MyProjectTasksSection = ({ project }: Props) => {
     }
   };
 
+  const overdueCount = tasks.filter(
+    (t) =>
+      t.deadline &&
+      new Date(t.deadline).getTime() < Date.now() &&
+      t.status !== "completed",
+  ).length;
+  const pendingCount = tasks.filter((t) => t.status === "pending").length;
+  const inProgressCount = tasks.filter(
+    (t) => t.status === "in-progress" || (t.status as string) === "in_progress",
+  ).length;
+  const completedCount = tasks.filter(
+    (t) => t.status === "completed" || (t.status as string) === "done",
+  ).length;
+
+  const filteredTasks = tasks.filter((t) => {
+    if (filter === "all") return true;
+    if (filter === "overdue") {
+      return (
+        t.deadline &&
+        new Date(t.deadline).getTime() < Date.now() &&
+        t.status !== "completed"
+      );
+    }
+    if (filter === "in-progress") {
+      return (
+        t.status === "in-progress" || (t.status as string) === "in_progress"
+      );
+    }
+    if (filter === "completed") {
+      return t.status === "completed" || (t.status as string) === "done";
+    }
+    return t.status === filter;
+  });
+
   if (!project) {
     return (
       <div className="flex h-full items-center justify-center rounded-2xl bg-white p-6 shadow-sm">
@@ -190,7 +237,7 @@ const MyProjectTasksSection = ({ project }: Props) => {
     <div className="flex h-full min-h-0 w-full gap-4 overflow-hidden">
       {/* MAIN */}
       <div className="flex-1 rounded-2xl bg-[#f5f9ff] p-4 sm:p-6 min-h-0 overflow-y-auto scrollbar-hide">
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Project Tasks
@@ -200,25 +247,89 @@ const MyProjectTasksSection = ({ project }: Props) => {
             </h2>
           </div>
           <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-[#073933] border border-blue-200/60 shadow-2xs">
-            {tasks.length} {tasks.length === 1 ? "Task" : "Tasks"}
+            {filteredTasks.length} / {tasks.length} {tasks.length === 1 ? "Task" : "Tasks"}
           </span>
         </div>
 
+        {/* Filter Chips Bar */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <button
+            type="button"
+            onClick={() => setFilter("all")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              filter === "all"
+                ? "bg-[#073933] text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            All ({tasks.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter("pending")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              filter === "pending"
+                ? "bg-amber-600 text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            Pending ({pendingCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter("in-progress")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              filter === "in-progress"
+                ? "bg-sky-600 text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            In Progress ({inProgressCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter("completed")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              filter === "completed"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            Completed ({completedCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter("overdue")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              filter === "overdue"
+                ? "bg-rose-600 text-white shadow-xs"
+                : overdueCount > 0
+                  ? "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            Overdue ({overdueCount})
+          </button>
+        </div>
+
         <div className="space-y-3">
-          {tasks.length === 0 ? (
+          {filteredTasks.length === 0 ? (
             <div className="text-center py-12 rounded-2xl bg-white border border-slate-200/70 shadow-2xs">
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef7ff] text-[#073933] border border-blue-100">
                 <ClipboardList className="h-7 w-7 stroke-[1.8]" />
               </div>
               <h3 className="mb-1 text-base font-bold text-[#073933]">
-                No Tasks Assigned
+                {filter === "all" ? "No Tasks Assigned" : `No ${filter} tasks found`}
               </h3>
               <p className="text-xs text-slate-500">
-                You don't have any tasks for this project yet.
+                {filter === "all"
+                  ? "You don't have any tasks for this project yet."
+                  : `There are currently no tasks matching the "${filter}" filter.`}
               </p>
             </div>
           ) : (
-            tasks.map((task) => {
+            filteredTasks.map((task) => {
               const status = statusStyles[task.status] || statusStyles.pending;
               const isActive = selectedTask?.id === task.id;
 
@@ -232,11 +343,21 @@ const MyProjectTasksSection = ({ project }: Props) => {
                         : "border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
                     }`}
                   >
-                    {/* Card Header: Task ID & Status */}
+                    {/* Card Header: Task ID, Overdue Badge & Status */}
                     <div className="flex items-center justify-between gap-3 mb-2.5">
-                      <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-[#eef7ff] text-[#073933] border border-blue-200/60">
-                        {task.task_number || `TSK-${task.id}`}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-[#eef7ff] text-[#073933] border border-blue-200/60">
+                          {task.task_number || `TSK-${task.id}`}
+                        </span>
+                        {task.deadline &&
+                          new Date(task.deadline).getTime() < Date.now() &&
+                          task.status !== "completed" && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              <AlertTriangle className="w-3 h-3 text-rose-600" />
+                              Overdue
+                            </span>
+                          )}
+                      </div>
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${status.pill}`}
                       >
@@ -399,6 +520,17 @@ const MyProjectTasksSection = ({ project }: Props) => {
                   {formatDateTime(selectedTask.deadline)}
                 </div>
               </div>
+
+              {selectedTask.deadline &&
+                new Date(selectedTask.deadline).getTime() < Date.now() &&
+                selectedTask.status !== "completed" && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-xs text-rose-800">
+                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <p className="leading-snug">
+                      <span className="font-bold">Overdue:</span> Deadline has passed. Please update status or follow up with the project lead.
+                    </p>
+                  </div>
+                )}
 
               <div>
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">

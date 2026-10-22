@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Award,
   Building2,
   Calendar,
   FolderOpen,
@@ -20,6 +21,7 @@ import Calender from "@/components/dashboard/Calender";
 import CrmDirectory from "@/components/dashboard/crm/CrmDirectory";
 import DealsPipeline from "@/components/dashboard/crm/DealsPipeline";
 import Sidebar from "@/components/dashboard/Sidebar";
+import TeamPerformance from "@/components/dashboard/tasks/TeamPerformance";
 import SkeletonLoading from "@/components/SkelitonLoading";
 import { formatHumanErrorMessage } from "@/lib/toast";
 import Header from "../employee/components/Header";
@@ -41,6 +43,7 @@ export default function SupervisorDashboard() {
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
     { label: "Attendance", icon: UserCheck, key: "attendance" },
     { label: "Projects", icon: FolderOpen, key: "projects" },
+    { label: "Performance", icon: Award, key: "performance" },
     { label: "Pipeline", icon: TrendingUp, key: "pipeline" },
     { label: "Accounts", icon: Building2, key: "crm-directory" },
     { label: "Calender", icon: Calendar, key: "calender" },
@@ -118,6 +121,7 @@ export default function SupervisorDashboard() {
             <Dashboard setActiveSection={setActiveSection} />
           )}
           {activeSection === "projects" && <Projects />}
+          {activeSection === "performance" && <TeamPerformance />}
           {activeSection === "pipeline" && <DealsPipeline />}
           {activeSection === "crm-directory" && <CrmDirectory />}
           {activeSection === "calender" && <Calender />}

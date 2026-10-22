@@ -159,3 +159,22 @@ exports.getTaskUpdates = async (req, res) => {
   }
 };
 
+exports.getTeamPerformanceAnalytics = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const role = req.user.role;
+    const { projectId } = req.query;
+
+    const analytics = await taskService.getTeamPerformanceAnalytics({
+      userId,
+      role,
+      projectId: projectId ? parseInt(projectId, 10) : null,
+    });
+
+    successResponse(res, analytics, "Team performance analytics retrieved");
+  } catch (err) {
+    errorResponse(res, err.message, 400);
+  }
+};
+
+

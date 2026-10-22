@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, Clock3 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle, Clock3 } from "lucide-react";
 import { useRef, useState } from "react";
 import ConfirmationAlert from "@/components/ConfirmationAlert";
 import { apiFetch } from "@/lib/api";
@@ -18,6 +18,7 @@ type Task = {
   status?: "pending" | "in-progress" | "completed";
   description?: string;
   task_number?: string;
+  deadline?: string;
 };
 
 type Props = {
@@ -158,14 +159,24 @@ export default function TaskCard({
                 {task.description}
               </p>
             ) : null}
-            {taskStatus && StatusIcon ? (
-              <span
-                className={`mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${taskStatus.badge}`}
-              >
-                <StatusIcon className="h-3.5 w-3.5" />
-                {taskStatus.label}
-              </span>
-            ) : null}
+            <div className="mt-3 flex items-center gap-1.5 flex-wrap">
+              {taskStatus && StatusIcon ? (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${taskStatus.badge}`}
+                >
+                  <StatusIcon className="h-3.5 w-3.5" />
+                  {taskStatus.label}
+                </span>
+              ) : null}
+              {task.deadline &&
+                new Date(task.deadline).getTime() < Date.now() &&
+                task.status !== "completed" && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    <AlertTriangle className="w-3 h-3 text-rose-600" />
+                    Overdue
+                  </span>
+                )}
+            </div>
           </>
         ) : (
           <StickyNoteCard

@@ -39,6 +39,9 @@ router.get(
 // Get all tasks assigned to or created by current user
 router.get("/my-tasks", authenticate, ctrl.getMyTasks);
 
+// Team performance and productivity analytics
+router.get("/analytics/team", authenticate, ctrl.getTeamPerformanceAnalytics);
+
 // Get task by ID
 router.get(
   "/:taskId",

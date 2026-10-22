@@ -293,6 +293,61 @@ class TaskService {
       orderBy: { created_at: "desc" },
     });
   }
+
+  async getTeamPerformanceAnalytics({ userId, role, projectId }) {
+    let whereTasks = {};
+    if (projectId) {
+      whereTasks.project_id = Number(projectId);
+    } else if (role === "employee") {
+      const assignments = await prisma.project_assignments.findMany({
+        where: { employee_id: Number(userId) },
+        select: { project_id: true },
+      });
+      const pids = assignments
+        .map((a) => a.project_id)
+        .filter((pid) => pid != null);
+
+      whereTasks = {
+        OR: [
+          ...(pids.length > 0 ? [{ project_id: { in: pids } }] : []),
+          { assigned_to: Number(userId) },
+          { created_by: Number(userId) },
+        ],
+      };
+    }
+
+    const [tasks, users] = await Promise.all([
+      prisma.tasks.findMany({
+        where: whereTasks,
+        include: {
+          assigned_user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              avatar_url: true,
+              job_title: true,
+            },
+          },
+        },
+        orderBy: { created_at: "desc" },
+      }),
+      prisma.users.findMany({
+        where: { is_active: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatar_url: true,
+          job_title: true,
+          role: true,
+        },
+      }),
+    ]);
+
+    const { calculateTeamMetrics } = require("./tasks.analytics");
+    return calculateTeamMetrics(tasks, users);
+  }
 }
 
 module.exports = new TaskService();
