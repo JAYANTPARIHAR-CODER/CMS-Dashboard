@@ -1,7 +1,7 @@
 // backend/src/modules/client/client.service.js
 const { prisma } = require("../../../db");
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("bcrypt");
 
 // ========== LOGIN SERVICE ==========
 exports.clientLogin = async (clientId, password) => {
