@@ -270,10 +270,11 @@ class TaskService {
   }
 
   async getMyTasks(userId) {
+    const numericUserId = Number(userId);
     // Get all tasks assigned to or created by the user
     const tasks = await prisma.tasks.findMany({
       where: {
-        OR: [{ created_by: userId }, { assigned_to: userId }],
+        OR: [{ created_by: numericUserId }, { assigned_to: numericUserId }],
       },
       include: {
         assigned_user: {
@@ -293,8 +294,9 @@ class TaskService {
   }
 
   async getProjectTeamMembers(projectId) {
+    const numericProjectId = Number(projectId);
     const members = await prisma.project_assignments.findMany({
-      where: { project_id: projectId },
+      where: { project_id: numericProjectId },
       include: {
         users: {
           select: { id: true, name: true, email: true, job_title: true },
