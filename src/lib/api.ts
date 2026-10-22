@@ -22,6 +22,7 @@ export function clearAuthStorage() {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("user");
   sessionStorage.removeItem("audio-room-session");
+  window.dispatchEvent(new Event("auth:logout"));
 }
 
 export async function apiFetch(endpoint: string, options: FetchOptions = {}) {

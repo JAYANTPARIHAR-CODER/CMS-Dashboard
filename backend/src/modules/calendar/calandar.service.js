@@ -6,17 +6,17 @@ const { prisma } = require("../../../db");
  * @returns {Array} List of tasks
  */
 const getTasksForCalendar = async (startDate, endDate) => {
-  let queryConditions = {};
+  const queryConditions = {
+    take: 100,
+    orderBy: { deadline: "asc" },
+  };
 
-  // If dates are provided, filter the tasks
-  if (startDate && endDate) {
-    queryConditions = {
-      where: {
-        // Using 'deadline' field from tasks table in schema.prisma
-        deadline: {
-          gte: new Date(startDate),
-          lte: new Date(endDate),
-        },
+  // If start or end dates are provided, filter the tasks
+  if (startDate || endDate) {
+    queryConditions.where = {
+      deadline: {
+        ...(startDate ? { gte: new Date(startDate) } : {}),
+        ...(endDate ? { lte: new Date(endDate) } : {}),
       },
     };
   }

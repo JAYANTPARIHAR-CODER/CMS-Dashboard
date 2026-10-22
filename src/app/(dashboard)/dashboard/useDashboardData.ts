@@ -74,27 +74,111 @@ interface DashboardData {
   };
 }
 
+interface CacheEntry {
+  data: DashboardData;
+  timestamp: number;
+}
+
+const CACHE_TTL_MS = 60 * 1000; // 60 seconds TTL
+const dashboardCache = new Map<UserRole, CacheEntry>();
+const inFlightRequests = new Map<UserRole, Promise<DashboardData>>();
+const subscribers = new Map<
+  UserRole,
+  Set<(payload: { data?: DashboardData; error?: string | null }) => void>
+>();
+
+export function clearDashboardCache() {
+  dashboardCache.clear();
+  inFlightRequests.clear();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("auth:logout", clearDashboardCache);
+}
+
 export function useDashboardData(userRole: UserRole) {
-  const [data, setData] = useState<DashboardData>({});
-  const [loading, setLoading] = useState(true);
+  const cached = dashboardCache.get(userRole);
+  const [data, setData] = useState<DashboardData>(cached?.data || {});
+  const [loading, setLoading] = useState<boolean>(!cached);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
+  // Synchronize state across all components subscribed to this userRole
+  useEffect(() => {
+    let roleSubscribers = subscribers.get(userRole);
+    if (!roleSubscribers) {
+      roleSubscribers = new Set();
+      subscribers.set(userRole, roleSubscribers);
+    }
+
+    const handler = (payload: {
+      data?: DashboardData;
+      error?: string | null;
+    }) => {
+      if (payload.data) {
+        setData(payload.data);
+        setError(null);
+        setLoading(false);
+      } else if (payload.error) {
+        setError(payload.error);
+        setLoading(false);
+      }
+    };
+
+    roleSubscribers.add(handler);
+    return () => {
+      roleSubscribers?.delete(handler);
+    };
+  }, [userRole]);
+
+  const fetchData = useCallback(
+    async (forceRefresh = false) => {
+      const existing = dashboardCache.get(userRole);
+      const isFresh =
+        existing && Date.now() - existing.timestamp < CACHE_TTL_MS;
+
+      // If we already have fresh cached data and not forced, return immediately
+      if (!forceRefresh && isFresh) {
+        setData(existing.data);
+        setLoading(false);
+        return;
+      }
+
+      // If a fetch is already in flight for this role, attach to it to prevent duplicate requests
+      if (inFlightRequests.has(userRole)) {
+        if (!existing) setLoading(true);
+        try {
+          const result = await inFlightRequests.get(userRole)!;
+          setData(result);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Unknown error");
+        } finally {
+          setLoading(false);
+        }
+        return;
+      }
+
+      if (!existing) setLoading(true);
       setError(null);
 
-      console.log("Fetching data for role:", userRole);
+      const fetchPromise = (async (): Promise<DashboardData> => {
+        const projectsEndpoint =
+          userRole === "supervisor"
+            ? "/projects"
+            : userRole === "client"
+              ? "/projects/client/projects"
+              : "/projects/user/projects";
 
-      const projectsEndpoint =
-        userRole === "supervisor"
-          ? "/projects"
-          : userRole === "client"
-            ? "/projects/client/projects"
-            : "/projects/user/projects";
+        const todayIso = new Date().toISOString();
 
-      const [projectsRes, eventsRes, usersRes, meRes, calendarRes, activitiesRes] =
-        await Promise.all(
+        const [
+          projectsRes,
+          eventsRes,
+          usersRes,
+          meRes,
+          calendarRes,
+          activitiesRes,
+        ] = await Promise.all(
           userRole === "client"
             ? [
                 apiFetch(projectsEndpoint, { method: "GET" }),
@@ -118,7 +202,9 @@ export function useDashboardData(userRole: UserRole) {
                 apiFetch("/events/nearest", { method: "GET" }),
                 apiFetch("/auth/users", { method: "GET" }),
                 apiFetch("/auth/me", { method: "GET" }),
-                apiFetch("/calendar/tasks", { method: "GET" }),
+                apiFetch(`/calendar/tasks?startDate=${todayIso}`, {
+                  method: "GET",
+                }),
                 apiFetch("/crm/activities?limit=8", { method: "GET" }),
               ],
         );
@@ -367,7 +453,7 @@ export function useDashboardData(userRole: UserRole) {
           typeof window !== "undefined" ? localStorage.getItem("user") : null;
         const user = userStr ? JSON.parse(userStr) : null;
 
-        setData({
+        const result: DashboardData = {
           user: user,
           me: meResult.data,
           projects: mappedProjects,
@@ -377,26 +463,59 @@ export function useDashboardData(userRole: UserRole) {
             Array.isArray(activitiesResult.data) && activitiesResult.data.length > 0
               ? activitiesResult.data
               : derivedActivities,
+        };
+
+        // Store in global memory cache
+        dashboardCache.set(userRole, {
+          data: result,
+          timestamp: Date.now(),
         });
-      } else {
-        throw new Error(projectsResult.message || "Failed to fetch projects");
+
+        // Notify all components currently mounted and subscribed
+        const roleSubs = subscribers.get(userRole);
+        if (roleSubs) {
+          roleSubs.forEach((cb) => cb({ data: result }));
+        }
+
+        return result;
+        } else {
+          throw new Error(projectsResult.message || "Failed to fetch projects");
+        }
+      })();
+
+      inFlightRequests.set(userRole, fetchPromise);
+
+      try {
+        const result = await fetchPromise;
+        setData(result);
+        setError(null);
+      } catch (err: any) {
+        const errMessage = err instanceof Error ? err.message : "Unknown error";
+        setError(errMessage);
+        const roleSubs = subscribers.get(userRole);
+        if (roleSubs) {
+          roleSubs.forEach((cb) => cb({ error: errMessage }));
+        }
+      } finally {
+        inFlightRequests.delete(userRole);
+        setLoading(false);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-      console.error("Failed to fetch dashboard data:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [userRole]);
+    },
+    [userRole],
+  );
 
   useEffect(() => {
-    fetchData();
+    fetchData(false);
+  }, [fetchData]);
+
+  const refetch = useCallback(() => {
+    return fetchData(true);
   }, [fetchData]);
 
   return {
     ...data,
     loading,
     error,
-    refetch: fetchData,
+    refetch,
   };
 }

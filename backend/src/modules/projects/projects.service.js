@@ -1,4 +1,5 @@
 // backend/src/modules/projects/projects.service.js
+const { Prisma } = require("@prisma/client");
 const { prisma } = require("../../../db");
 
 class ProjectService {
@@ -31,6 +32,7 @@ class ProjectService {
   }
 
   async getUserProjects(userId) {
+    const uid = Number(userId);
     const projects = await prisma.$queryRaw`SELECT 
                 p.id, 
                 p.name, 
@@ -46,7 +48,7 @@ class ProjectService {
             JOIN project_assignments pa ON p.id = pa.project_id
             LEFT JOIN project_assignments pa_inner ON p.id = pa_inner.project_id
             LEFT JOIN users u ON pa_inner.employee_id = u.id
-            WHERE pa.employee_id = ${userId}
+            WHERE pa.employee_id = ${uid}
             GROUP BY p.id, p.name, p.description, p.priority, p.created_at`;
 
     // Convert BigInt to Number for JSON serialization
@@ -62,49 +64,58 @@ class ProjectService {
           : [],
     }));
 
-    // Fetch tasks for each project with visibility filtering
-    const projectsWithTasks = await Promise.all(
-      convertedProjects.map(async (project) => {
-        const tasks = await prisma.$queryRaw`
-          SELECT 
-            t.id,
-            t.project_id,
-            t.task_number,
-            t.title,
-            t.description,
-            t.deadline,
-            t.status,
-            t.assigned_to,
-            t.created_by,
-            t.created_at,
-            t.updated_at,
-            u_assigned.name as assigned_to_name,
-            u_created.name as created_by_name
-          FROM tasks t
-          LEFT JOIN users u_assigned ON t.assigned_to = u_assigned.id
-          LEFT JOIN users u_created ON t.created_by = u_created.id
-          WHERE t.project_id = ${project.id}
-            AND (
-              t.created_by = ${userId}
-              OR t.assigned_to = ${userId}
-            )
-          ORDER BY t.task_number
-        `;
+    if (convertedProjects.length === 0) {
+      return [];
+    }
 
-        return {
-          ...project,
-          tasks: tasks.map((task) => ({
-            ...task,
-            id: Number(task.id),
-            project_id: Number(task.project_id),
-            assigned_to: task.assigned_to ? Number(task.assigned_to) : null,
-            created_by: task.created_by ? Number(task.created_by) : null,
-          })),
-        };
-      }),
-    );
+    const projectIds = convertedProjects.map((p) => p.id);
 
-    return projectsWithTasks;
+    // Fetch tasks for all user projects in a single batch query
+    const tasks = await prisma.$queryRaw`
+      SELECT 
+        t.id,
+        t.project_id,
+        t.task_number,
+        t.title,
+        t.description,
+        t.deadline,
+        t.status,
+        t.assigned_to,
+        t.created_by,
+        t.created_at,
+        t.updated_at,
+        u_assigned.name as assigned_to_name,
+        u_created.name as created_by_name
+      FROM tasks t
+      LEFT JOIN users u_assigned ON t.assigned_to = u_assigned.id
+      LEFT JOIN users u_created ON t.created_by = u_created.id
+      WHERE t.project_id IN (${Prisma.join(projectIds)})
+        AND (
+          t.created_by = ${uid}
+          OR t.assigned_to = ${uid}
+        )
+      ORDER BY t.task_number
+    `;
+
+    const tasksByProjectId = new Map();
+    for (const task of tasks) {
+      const pid = Number(task.project_id);
+      if (!tasksByProjectId.has(pid)) {
+        tasksByProjectId.set(pid, []);
+      }
+      tasksByProjectId.get(pid).push({
+        ...task,
+        id: Number(task.id),
+        project_id: pid,
+        assigned_to: task.assigned_to ? Number(task.assigned_to) : null,
+        created_by: task.created_by ? Number(task.created_by) : null,
+      });
+    }
+
+    return convertedProjects.map((project) => ({
+      ...project,
+      tasks: tasksByProjectId.get(project.id) || [],
+    }));
   }
 
   async getAllProjects() {

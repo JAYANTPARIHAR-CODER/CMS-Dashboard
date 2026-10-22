@@ -103,16 +103,22 @@ export default function Projects({
   onSelectProject,
   setActiveSection,
 }: ProjectsProps) {
-  const [myProjects, setMyProjects] = useState<ProjectItem[]>([]);
+  const [myProjects, setMyProjects] = useState<ProjectItem[]>(projects || []);
 
   useEffect(() => {
+    if (projects && projects.length > 0) {
+      setMyProjects(projects);
+      return;
+    }
+
     if (variant !== "projects") return;
 
+    let isMounted = true;
     const fetchMyProjects = async () => {
       try {
         const res = await apiFetch("/projects/user/projects");
 
-        if (res.ok) {
+        if (res.ok && isMounted) {
           const json = await res.json();
 
           const mapped = json.data.map((p: any) => ({
@@ -149,8 +155,6 @@ export default function Projects({
           }));
 
           setMyProjects(mapped);
-        } else {
-          console.error("Failed to fetch projects from API");
         }
       } catch (err) {
         console.error("Failed to fetch my projects", err);
@@ -158,11 +162,20 @@ export default function Projects({
     };
 
     fetchMyProjects();
-  }, [variant]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [variant, projects]);
 
   const [showAllDashboard, setShowAllDashboard] = useState(false);
 
-  const displayProjects = variant === "projects" ? myProjects : projects;
+  const displayProjects =
+    variant === "projects"
+      ? myProjects.length > 0
+        ? myProjects
+        : projects
+      : projects;
   const visibleDashboardProjects = showAllDashboard
     ? displayProjects
     : displayProjects.slice(0, 3);
