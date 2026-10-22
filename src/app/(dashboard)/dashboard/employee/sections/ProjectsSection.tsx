@@ -23,7 +23,13 @@ const ProjectsSection = () => {
   const [isProjectListOpen, setIsProjectListOpen] = React.useState(false);
   const { projects, refetch } = useDashboardData("employee");
 
-  const sectionLabel = section === "" ? "Details" : "Tasks";
+  React.useEffect(() => {
+    if (!selectedProject && projects && projects.length > 0) {
+      setSelectedProject(projects[0]);
+    }
+  }, [projects, selectedProject]);
+
+  const sectionLabel = section === "" ? "Details" : section === "Drag-drop-tasks" ? "Kanban Board" : "Tasks";
 
   const sections = [
     {
