@@ -1,12 +1,18 @@
 const { z } = require("zod");
 
+const TaskStatusEnum = z.enum([
+  "pending",
+  "in-progress",
+  "in_progress",
+  "completed",
+  "cancelled",
+]);
+
 const CreateTaskBodySchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
   deadline: z.string().optional(),
-  status: z
-    .enum(["pending", "in_progress", "completed", "cancelled"])
-    .optional(),
+  status: TaskStatusEnum.optional(),
   assigned_to: z.coerce.number().positive().optional(),
 });
 
@@ -14,9 +20,7 @@ const UpdateTaskBodySchema = z.object({
   title: z.string().min(1).optional(),
   description: z.string().nullable().optional(),
   deadline: z.string().optional(),
-  status: z
-    .enum(["pending", "in_progress", "completed", "cancelled"])
-    .optional(),
+  status: TaskStatusEnum.optional(),
   assigned_to: z.coerce.number().positive().optional(),
 });
 

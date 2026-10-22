@@ -67,9 +67,12 @@ class TaskService {
   }
 
   async updateTask(taskId, userId, updateData) {
-    const user = await prisma.users.findUnique({ where: { id: userId } });
+    const numericTaskId = Number(taskId);
+    const numericUserId = Number(userId);
+
+    const user = await prisma.users.findUnique({ where: { id: numericUserId } });
     const task = await prisma.tasks.findUnique({
-      where: { id: taskId },
+      where: { id: numericTaskId },
       include: { projects: true },
     });
 
@@ -77,20 +80,36 @@ class TaskService {
       throw new Error("Task not found");
     }
 
-    // Allow if user is creator, assigned person, leader, OR supervisor/admin/hr
+    const isProjectMember = task.project_id
+      ? await prisma.project_assignments.findFirst({
+          where: {
+            project_id: task.project_id,
+            employee_id: numericUserId,
+          },
+        })
+      : null;
+
+    // Allow if user is creator, assigned person, leader, project member, OR supervisor/admin/hr
     const canUpdate =
-      task.created_by === userId ||
-      task.assigned_to === userId ||
-      task.projects?.leader_id === userId ||
+      Number(task.created_by) === numericUserId ||
+      Number(task.assigned_to) === numericUserId ||
+      Number(task.projects?.leader_id) === numericUserId ||
+      Boolean(isProjectMember) ||
       ["supervisor", "admin", "hr"].includes(user?.role);
 
     if (!canUpdate) {
       throw new Error("You do not have permission to update this task");
     }
 
+    const nextStatus = updateData.status
+      ? updateData.status === "in_progress"
+        ? "in-progress"
+        : updateData.status
+      : undefined;
+
     // Update task
     const updatedTask = await prisma.tasks.update({
-      where: { id: taskId },
+      where: { id: numericTaskId },
       data: {
         ...(updateData.title && { title: updateData.title }),
         ...(updateData.description !== undefined && {
@@ -99,9 +118,11 @@ class TaskService {
         ...(updateData.deadline && {
           deadline: new Date(updateData.deadline),
         }),
-        ...(updateData.status && { status: updateData.status }),
-        ...(updateData.assigned_to && {
-          assigned_to: updateData.assigned_to,
+        ...(nextStatus && { status: nextStatus }),
+        ...(updateData.assigned_to !== undefined && {
+          assigned_to: updateData.assigned_to
+            ? Number(updateData.assigned_to)
+            : null,
         }),
         updated_at: new Date(),
       },
@@ -119,18 +140,38 @@ class TaskService {
   }
 
   async getTasksByProject(projectId, userId) {
-    const user = await prisma.users.findUnique({ where: { id: userId } });
-    const project = await prisma.projects.findUnique({ where: { id: projectId } });
+    const numericProjectId = Number(projectId);
+    const numericUserId = Number(userId);
+
+    const user = await prisma.users.findUnique({ where: { id: numericUserId } });
+    const project = await prisma.projects.findUnique({
+      where: { id: numericProjectId },
+    });
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+
+    const isMember = await prisma.project_assignments.findFirst({
+      where: {
+        project_id: numericProjectId,
+        employee_id: numericUserId,
+      },
+    });
 
     const isPrivileged =
-      project?.leader_id === userId ||
+      Number(project?.leader_id) === numericUserId ||
+      Boolean(isMember) ||
       ["supervisor", "admin", "hr"].includes(user?.role);
 
     const where = isPrivileged
-      ? { project_id: projectId }
+      ? { project_id: numericProjectId }
       : {
-          project_id: projectId,
-          OR: [{ created_by: userId }, { assigned_to: userId }],
+          project_id: numericProjectId,
+          OR: [
+            { created_by: numericUserId },
+            { assigned_to: numericUserId },
+          ],
         };
 
     const tasks = await prisma.tasks.findMany({
@@ -150,9 +191,12 @@ class TaskService {
   }
 
   async getTaskById(taskId, userId) {
-    const user = await prisma.users.findUnique({ where: { id: userId } });
+    const numericTaskId = Number(taskId);
+    const numericUserId = Number(userId);
+
+    const user = await prisma.users.findUnique({ where: { id: numericUserId } });
     const task = await prisma.tasks.findUnique({
-      where: { id: taskId },
+      where: { id: numericTaskId },
       include: {
         assigned_user: {
           select: { id: true, name: true, email: true },
@@ -170,11 +214,21 @@ class TaskService {
       throw new Error("Task not found");
     }
 
+    const isMember = task.project_id
+      ? await prisma.project_assignments.findFirst({
+          where: {
+            project_id: task.project_id,
+            employee_id: numericUserId,
+          },
+        })
+      : null;
+
     // Verify user has access to this task
     const canView =
-      task.created_by === userId ||
-      task.assigned_to === userId ||
-      task.projects?.leader_id === userId ||
+      Number(task.created_by) === numericUserId ||
+      Number(task.assigned_to) === numericUserId ||
+      Number(task.projects?.leader_id) === numericUserId ||
+      Boolean(isMember) ||
       ["supervisor", "admin", "hr"].includes(user?.role);
 
     if (!canView) {
@@ -185,9 +239,12 @@ class TaskService {
   }
 
   async deleteTask(taskId, userId) {
-    const user = await prisma.users.findUnique({ where: { id: userId } });
+    const numericTaskId = Number(taskId);
+    const numericUserId = Number(userId);
+
+    const user = await prisma.users.findUnique({ where: { id: numericUserId } });
     const task = await prisma.tasks.findUnique({
-      where: { id: taskId },
+      where: { id: numericTaskId },
       include: { projects: true },
     });
 
@@ -197,8 +254,8 @@ class TaskService {
 
     // Creator, project leader, supervisor, admin, or hr can delete task
     const canDelete =
-      task.created_by === userId ||
-      task.projects?.leader_id === userId ||
+      Number(task.created_by) === numericUserId ||
+      Number(task.projects?.leader_id) === numericUserId ||
       ["supervisor", "admin", "hr"].includes(user?.role);
 
     if (!canDelete) {
@@ -206,7 +263,7 @@ class TaskService {
     }
 
     await prisma.tasks.delete({
-      where: { id: taskId },
+      where: { id: numericTaskId },
     });
 
     return { message: "Task deleted successfully" };
