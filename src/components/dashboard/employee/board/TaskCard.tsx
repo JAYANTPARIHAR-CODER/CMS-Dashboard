@@ -25,6 +25,10 @@ type Props = {
   task: Task;
   userId: string | null;
   onDelete: (id: string) => void;
+  onStatusChange?: (
+    taskId: string,
+    newStatus: "pending" | "in-progress" | "completed",
+  ) => void;
   mode?: "notes" | "tasks";
 } & React.HTMLAttributes<HTMLDivElement>;
 
@@ -70,6 +74,7 @@ export default function TaskCard({
   task,
   userId,
   onDelete,
+  onStatusChange,
   mode = "notes",
   className,
   ...props
@@ -116,7 +121,7 @@ export default function TaskCard({
         {...props}
         className={[
           mode === "tasks"
-            ? "relative mb-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm"
+            ? "relative mb-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm cursor-grab select-none active:cursor-grabbing hover:shadow-md transition-shadow"
             : "relative mb-3 cursor-grab select-none active:cursor-grabbing",
           className,
         ]
@@ -130,6 +135,10 @@ export default function TaskCard({
         }}
         onDragStart={(e) => {
           pointerOriginRef.current = null;
+          if (e.dataTransfer) {
+            e.dataTransfer.setData("text/plain", String(task.id));
+            e.dataTransfer.effectAllowed = "move";
+          }
           props.onDragStart?.(e);
         }}
         onClick={(e) => {
@@ -159,23 +168,44 @@ export default function TaskCard({
                 {task.description}
               </p>
             ) : null}
-            <div className="mt-3 flex items-center gap-1.5 flex-wrap">
-              {taskStatus && StatusIcon ? (
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${taskStatus.badge}`}
-                >
-                  <StatusIcon className="h-3.5 w-3.5" />
-                  {taskStatus.label}
-                </span>
-              ) : null}
-              {task.deadline &&
-                new Date(task.deadline).getTime() < Date.now() &&
-                task.status !== "completed" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                    <AlertTriangle className="w-3 h-3 text-rose-600" />
-                    Overdue
+            <div className="mt-3 flex items-center justify-between gap-1.5 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {taskStatus && StatusIcon ? (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${taskStatus.badge}`}
+                  >
+                    <StatusIcon className="h-3.5 w-3.5" />
+                    {taskStatus.label}
                   </span>
-                )}
+                ) : null}
+                {task.deadline &&
+                  new Date(task.deadline).getTime() < Date.now() &&
+                  task.status !== "completed" && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <AlertTriangle className="w-3 h-3 text-rose-600" />
+                      Overdue
+                    </span>
+                  )}
+              </div>
+
+              {onStatusChange && (
+                <select
+                  value={task.status || "pending"}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    onStatusChange(
+                      task.id,
+                      e.target.value as "pending" | "in-progress" | "completed",
+                    );
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-[10px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-600 hover:border-[#073933] outline-none cursor-pointer transition"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              )}
             </div>
           </>
         ) : (

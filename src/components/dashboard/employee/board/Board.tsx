@@ -37,6 +37,10 @@ type BoardProps = {
     task: BoardTask,
     columnId: string,
   ) => Promise<BoardTask | undefined> | BoardTask | undefined;
+  onStatusChange?: (
+    taskId: string,
+    newStatus: string,
+  ) => Promise<void> | void;
   showAddTask?: boolean;
   addButtonLabel?: string;
 };
@@ -48,6 +52,7 @@ export default function Board({
   columns: propColumns,
   getTaskColumnId,
   onTaskDrop,
+  onStatusChange,
   showAddTask,
   addButtonLabel,
 }: BoardProps) {
@@ -123,6 +128,11 @@ export default function Board({
     if (!draggedTask) return;
 
     const nextColumnId = column.id;
+    if (taskColumnId(draggedTask) === nextColumnId) {
+      setDraggedTask(null);
+      return;
+    }
+
     const previousTasks = tasks;
 
     setTasks((prev: any[]) =>
@@ -220,6 +230,7 @@ export default function Board({
                 shouldShowAddTask ? handleAddCardOpen : undefined
               }
               mode={mode}
+              onStatusChange={onStatusChange}
               showLabel={mode !== "tasks"}
             />
           );

@@ -15,6 +15,7 @@ import {
 import { useEffect, useState } from "react";
 import type { ProjectItem } from "@/components/dashboard/ProjectCard";
 import { apiFetch } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 
 export type TaskStatus = "pending" | "in-progress" | "completed";
 
@@ -164,6 +165,9 @@ const MyProjectTasksSection = ({ project }: Props) => {
     setTasks((current) =>
       current.map((task) => (task.id === taskId ? { ...task, status } : task)),
     );
+    setSelectedTask((prev) =>
+      prev && prev.id === taskId ? { ...prev, status } : prev,
+    );
     setUpdatingTaskId(taskId);
 
     try {
@@ -173,19 +177,39 @@ const MyProjectTasksSection = ({ project }: Props) => {
         body: JSON.stringify({ status }),
       });
 
-      if (!res.ok) throw new Error("Failed to update task status");
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.message || "Failed to update task status");
+      }
 
       const json = await res.json();
       if (json?.data) {
+        const nextStatus = (json.data.status === "in_progress"
+          ? "in-progress"
+          : json.data.status) as TaskStatus;
+
         setTasks((current) =>
           current.map((task) =>
-            task.id === taskId ? { ...task, ...json.data } : task,
+            task.id === taskId ? { ...task, ...json.data, status: nextStatus } : task,
           ),
         );
+        setSelectedTask((prev) =>
+          prev && prev.id === taskId
+            ? { ...prev, ...json.data, status: nextStatus }
+            : prev,
+        );
       }
-    } catch (err) {
+      showToast.success(
+        `Status updated to ${statusStyles[status]?.label || status}`,
+      );
+    } catch (err: any) {
       console.error(err);
+      showToast.error(err, "Failed to update task status");
       setTasks(previousTasks);
+      setSelectedTask((prev) => {
+        const oldTask = previousTasks.find((t) => t.id === taskId);
+        return prev && prev.id === taskId && oldTask ? oldTask : prev;
+      });
     } finally {
       setUpdatingTaskId(null);
     }
@@ -358,12 +382,25 @@ const MyProjectTasksSection = ({ project }: Props) => {
                             </span>
                           )}
                       </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${status.pill}`}
+                      <div
+                        className="flex items-center gap-1.5"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        <status.icon className="w-3.5 h-3.5" />
-                        {status.label}
-                      </span>
+                        <select
+                          value={task.status}
+                          onChange={(e) =>
+                            handleStatusChange(
+                              task.id,
+                              e.target.value as TaskStatus,
+                            )
+                          }
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border outline-none cursor-pointer transition ${status.pill}`}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="in-progress">In Progress</option>
+                          <option value="completed">Completed</option>
+                        </select>
+                      </div>
                     </div>
 
                     {/* Title & Description preview */}

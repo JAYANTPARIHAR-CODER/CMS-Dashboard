@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import TaskCard from "./TaskCard";
 
 export default function Column({
@@ -9,21 +10,36 @@ export default function Column({
   onDragStart,
   userId,
   onDelete,
+  onStatusChange,
   handleAddCardOpen,
   mode = "notes",
   showLabel = true,
 }: any) {
+  const [isDragOver, setIsDragOver] = useState(false);
+
   if (mode === "tasks") {
     return (
       <div
-        className="flex min-w-0 flex-1 flex-col gap-3"
-        onDrop={(e) => onDrop(e, column)}
-        onDragOver={(e) => e.preventDefault()}
+        className={`flex min-w-0 flex-1 flex-col gap-3 rounded-2xl transition-all duration-200 ${
+          isDragOver ? "ring-2 ring-[#073933]/30 bg-[#f4f9fd]/60" : ""
+        }`}
+        onDrop={(e) => {
+          setIsDragOver(false);
+          onDrop(e, column);
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (e.dataTransfer) {
+            e.dataTransfer.dropEffect = "move";
+          }
+        }}
+        onDragEnter={() => setIsDragOver(true)}
+        onDragLeave={() => setIsDragOver(false)}
       >
         {showLabel ? (
           <div className="rounded-2xl bg-white p-3 border border-slate-100 shadow-2xs">
             <h2 className="text-xs font-bold text-[#073933] text-center">
-              {column.label}
+              {column.label} ({tasks.length})
             </h2>
           </div>
         ) : null}
@@ -39,6 +55,7 @@ export default function Column({
                   onDragStart={() => onDragStart(task)}
                   userId={userId}
                   onDelete={onDelete}
+                  onStatusChange={onStatusChange}
                   mode={mode}
                 />
               ))
