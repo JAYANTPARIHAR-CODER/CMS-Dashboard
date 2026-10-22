@@ -49,19 +49,21 @@ exports.logout = async (req, res, next) => {
     //   console.log('ℹ️  No active timer to stop:', timerErr.message);
     // }
 
+    const attendanceService = require("../attendance/attendance.service");
     try {
-      const activeSession = await workSessionService.getTodaySession(
-        req.user.id,
-      );
-
-      if (activeSession && activeSession.status === "active") {
-        await workSessionService.endSession(req.user.id, activeSession.id);
-
-        console.log(`⏹️ Work session stopped for user ${req.user.id}`);
-      }
-    } catch (err) {
-      console.error("❌ Failed to stop session during logout:", err);
+      await attendanceService.closeUserActiveSessions(req.user.id);
+    } catch (attErr) {
+      console.error("❌ Error closing attendance sessions on logout:", attErr.message);
     }
+
+    try {
+      const { getIO } = require("../../socket");
+      const io = getIO();
+      if (io) {
+        io.to("supervisors").emit("attendance_updated", { userId: req.user.id });
+        io.emit("user_offline", { userId: req.user.id });
+      }
+    } catch (_sockErr) {}
 
     const result = await service.logout({
       userId: req.user.id,

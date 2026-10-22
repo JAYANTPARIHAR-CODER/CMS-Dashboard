@@ -65,17 +65,30 @@ exports.leaveSession = async (req, res) => {
   try {
     const userId = req.user?.id;
     if (userId) {
-      await attendanceService.closeUserActiveSessions(userId);
       try {
         const { getIO } = require("../../socket");
+        const {
+          scheduleSessionClose,
+        } = require("../../socket/handlers/presence.handler");
         const io = getIO();
-        io.emit("user_offline", { userId });
-        io.to("supervisors").emit("attendance_updated", { userId });
-      } catch {}
+        if (io && scheduleSessionClose) {
+          scheduleSessionClose(io, userId);
+        } else {
+          const { isUserOnline } = require("../../socket/store/onlineUsers");
+          if (!isUserOnline(userId)) {
+            await attendanceService.closeUserActiveSessions(userId);
+          }
+        }
+      } catch {
+        const { isUserOnline } = require("../../socket/store/onlineUsers");
+        if (!isUserOnline(userId)) {
+          await attendanceService.closeUserActiveSessions(userId);
+        }
+      }
     }
-    return successResponse(res, null, "Attendance session closed successfully");
+    return successResponse(res, null, "Attendance leave signal recorded");
   } catch (err) {
     console.error("attendance.controller.leaveSession error:", err);
-    return errorResponse(res, err.message || "Failed to close session", 500);
+    return errorResponse(res, err.message || "Failed to process leave signal", 500);
   }
 };

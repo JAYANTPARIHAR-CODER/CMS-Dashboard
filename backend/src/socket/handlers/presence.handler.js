@@ -39,6 +39,9 @@ function scheduleSessionClose(io, userId) {
   pendingSessionCloses.set(userId, timeoutId);
 }
 
+exports.scheduleSessionClose = scheduleSessionClose;
+exports.cancelPendingClose = cancelPendingClose;
+
 exports.registerPresenceHandler = (io, socket) => {
   const userId = socket.user?.id;
   if (!userId) return;

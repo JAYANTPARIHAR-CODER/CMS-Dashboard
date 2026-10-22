@@ -87,7 +87,7 @@ export default function AttendanceDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  // Calculate ISO date string bounds based on timeframe
+  // Calculate date string bounds (YYYY-MM-DD) based on local user timeframe
   const getDateRange = useCallback(() => {
     const end = new Date();
     const start = new Date();
@@ -98,8 +98,16 @@ export default function AttendanceDashboard() {
     } else if (timeframeOption === "30days") {
       start.setDate(end.getDate() - 29);
     }
-    const fromStr = start.toISOString().slice(0, 10);
-    const toStr = end.toISOString().slice(0, 10);
+
+    const formatLocal = (d: Date) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    const fromStr = formatLocal(start);
+    const toStr = formatLocal(end);
     return { from: fromStr, to: toStr };
   }, [timeframeOption]);
 
