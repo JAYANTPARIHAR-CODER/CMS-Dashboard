@@ -212,7 +212,8 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
       if (session.status === "active" && session.startedAt) {
         const startedAtMs = new Date(session.startedAt).getTime();
         const elapsed = Math.floor((Date.now() - startedAtMs) / 1000);
-        total += Math.max(0, elapsed);
+        // Safety cap: maximum 8 hours for a single live continuous session
+        total += Math.max(0, Math.min(elapsed, 8 * 3600));
       }
 
       setDisplaySeconds(total);
@@ -231,6 +232,42 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
       }
     };
   }, [session]);
+
+  // ===================================================
+  // WINDOW UNLOAD / CLOSE HANDLER
+  // ===================================================
+
+  useEffect(() => {
+    const handleUnload = () => {
+      try {
+        const token =
+          localStorage.getItem("token") || localStorage.getItem("accessToken");
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        // Fire-and-forget keepalive request on window close
+        fetch("/api/attendance/leave", {
+          method: "POST",
+          headers,
+          credentials: "include",
+          keepalive: true,
+          body: JSON.stringify({ sessionId: session?.id }),
+        }).catch(() => {});
+      } catch {
+        // Ignore unload errors
+      }
+    };
+
+    window.addEventListener("pagehide", handleUnload);
+    window.addEventListener("beforeunload", handleUnload);
+
+    return () => {
+      window.removeEventListener("pagehide", handleUnload);
+      window.removeEventListener("beforeunload", handleUnload);
+    };
+  }, [session?.id]);
 
   // ===================================================
   // HEARTBEAT (PROVE USER IS ALIVE)

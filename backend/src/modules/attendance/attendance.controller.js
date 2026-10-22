@@ -60,3 +60,22 @@ exports.exportCsv = async (req, res) => {
     );
   }
 };
+
+exports.leaveSession = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (userId) {
+      await attendanceService.closeUserActiveSessions(userId);
+      try {
+        const { getIO } = require("../../socket");
+        const io = getIO();
+        io.emit("user_offline", { userId });
+        io.to("supervisors").emit("attendance_updated", { userId });
+      } catch {}
+    }
+    return successResponse(res, null, "Attendance session closed successfully");
+  } catch (err) {
+    console.error("attendance.controller.leaveSession error:", err);
+    return errorResponse(res, err.message || "Failed to close session", 500);
+  }
+};

@@ -23,9 +23,10 @@ function normalizeTaskStatus(status?: string): TaskStatus {
 
 type Props = {
   project: (ProjectItem & { tasks?: Task[] }) | null;
+  onUpdate?: () => void;
 };
 
-export default function TaskDragDrop({ project }: Props) {
+export default function TaskDragDrop({ project, onUpdate }: Props) {
   const [tasks, setTasks] = useState<any[]>([]);
 
   useEffect(() => {
@@ -88,6 +89,7 @@ export default function TaskDragDrop({ project }: Props) {
 
       const json = await res.json();
       showToast.success(`Task moved to ${nextStatus.replace("-", " ")}`);
+      onUpdate?.();
       return json?.data
         ? {
             ...json.data,

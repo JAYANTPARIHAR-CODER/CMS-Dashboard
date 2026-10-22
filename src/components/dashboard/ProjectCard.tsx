@@ -68,16 +68,27 @@ export default function ProjectCard({
     (project.extraAssigneesCount ?? 0) +
     Math.max(0, project.assignees.length - visibleAssignees.length);
 
+  const total =
+    project.allTasks > 0
+      ? project.allTasks
+      : Array.isArray((project as any).tasks)
+        ? (project as any).tasks.length
+        : 0;
+
+  const completed =
+    typeof project.completedTasks === "number"
+      ? project.completedTasks
+      : Array.isArray((project as any).tasks)
+        ? (project as any).tasks.filter(
+            (t: any) => t.status === "completed" || t.status === "done",
+          ).length
+        : Math.max(0, total - (project.activeTasks || 0));
+
   const calculatedProgress =
-    typeof project.progress === "number" && Number.isFinite(project.progress)
-      ? Math.max(0, Math.min(100, Math.round(project.progress)))
-      : project.allTasks > 0
-        ? Math.round(
-            ((project.completedTasks ??
-              Math.max(0, project.allTasks - project.activeTasks)) /
-              project.allTasks) *
-              100,
-          )
+    total > 0
+      ? Math.max(0, Math.min(100, Math.round((completed / total) * 100)))
+      : typeof project.progress === "number" && Number.isFinite(project.progress)
+        ? Math.max(0, Math.min(100, Math.round(project.progress)))
         : 0;
 
   if (variant === "dashboard") {

@@ -383,7 +383,6 @@ class CrmService {
 
   async getActivities({
     dealId,
-    companyId,
     contactId,
     taskId,
     projectId,
@@ -391,7 +390,6 @@ class CrmService {
   } = {}) {
     const where = {};
     if (dealId) where.deal_id = Number(dealId);
-    if (companyId) where.company_id = Number(companyId);
     if (contactId) where.contact_id = Number(contactId);
     if (taskId) where.task_id = Number(taskId);
     if (projectId) where.project_id = Number(projectId);
@@ -407,8 +405,20 @@ class CrmService {
             avatar_url: true,
           },
         },
-        deal: { select: { id: true, title: true } },
-        company: { select: { id: true, name: true } },
+        deal: {
+          select: {
+            id: true,
+            title: true,
+            company: { select: { id: true, name: true } },
+          },
+        },
+        contact: {
+          select: {
+            id: true,
+            name: true,
+            company: { select: { id: true, name: true } },
+          },
+        },
         task: { select: { id: true, title: true, task_number: true } },
         project: { select: { id: true, name: true, project_id: true } },
       },
@@ -425,7 +435,8 @@ class CrmService {
       actionType: act.type === "note" ? "comment" : act.type === "task_update" ? "update" : act.type,
       createdAt: act.created_at,
       deal: act.deal,
-      company: act.company,
+      contact: act.contact,
+      company: act.deal?.company || act.contact?.company || null,
       task: act.task,
       project: act.project,
     }));

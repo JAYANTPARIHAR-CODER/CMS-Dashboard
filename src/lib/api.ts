@@ -34,7 +34,9 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
       ? localStorage.getItem("token") || localStorage.getItem("accessToken")
       : null;
   const headers = new Headers(rest.headers);
-  headers.set("Content-Type", "application/json");
+  if (!(rest.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
@@ -107,26 +109,38 @@ export async function apiFetch(endpoint: string, options: FetchOptions = {}) {
   }
 }
 
+let refreshPromise: Promise<boolean> | null = null;
+
 async function refreshAccessToken(): Promise<boolean> {
-  try {
-    const res = await fetch(`${BASE_URL}/auth/refresh`, {
-      method: "POST",
-      credentials: "include", // sends refresh token cookie
-    });
-
-    if (!res.ok) return false;
-
-    const data = await res.json().catch(() => null);
-
-    if (typeof window !== "undefined" && data?.data?.accessToken) {
-      localStorage.setItem("accessToken", data.data.accessToken);
-      localStorage.setItem("token", data.data.accessToken);
-    }
-
-    return true;
-  } catch (_error) {
-    return false;
+  if (refreshPromise) {
+    return refreshPromise;
   }
+
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/auth/refresh`, {
+        method: "POST",
+        credentials: "include", // sends refresh token cookie
+      });
+
+      if (!res.ok) return false;
+
+      const data = await res.json().catch(() => null);
+
+      if (typeof window !== "undefined" && data?.data?.accessToken) {
+        localStorage.setItem("accessToken", data.data.accessToken);
+        localStorage.setItem("token", data.data.accessToken);
+      }
+
+      return true;
+    } catch (_error) {
+      return false;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 }
 
 //1. these functions are used in the app to make API calls with automatic token refresh handling.

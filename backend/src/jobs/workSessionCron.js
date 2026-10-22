@@ -1,25 +1,28 @@
 const cron = require("node-cron");
-
-const workSessionService =
-  require("../modules/work-sessions/work-sessions.service");
+const workSessionService = require("../modules/work-sessions/work-sessions.service");
+const attendanceService = require("../modules/attendance/attendance.service");
 
 // =====================================================
-// AUTO END INACTIVE SESSIONS
+// AUTO REAP INACTIVE & STALE SESSIONS
 // =====================================================
 
 function startWorkSessionCron() {
-  console.log("🕒 Work session cron initialized");
+  console.log("🕒 Work session & attendance reaper cron initialized");
 
-  // Every 5 minutes
-  cron.schedule("*/5 * * * *", async () => {
-    console.log("🔍 Checking inactive sessions...");
-
+  const runReaper = async () => {
     try {
       await workSessionService.autoEndInactiveSessions();
+      await attendanceService.reapStaleSessions();
     } catch (err) {
-      console.error("❌ Cron job failed:", err);
+      console.error("❌ Session reaper cron failed:", err.message);
     }
-  });
+  };
+
+  // Run immediately on boot to clean up any past lingering sessions
+  runReaper();
+
+  // Run every 2 minutes
+  cron.schedule("*/2 * * * *", runReaper);
 }
 
 module.exports = startWorkSessionCron;

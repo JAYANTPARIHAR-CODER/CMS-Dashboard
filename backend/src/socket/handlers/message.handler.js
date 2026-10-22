@@ -26,13 +26,11 @@ exports.registerMessageHandler = (io, socket) => {
         created_at: new Date(),
       });
 
-      // Also emit a notification event for all participants
-      // (This can be used to show a toast or play a sound)
-      socket.to(`conversation:${conversationId}`).emit("new_notification", {
-        type: "message",
-        conversationId,
-        senderName: socket.user.name,
-        content: content.substring(0, 50),
+      // Emit notification event for toast push notifications
+      socket.to(`conversation:${convId}`).emit("notification", {
+        type: "info",
+        title: socket.user.name || "New Message",
+        message: content ? content.substring(0, 50) : "New message received",
       });
 
       queueMessage(payload);

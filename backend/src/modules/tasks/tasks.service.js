@@ -1,5 +1,34 @@
 // backend/src/modules/tasks/tasks.service.js
 const { prisma } = require("../../../db");
+
+async function syncProjectProgress(projectId) {
+  if (!projectId) return;
+  try {
+    const pId = Number(projectId);
+    const tasks = await prisma.tasks.findMany({
+      where: { project_id: pId },
+      select: { status: true },
+    });
+    if (tasks.length === 0) {
+      await prisma.projects.update({
+        where: { id: pId },
+        data: { progress: 0 },
+      });
+      return;
+    }
+    const completed = tasks.filter(
+      (t) => t.status === "completed" || t.status === "done",
+    ).length;
+    const progress = Math.round((completed / tasks.length) * 100);
+    await prisma.projects.update({
+      where: { id: pId },
+      data: { progress },
+    });
+  } catch (err) {
+    console.error("Failed to sync project progress:", err.message);
+  }
+}
+
 class TaskService {
   async createTask(projectId, taskData, creatorId) {
     // Get user to check role
@@ -26,15 +55,18 @@ class TaskService {
       );
     }
 
-    // Generate task number
+    // Generate task number using regex to safely extract numeric part
     const lastTask = await prisma.tasks.findFirst({
       where: { project_id: projectId },
       orderBy: { id: "desc" },
     });
 
-    const taskNumber = lastTask
-      ? `TASK-${Number(lastTask.task_number.split("-")[1]) + 1}`
-      : "TASK-1";
+    let nextSeq = 1;
+    if (lastTask?.task_number) {
+      const match = lastTask.task_number.match(/\d+$/);
+      if (match) nextSeq = parseInt(match[0], 10) + 1;
+    }
+    const taskNumber = `TASK-${nextSeq}`;
 
     // Create task
     const task = await prisma.tasks.create({
@@ -63,6 +95,7 @@ class TaskService {
       },
     });
 
+    await syncProjectProgress(projectId);
     return fullTask;
   }
 
@@ -136,6 +169,7 @@ class TaskService {
       },
     });
 
+    await syncProjectProgress(task.project_id);
     return updatedTask;
   }
 
@@ -266,6 +300,7 @@ class TaskService {
       where: { id: numericTaskId },
     });
 
+    await syncProjectProgress(task.project_id);
     return { message: "Task deleted successfully" };
   }
 

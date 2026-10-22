@@ -3,6 +3,20 @@ const { prisma } = require("../../../db");
 exports.getMyProfile = async (userId) => {
   const user = await prisma.users.findUnique({
     where: { id: userId },
+    select: {
+      id: true,
+      userid: true,
+      email: true,
+      name: true,
+      role: true,
+      department: true,
+      job_title: true,
+      phone_number: true,
+      avatar_url: true,
+      status: true,
+      is_active: true,
+      created_at: true,
+    },
   });
 
   if (!user) {

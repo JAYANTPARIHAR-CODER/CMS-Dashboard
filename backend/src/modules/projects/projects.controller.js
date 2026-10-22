@@ -99,13 +99,8 @@ exports.updateProjectProgress = async (req, res) => {
 exports.getProjectStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { progress } = req.body;
-    const project = await projectService.getProjectStatus(
-      id,
-      progress,
-      req.user.id,
-    );
-    successResponse(res, project, "Project progress updated");
+    const project = await projectService.getProjectStatus(id, req.user.id);
+    successResponse(res, project, "Project status retrieved");
   } catch (err) {
     errorResponse(res, err.message, 400);
   }

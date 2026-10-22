@@ -89,7 +89,26 @@ class SupervisorService {
         take: 50, // Security/Performance: bound the query
       });
 
-      return projects;
+      return projects.map((project) => {
+        const projectTasks = project.tasks || [];
+        const totalTasks = projectTasks.length;
+        const completedTasks = projectTasks.filter(
+          (t) => t.status === "completed" || t.status === "done",
+        ).length;
+        const computedProgress =
+          totalTasks > 0
+            ? Math.round((completedTasks / totalTasks) * 100)
+            : project.progress
+              ? Number(project.progress)
+              : 0;
+
+        return {
+          ...project,
+          total_tasks: totalTasks,
+          completed_tasks: completedTasks,
+          progress: computedProgress,
+        };
+      });
     } catch (error) {
       throw new Error(`Failed to fetch employee projects: ${error.message}`);
     }
@@ -134,7 +153,13 @@ class SupervisorService {
               },
             },
           },
-          tasks: true,
+          tasks: {
+            include: {
+              assigned_user: {
+                select: { id: true, name: true, email: true },
+              },
+            },
+          },
         },
         orderBy: {
           created_at: "desc",
@@ -142,7 +167,31 @@ class SupervisorService {
         take: 50, // Security/Performance: bound the query
       });
 
-      return projects;
+      return projects.map((project) => {
+        const rawTasks = project.tasks || [];
+        const projectTasks = rawTasks.map((t) => ({
+          ...t,
+          assigned_to_name: t.assigned_user?.name || null,
+        }));
+        const totalTasks = projectTasks.length;
+        const completedTasks = projectTasks.filter(
+          (t) => t.status === "completed" || t.status === "done",
+        ).length;
+        const computedProgress =
+          totalTasks > 0
+            ? Math.round((completedTasks / totalTasks) * 100)
+            : project.progress
+              ? Number(project.progress)
+              : 0;
+
+        return {
+          ...project,
+          tasks: projectTasks,
+          total_tasks: totalTasks,
+          completed_tasks: completedTasks,
+          progress: computedProgress,
+        };
+      });
     } catch (error) {
       throw new Error(`Failed to fetch supervisor projects: ${error.message}`);
     }
@@ -399,14 +448,17 @@ class SupervisorService {
           is_active: true,
           created_at: new Date(),
           updated_at: new Date(),
-        }, // this will store the new user in the database with the provided email, hashed password, role, and default status of online and is_active true. The created_at field will be set to the current date and time, while updated_at will be null since it's a new user.
-        // select: {
-        //   id: true,
-        //   email: true,
-        //   role: true,
-        //   status: true,
-        //   is_active: true, // setting id , email, role, status, and is_active to be true to return these fields in the response
-        // },
+        },
+        select: {
+          id: true,
+          userid: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          is_active: true,
+          created_at: true,
+        },
       });
 
       return newUser;

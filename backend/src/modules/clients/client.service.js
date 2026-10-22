@@ -1,12 +1,13 @@
 // backend/src/modules/client/client.service.js
 const { prisma } = require("../../../db");
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 
-// ========== LOGIN SERVICE (NEW - ADD THIS) ==========
-exports.clientLogin = async (clientId) => {
+// ========== LOGIN SERVICE ==========
+exports.clientLogin = async (clientId, password) => {
   // Find client by clientId using raw query
   const result = await prisma.$queryRaw`
-    SELECT id, userid, name, email, role, status 
+    SELECT id, userid, name, email, role, status, password
     FROM users 
     WHERE userid = ${clientId} AND role = 'client'
     LIMIT 1
@@ -15,13 +16,27 @@ exports.clientLogin = async (clientId) => {
   const client = result[0];
 
   if (!client) {
-    const error = new Error("Invalid Client ID");
+    const error = new Error("Invalid Client ID or password");
     error.status = 401;
     throw error;
   }
 
   if (client.status !== "active" && client.status !== "offline") {
     const error = new Error("Account disabled. Contact admin.");
+    error.status = 401;
+    throw error;
+  }
+
+  // Verify password
+  if (!password || !client.password) {
+    const error = new Error("Invalid Client ID or password");
+    error.status = 401;
+    throw error;
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, client.password);
+  if (!isPasswordValid) {
+    const error = new Error("Invalid Client ID or password");
     error.status = 401;
     throw error;
   }

@@ -35,10 +35,14 @@ class ProjectService {
     const uid = Number(userId);
     const projects = await prisma.$queryRaw`SELECT 
                 p.id, 
+                p.project_id,
                 p.name, 
                 p.description, 
                 p.priority, 
                 p.created_at,
+                p.deadline,
+                p.progress,
+                p.leader_id,
                 COALESCE(
                     json_agg(json_build_object('id', u.id, 'name', u.name)) 
                     FILTER (WHERE u.id IS NOT NULL), 
@@ -49,12 +53,13 @@ class ProjectService {
             LEFT JOIN project_assignments pa_inner ON p.id = pa_inner.project_id
             LEFT JOIN users u ON pa_inner.employee_id = u.id
             WHERE pa.employee_id = ${uid}
-            GROUP BY p.id, p.name, p.description, p.priority, p.created_at`;
+            GROUP BY p.id, p.project_id, p.name, p.description, p.priority, p.created_at, p.deadline, p.progress, p.leader_id`;
 
     // Convert BigInt to Number for JSON serialization
     const convertedProjects = projects.map((project) => ({
       ...project,
       id: Number(project.id),
+      leader_id: project.leader_id ? Number(project.leader_id) : null,
       team_members:
         project.team_members && project.team_members.length > 0
           ? project.team_members.map((member) => ({
@@ -90,10 +95,6 @@ class ProjectService {
       LEFT JOIN users u_assigned ON t.assigned_to = u_assigned.id
       LEFT JOIN users u_created ON t.created_by = u_created.id
       WHERE t.project_id IN (${Prisma.join(projectIds)})
-        AND (
-          t.created_by = ${uid}
-          OR t.assigned_to = ${uid}
-        )
       ORDER BY t.task_number
     `;
 
@@ -112,10 +113,27 @@ class ProjectService {
       });
     }
 
-    return convertedProjects.map((project) => ({
-      ...project,
-      tasks: tasksByProjectId.get(project.id) || [],
-    }));
+    return convertedProjects.map((project) => {
+      const projectTasks = tasksByProjectId.get(project.id) || [];
+      const totalTasks = projectTasks.length;
+      const completedTasks = projectTasks.filter(
+        (t) => t.status === "completed" || t.status === "done",
+      ).length;
+      const computedProgress =
+        totalTasks > 0
+          ? Math.round((completedTasks / totalTasks) * 100)
+          : project.progress
+            ? Number(project.progress)
+            : 0;
+
+      return {
+        ...project,
+        total_tasks: totalTasks,
+        completed_tasks: completedTasks,
+        progress: computedProgress,
+        tasks: projectTasks,
+      };
+    });
   }
 
   async getAllProjects() {
@@ -131,21 +149,32 @@ class ProjectService {
         p.leader_id,
         p.created_at,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as total_tasks,
-        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'completed') as completed_tasks,
+        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND (t.status = 'completed' OR t.status = 'done')) as completed_tasks,
         (SELECT COUNT(*) FROM project_assignments pa WHERE pa.project_id = p.id) as assignees_count
       FROM projects p
       ORDER BY p.created_at DESC
     `;
 
-    return result.map((p) => ({
-      ...p,
-      id: Number(p.id),
-      leader_id: p.leader_id ? Number(p.leader_id) : null,
-      progress: p.progress ? Number(p.progress) : 0,
-      total_tasks: Number(p.total_tasks),
-      completed_tasks: Number(p.completed_tasks),
-      assignees_count: Number(p.assignees_count),
-    }));
+    return result.map((p) => {
+      const totalTasks = Number(p.total_tasks || 0);
+      const completedTasks = Number(p.completed_tasks || 0);
+      const computedProgress =
+        totalTasks > 0
+          ? Math.round((completedTasks / totalTasks) * 100)
+          : p.progress
+            ? Number(p.progress)
+            : 0;
+
+      return {
+        ...p,
+        id: Number(p.id),
+        leader_id: p.leader_id ? Number(p.leader_id) : null,
+        progress: computedProgress,
+        total_tasks: totalTasks,
+        completed_tasks: completedTasks,
+        assignees_count: Number(p.assignees_count || 0),
+      };
+    });
   }
 
   async getClientProjects(clientId, userId) {
@@ -165,22 +194,33 @@ class ProjectService {
         p.created_at,
         p.project_status,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as total_tasks,
-        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'completed') as completed_tasks,
+        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND (t.status = 'completed' OR t.status = 'done')) as completed_tasks,
         (SELECT COUNT(*) FROM project_assignments pa WHERE pa.project_id = p.id) as assignees_count
       FROM projects p
       WHERE (p.client_id IS NOT NULL AND (p.client_id = ${idStr} OR p.client_id = ${userStr}))
       ORDER BY p.created_at DESC
     `;
 
-    return result.map((p) => ({
-      ...p,
-      id: Number(p.id),
-      leader_id: p.leader_id ? Number(p.leader_id) : null,
-      progress: p.progress ? Number(p.progress) : 0,
-      total_tasks: Number(p.total_tasks || 0),
-      completed_tasks: Number(p.completed_tasks || 0),
-      assignees_count: Number(p.assignees_count || 0),
-    }));
+    return result.map((p) => {
+      const totalTasks = Number(p.total_tasks || 0);
+      const completedTasks = Number(p.completed_tasks || 0);
+      const computedProgress =
+        totalTasks > 0
+          ? Math.round((completedTasks / totalTasks) * 100)
+          : p.progress
+            ? Number(p.progress)
+            : 0;
+
+      return {
+        ...p,
+        id: Number(p.id),
+        leader_id: p.leader_id ? Number(p.leader_id) : null,
+        progress: computedProgress,
+        total_tasks: totalTasks,
+        completed_tasks: completedTasks,
+        assignees_count: Number(p.assignees_count || 0),
+      };
+    });
   }
 
   async getEmployeeProjects(employeeId) {
@@ -196,7 +236,7 @@ class ProjectService {
         p.leader_id,
         p.created_at,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as total_tasks,
-        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'completed') as completed_tasks,
+        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND (t.status = 'completed' OR t.status = 'done')) as completed_tasks,
         (SELECT COUNT(*) FROM project_assignments pa WHERE pa.project_id = p.id) as assignees_count
       FROM projects p
       JOIN project_assignments pa ON pa.project_id = p.id
@@ -204,23 +244,32 @@ class ProjectService {
       ORDER BY p.created_at DESC
     `;
 
-    return result.map((p) => ({
-      // returns an array so that we can map through it and convert BigInt to Number for JSON serialization
-      ...p,
-      id: Number(p.id),
-      leader_id: p.leader_id ? Number(p.leader_id) : null,
-      progress: p.progress ? Number(p.progress) : 0,
-      total_tasks: Number(p.total_tasks),
-      completed_tasks: Number(p.completed_tasks),
-      assignees_count: Number(p.assignees_count),
-    }));
+    return result.map((p) => {
+      const totalTasks = Number(p.total_tasks || 0);
+      const completedTasks = Number(p.completed_tasks || 0);
+      const computedProgress =
+        totalTasks > 0
+          ? Math.round((completedTasks / totalTasks) * 100)
+          : p.progress
+            ? Number(p.progress)
+            : 0;
+
+      return {
+        ...p,
+        id: Number(p.id),
+        leader_id: p.leader_id ? Number(p.leader_id) : null,
+        progress: computedProgress,
+        total_tasks: totalTasks,
+        completed_tasks: completedTasks,
+        assignees_count: Number(p.assignees_count || 0),
+      };
+    });
   }
 
   async getProjectById(projectId) {
     const project = await prisma.$queryRaw`
-      SELECT p.*, u.name as created_by_name, l.name as leader_name
+      SELECT p.*, l.name as leader_name
       FROM projects p
-      LEFT JOIN users u ON u.id = p.created_by
       LEFT JOIN users l ON l.id = p.leader_id
       WHERE p.id = ${projectId}
       LIMIT 1
@@ -254,6 +303,17 @@ class ProjectService {
       id: Number(member.id),
     }));
 
+    const totalTasks = convertedTasks.length;
+    const completedTasks = convertedTasks.filter(
+      (t) => t.status === "completed" || t.status === "done",
+    ).length;
+    const computedProgress =
+      totalTasks > 0
+        ? Math.round((completedTasks / totalTasks) * 100)
+        : project[0]?.progress
+          ? Number(project[0].progress)
+          : 0;
+
     return {
       project: project[0]
         ? {
@@ -262,7 +322,9 @@ class ProjectService {
             leader_id: project[0].leader_id
               ? Number(project[0].leader_id)
               : null,
-            progress: project[0].progress ? Number(project[0].progress) : 0,
+            progress: computedProgress,
+            total_tasks: totalTasks,
+            completed_tasks: completedTasks,
           }
         : null,
       tasks: convertedTasks,
@@ -417,7 +479,7 @@ class ProjectService {
     });
   }
 
-  async getProjectStatus(projectId, progress, userId) {
+  async getProjectStatus(projectId, userId) {
     const project = await prisma.projects.findUnique({
       where: { id: parseInt(projectId, 10) },
       include: {
@@ -427,19 +489,31 @@ class ProjectService {
 
     if (!project) throw new Error("Project not found");
 
-    // Check if user is leader or supervisor
     const user = await prisma.users.findUnique({ where: { id: userId } });
-    const isClient = project.client_id === userId;
-    const isSupervisor = user.role === "supervisor" || user.role === "hr";
+    const isClient =
+      String(project.client_id) === String(userId) ||
+      (user?.userid && project.client_id === user.userid);
+    const isSupervisor =
+      user?.role === "supervisor" ||
+      user?.role === "hr" ||
+      user?.role === "admin" ||
+      user?.role === "super_admin";
 
-    if (!isClient && !isSupervisor) {
-      throw new Error("Only client or supervisor can view progress");
+    const isMember = project.project_assignments.some(
+      (pa) => pa.employee_id === userId,
+    );
+
+    if (!isClient && !isSupervisor && !isMember) {
+      throw new Error("Only authorized users can view project status");
     }
 
-    return await prisma.projects.update({
-      where: { id: parseInt(projectId, 10) },
-      data: { progress: parseInt(progress, 10) },
-    });
+    return {
+      id: project.id,
+      project_id: project.project_id,
+      name: project.name,
+      progress: project.progress,
+      project_status: project.project_status,
+    };
   }
 
   async updateProject(id, projectData, userId) {

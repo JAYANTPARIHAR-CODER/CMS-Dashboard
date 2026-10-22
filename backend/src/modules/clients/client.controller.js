@@ -6,12 +6,12 @@ const { successResponse, errorResponse } = require("../../utils/apiResponse");
 // ========== LOGIN CONTROLLER ==========
 exports.login = async (req, res, _next) => {
   try {
-    const { clientId } = req.body;
+    const { clientId, password } = req.body;
     if (!clientId) {
       return errorResponse(res, "Client ID is required", 400);
     }
 
-    const result = await service.clientLogin(clientId);
+    const result = await service.clientLogin(clientId, password);
     successResponse(res, result, "Login successful");
   } catch (err) {
     errorResponse(res, err.message || "Login failed", err.status || 401);

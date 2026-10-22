@@ -36,8 +36,12 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     const socketUrl =
       process.env.NEXT_PUBLIC_BACKEND_URL ||
-      API_BASE_URL?.replace(/\/api\/?$/, "") ||
-      "http://localhost:5000";
+      process.env.NEXT_PUBLIC_SOCKET_URL ||
+      (typeof window !== "undefined" && API_BASE_URL.startsWith("http")
+        ? API_BASE_URL.replace(/\/api\/?$/, "")
+        : typeof window !== "undefined"
+          ? window.location.origin
+          : "http://localhost:5000");
 
     const socketInstance = io(socketUrl, {
       withCredentials: true,
@@ -59,6 +63,23 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     socketInstance.on("connect_error", (error) => {
       setIsConnected(false);
       console.error("Socket connection error", error.message);
+
+      // If token expired or auth failed, read fresh token and retry
+      if (
+        error.message?.includes("token") ||
+        error.message?.includes("auth") ||
+        error.message?.includes("jwt")
+      ) {
+        const freshToken =
+          typeof window !== "undefined"
+            ? localStorage.getItem("token") ||
+              localStorage.getItem("accessToken")
+            : null;
+        if (freshToken && freshToken !== token) {
+          socketInstance.auth = { token: freshToken };
+          socketInstance.connect();
+        }
+      }
     });
 
     socketInstance.on("initial_online_users", (userIds) => {

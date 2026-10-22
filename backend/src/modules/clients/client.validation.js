@@ -2,6 +2,7 @@ const { z } = require("zod");
 
 const ClientLoginBodySchema = z.object({
   clientId: z.string().min(1, "Client ID is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 const ClientProjectIdParamSchema = z.object({

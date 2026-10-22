@@ -10,6 +10,21 @@ class WorkSessionService {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
+      // Auto-end any older active sessions from previous days
+      await prisma.work_sessions.updateMany({
+        where: {
+          userId,
+          status: "active",
+          created_at: { lt: today },
+        },
+        data: {
+          status: "ended",
+          sessionEnd: new Date(),
+          startedAt: null,
+          isAutoEnded: true,
+        },
+      });
+
       // Find today's session
       let session = await prisma.work_sessions.findFirst({
         where: {
@@ -124,26 +139,12 @@ class WorkSessionService {
         throw new Error("Unauthorized session access");
       }
 
-      // If session is ended or inactive, try to reactivate it
+      // Reject heartbeats on non-active sessions — don't silently reactivate
       if (session.status !== "active") {
-        console.log(
-          `⚠️ Heartbeat for inactive session ${sessionId}. Reactivating...`,
+        throw Object.assign(
+          new Error("Session is no longer active. Please start a new session."),
+          { status: 409 },
         );
-
-        session = await prisma.work_sessions.update({
-          where: {
-            id: sessionId,
-          },
-          data: {
-            status: "active",
-            startedAt: new Date(),
-            lastHeartbeat: new Date(),
-            isAutoEnded: false,
-            sessionEnd: null,
-          },
-        });
-
-        return this.buildSessionResponse(session);
       }
 
       // Update heartbeat
@@ -269,23 +270,40 @@ class WorkSessionService {
       const sessions = await prisma.work_sessions.findMany({
         where: {
           status: "active",
-          lastHeartbeat: {
-            lt: cutoff,
-          },
+          OR: [
+            // Heartbeat exists but is stale (> 15 min old)
+            {
+              lastHeartbeat: {
+                lt: cutoff,
+              },
+            },
+            // No heartbeat AND session started > 15 min ago (never got first heartbeat)
+            {
+              AND: [
+                { lastHeartbeat: null },
+                { startedAt: { lt: cutoff } },
+              ],
+            },
+          ],
         },
       });
 
       for (const session of sessions) {
-        let totalDuration = session.totalActiveDuration;
+        let totalDuration = session.totalActiveDuration || 0;
 
         if (session.startedAt) {
-          const elapsedSeconds = Math.floor(
-            (new Date(session.lastHeartbeat).getTime() -
-              new Date(session.startedAt).getTime()) /
-              1000,
+          const hbTime = session.lastHeartbeat
+            ? new Date(session.lastHeartbeat).getTime()
+            : session.startedAt
+              ? new Date(session.startedAt).getTime()
+              : Date.now();
+          const startTime = new Date(session.startedAt).getTime();
+          const elapsedSeconds = Math.max(
+            0,
+            Math.floor((hbTime - startTime) / 1000),
           );
 
-          totalDuration += elapsedSeconds;
+          totalDuration += Math.min(elapsedSeconds, 8 * 3600);
         }
 
         await prisma.work_sessions.update({
@@ -297,7 +315,7 @@ class WorkSessionService {
 
             status: "ended",
 
-            sessionEnd: new Date(),
+            sessionEnd: session.lastHeartbeat || new Date(),
 
             startedAt: null,
 
@@ -317,14 +335,16 @@ class WorkSessionService {
   // =====================================================
 
   buildSessionResponse(session) {
-    let liveDuration = session.totalActiveDuration;
+    let liveDuration = session.totalActiveDuration || 0;
 
     if (session.status === "active" && session.startedAt) {
-      const elapsedSeconds = Math.floor(
-        (Date.now() - new Date(session.startedAt).getTime()) / 1000,
+      const elapsedSeconds = Math.max(
+        0,
+        Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
       );
 
-      liveDuration += elapsedSeconds;
+      // Clamp runaway live duration to at most 8 hours
+      liveDuration += Math.min(elapsedSeconds, 8 * 3600);
     }
 
     return {
@@ -342,7 +362,7 @@ class WorkSessionService {
 
       lastHeartbeat: session.lastHeartbeat,
 
-      totalActiveDuration: liveDuration,
+      totalActiveDuration: session.totalActiveDuration || 0,
 
       isAutoEnded: session.isAutoEnded,
     };

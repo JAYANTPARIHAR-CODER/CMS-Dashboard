@@ -1,8 +1,27 @@
 const { prisma } = require("../../../db");
+const SAFE_PROFILE_SELECT = {
+  id: true,
+  userid: true,
+  email: true,
+  name: true,
+  role: true,
+  department: true,
+  job_title: true,
+  phone_number: true,
+  avatar_url: true,
+  biography: true,
+  join_date: true,
+  date_of_birth: true,
+  status: true,
+  is_active: true,
+  created_at: true,
+};
+
 class ProfileService {
   async getProfileById(id) {
     const profile = await prisma.users.findUnique({
       where: { id: Number(id) },
+      select: SAFE_PROFILE_SELECT,
     });
 
     if (!profile) {
@@ -65,6 +84,7 @@ class ProfileService {
         // ponytail: store base64/url directly in db, move to s3 when db size matters
         avatar_url: data.avatar_url ?? data.avatar ?? existing.avatar_url,
       },
+      select: SAFE_PROFILE_SELECT,
     });
   }
 }

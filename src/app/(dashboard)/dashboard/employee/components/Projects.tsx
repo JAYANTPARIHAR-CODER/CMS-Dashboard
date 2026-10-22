@@ -121,38 +121,65 @@ export default function Projects({
         if (res.ok && isMounted) {
           const json = await res.json();
 
-          const mapped = json.data.map((p: any) => ({
-            id: p.id.toString(),
-            code: p.code || p.project_id || `PROJ-${p.id}`,
-            name: p.name,
-            description: p.description,
-            priority: p.priority,
-            createdAtLabel: new Date(p.created_at).toLocaleDateString(),
-            allTasks: Array.isArray(p.tasks) ? p.tasks.length : p.allTasks || 0,
-            activeTasks: Array.isArray(p.tasks)
-              ? p.tasks.filter((task: any) => task.status !== "completed")
-                  .length
-              : p.activeTasks || 0,
-            assignees:
-              p.team_members?.map((member: any) => ({
-                id: member.id.toString(),
-                name: member.name,
-                avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`,
-                role: member.role,
-              })) || [],
-            extraAssigneesCount: Math.max(0, (p.team_members?.length || 0) - 2),
-            status: p.status,
-            progress: normalizeProgress(p.progress),
-            completedTasks: Array.isArray(p.tasks)
-              ? p.tasks.filter((task: any) => task.status === "completed")
-                  .length
-              : p.completedTasks || 0,
-            startDate: formatDateLabel(
-              p.start_date ?? p.startDate ?? p.created_at,
-            ),
-            endDate: formatDateLabel(p.end_date ?? p.endDate ?? p.deadline),
-            tasks: Array.isArray(p.tasks) ? p.tasks : [],
-          }));
+          const mapped = json.data.map((p: any) => {
+            const totalTasks = Array.isArray(p.tasks)
+              ? p.tasks.length
+              : typeof p.total_tasks === "number"
+                ? p.total_tasks
+                : typeof p.totalTasks === "number"
+                  ? p.totalTasks
+                  : p.allTasks || 0;
+            const completedTasks = Array.isArray(p.tasks)
+              ? p.tasks.filter(
+                  (task: any) =>
+                    task.status === "completed" || task.status === "done",
+                ).length
+              : typeof p.completed_tasks === "number"
+                ? p.completed_tasks
+                : typeof p.completedTasks === "number"
+                  ? p.completedTasks
+                  : 0;
+            const activeTasks = Array.isArray(p.tasks)
+              ? p.tasks.filter(
+                  (task: any) =>
+                    task.status !== "completed" && task.status !== "done",
+                ).length
+              : Math.max(0, totalTasks - completedTasks);
+            const computedProgress =
+              totalTasks > 0
+                ? Math.max(
+                    0,
+                    Math.min(100, Math.round((completedTasks / totalTasks) * 100)),
+                  )
+                : (normalizeProgress(p.progress) ?? 0);
+
+            return {
+              id: p.id.toString(),
+              code: p.code || p.project_id || `PROJ-${p.id}`,
+              name: p.name,
+              description: p.description,
+              priority: p.priority,
+              createdAtLabel: new Date(p.created_at).toLocaleDateString(),
+              allTasks: totalTasks,
+              activeTasks: activeTasks,
+              assignees:
+                p.team_members?.map((member: any) => ({
+                  id: member.id.toString(),
+                  name: member.name,
+                  avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`,
+                  role: member.role,
+                })) || [],
+              extraAssigneesCount: Math.max(0, (p.team_members?.length || 0) - 2),
+              status: p.status,
+              progress: computedProgress,
+              completedTasks: completedTasks,
+              startDate: formatDateLabel(
+                p.start_date ?? p.startDate ?? p.created_at,
+              ),
+              endDate: formatDateLabel(p.end_date ?? p.endDate ?? p.deadline),
+              tasks: Array.isArray(p.tasks) ? p.tasks : [],
+            };
+          });
 
           setMyProjects(mapped);
         }

@@ -5,6 +5,7 @@ const {
   updateCalendarTask,
   deleteCalendarTask,
 } = require("./calendar.controller.js");
+const authenticate = require("../../middleware/auth");
 const zodValidate = require("../../middleware/zodValidate");
 const {
   CalendarTaskIdParamSchema,
@@ -14,6 +15,9 @@ const {
 } = require("./calendar.validation");
 
 const router = express.Router();
+
+// All calendar routes require authentication
+router.use(authenticate);
 
 // GET all tasks (optionally filtered by date range)
 router.get(

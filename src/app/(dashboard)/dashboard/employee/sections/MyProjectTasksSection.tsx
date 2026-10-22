@@ -32,6 +32,7 @@ export type Task = {
 
 type Props = {
   project: (ProjectItem & { tasks?: Task[] }) | null;
+  onUpdate?: () => void;
 };
 
 const formatDateTime = (value?: string) => {
@@ -72,7 +73,7 @@ const statusStyles = {
   },
 };
 
-const MyProjectTasksSection = ({ project }: Props) => {
+const MyProjectTasksSection = ({ project, onUpdate }: Props) => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<
     "all" | "pending" | "in-progress" | "completed" | "overdue"
@@ -202,6 +203,7 @@ const MyProjectTasksSection = ({ project }: Props) => {
       showToast.success(
         `Status updated to ${statusStyles[status]?.label || status}`,
       );
+      onUpdate?.();
     } catch (err: any) {
       console.error(err);
       showToast.error(err, "Failed to update task status");
@@ -215,12 +217,16 @@ const MyProjectTasksSection = ({ project }: Props) => {
     }
   };
 
-  const overdueCount = tasks.filter(
-    (t) =>
-      t.deadline &&
-      new Date(t.deadline).getTime() < Date.now() &&
-      t.status !== "completed",
-  ).length;
+  const isTaskOverdue = (t: Task) => {
+    if (!t.deadline) return false;
+    const status = String(t.status || "").toLowerCase();
+    if (status === "completed" || status === "done") return false;
+    const deadline = new Date(t.deadline);
+    deadline.setHours(23, 59, 59, 999);
+    return deadline.getTime() < Date.now();
+  };
+
+  const overdueCount = tasks.filter(isTaskOverdue).length;
   const pendingCount = tasks.filter((t) => t.status === "pending").length;
   const inProgressCount = tasks.filter(
     (t) => t.status === "in-progress" || (t.status as string) === "in_progress",
@@ -373,14 +379,12 @@ const MyProjectTasksSection = ({ project }: Props) => {
                         <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-[#eef7ff] text-[#073933] border border-blue-200/60">
                           {task.task_number || `TSK-${task.id}`}
                         </span>
-                        {task.deadline &&
-                          new Date(task.deadline).getTime() < Date.now() &&
-                          task.status !== "completed" && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                              <AlertTriangle className="w-3 h-3 text-rose-600" />
-                              Overdue
-                            </span>
-                          )}
+                        {isTaskOverdue(task) && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            <AlertTriangle className="w-3 h-3 text-rose-600" />
+                            Overdue
+                          </span>
+                        )}
                       </div>
                       <div
                         className="flex items-center gap-1.5"

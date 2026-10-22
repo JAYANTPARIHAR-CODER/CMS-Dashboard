@@ -36,13 +36,19 @@ exports.updateTask = async (req, res) => {
     const userId = req.user.id;
     const { title, description, deadline, status, assigned_to } = req.body;
 
-    const task = await taskService.updateTask(parseInt(taskId, 10), userId, {
-      title,
-      description,
-      deadline,
-      status,
-      assigned_to: assigned_to ? parseInt(assigned_to, 10) : null,
-    });
+    // Build update payload — only include assigned_to when explicitly sent
+    const updatePayload = { title, description, deadline, status };
+    if (assigned_to !== undefined) {
+      updatePayload.assigned_to = assigned_to
+        ? parseInt(assigned_to, 10)
+        : null;
+    }
+
+    const task = await taskService.updateTask(
+      parseInt(taskId, 10),
+      userId,
+      updatePayload,
+    );
 
     successResponse(res, task, "Task updated successfully");
   } catch (err) {

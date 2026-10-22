@@ -24,15 +24,19 @@ function dayRange(from, to) {
   return { gte, lt };
 }
 
+const MAX_SESSION_DURATION_SECONDS = 8 * 3600; // 8 hours max cap for abandoned sessions
+
 // Merge overlapping [start,end) intervals so concurrent sessions do not
-// inflate totals. Open (active) sessions clamp at `now`.
+// inflate totals. Open (active) sessions clamp at `now` or max 8 hours.
 function mergedActiveSeconds(sessions, now = new Date()) {
   const intervals = [];
   for (const s of sessions) {
     const start = new Date(s.loginTime).getTime();
     if (Number.isNaN(start)) continue;
-    const endRaw = s.logoutTime ? new Date(s.logoutTime).getTime() : now.getTime();
-    const end = Number.isNaN(endRaw) ? now.getTime() : endRaw;
+    const endRaw = s.logoutTime
+      ? new Date(s.logoutTime).getTime()
+      : Math.min(now.getTime(), start + MAX_SESSION_DURATION_SECONDS * 1000);
+    const end = Number.isNaN(endRaw) ? start : endRaw;
     if (end > start) intervals.push([start, end]);
   }
   intervals.sort((a, b) => a[0] - b[0]);
@@ -58,12 +62,19 @@ function mergedActiveSeconds(sessions, now = new Date()) {
 function sessionDurationSeconds(s, now = new Date()) {
   const start = new Date(s.loginTime).getTime();
   if (Number.isNaN(start)) return 0;
-  const end = s.logoutTime ? new Date(s.logoutTime).getTime() : now.getTime();
+  if (s.logoutTime) {
+    const end = new Date(s.logoutTime).getTime();
+    if (Number.isNaN(end) || end <= start) return 0;
+    return Math.floor((end - start) / 1000);
+  }
+  const end = now.getTime();
   if (Number.isNaN(end) || end <= start) return 0;
-  return Math.floor((end - start) / 1000);
+  const elapsed = Math.floor((end - start) / 1000);
+  return Math.min(elapsed, MAX_SESSION_DURATION_SECONDS);
 }
 
-function toSessionRow(s, now = new Date()) {
+function toSessionRow(s, now = new Date(), isOnline = true) {
+  const isReallyActive = !s.logoutTime && Boolean(isOnline);
   return {
     id: s.id,
     userId: s.userId,
@@ -71,7 +82,7 @@ function toSessionRow(s, now = new Date()) {
     employeeEmail: s.users ? s.users.email : null,
     loginTime: s.loginTime,
     logoutTime: s.logoutTime,
-    status: s.logoutTime ? "completed" : "active",
+    status: isReallyActive ? "active" : "completed",
     durationSeconds:
       typeof s.sessionDuration === "number" && s.logoutTime
         ? s.sessionDuration
@@ -82,6 +93,7 @@ function toSessionRow(s, now = new Date()) {
 module.exports = {
   prisma,
   DAY_MS,
+  MAX_SESSION_DURATION_SECONDS,
   parseDay,
   dayRange,
   mergedActiveSeconds,

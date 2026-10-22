@@ -22,6 +22,12 @@ const ProjectsSection = () => {
   const [isProjectListOpen, setIsProjectListOpen] = React.useState(false);
   const { projects, refetch } = useDashboardData("client");
 
+  React.useEffect(() => {
+    if (!selectedProject && projects && projects.length > 0) {
+      setSelectedProject(projects[0]);
+    }
+  }, [projects, selectedProject]);
+
   const sectionLabel = section === "" ? "Details" : "Tasks";
 
   const sections = [

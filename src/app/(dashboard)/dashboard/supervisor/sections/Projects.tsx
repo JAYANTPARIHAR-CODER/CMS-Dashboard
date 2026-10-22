@@ -49,6 +49,11 @@ const Projects = () => {
             project.project_assignments?.map((pa: any) => pa.users) || [],
         }));
         setProjects(transformedProjects || []);
+        setSelectedProject((prev) => {
+          if (!prev) return null;
+          const found = transformedProjects.find((p: any) => p.id === prev.id);
+          return found || prev;
+        });
       }
     } catch (error) {
       console.error("Error fetching projects:", error);

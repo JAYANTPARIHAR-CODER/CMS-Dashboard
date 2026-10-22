@@ -51,12 +51,10 @@ test("sessionDurationSeconds", async (t) => {
     assert.strictEqual(sessionDurationSeconds(s, NOW), 0);
   });
 
-  await t.test("zero-length session returns 0", () => {
-    const s = {
-      loginTime: new Date("2026-10-18T10:00:00.000Z"),
-      logoutTime: new Date("2026-10-18T10:00:00.000Z"),
-    };
-    assert.strictEqual(sessionDurationSeconds(s, NOW), 0);
+  await t.test("open session exceeding 8 hours is capped at 28800 seconds (8h)", () => {
+    // Session opened 224 hours ago
+    const s = { loginTime: new Date("2026-10-09T04:00:00.000Z") };
+    assert.strictEqual(sessionDurationSeconds(s, NOW), 28800);
   });
 });
 
@@ -126,6 +124,12 @@ test("mergedActiveSeconds", async (t) => {
   await t.test("open sessions clamp at now", () => {
     const sessions = [{ loginTime: new Date("2026-10-18T11:30:00.000Z") }];
     assert.strictEqual(mergedActiveSeconds(sessions, NOW), 1800);
+  });
+
+  await t.test("open sessions exceeding 8 hours clamp at 28800 seconds", () => {
+    // Session opened 175 hours ago
+    const sessions = [{ loginTime: new Date("2026-10-11T05:00:00.000Z") }];
+    assert.strictEqual(mergedActiveSeconds(sessions, NOW), 28800);
   });
 
   await t.test("rows with invalid timestamps are skipped", () => {

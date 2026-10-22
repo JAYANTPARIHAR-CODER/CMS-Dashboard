@@ -412,38 +412,53 @@ export default function ProjectDetailsView({
             </div>
           )}
 
-          <div className="mt-4">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-medium text-gray-500">
-                Progress
-              </span>
-              <span className="text-xs font-bold text-[#073933]">
-                {project.progress || 0}%
-              </span>
-            </div>
-            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#073933] transition-all duration-500"
-                style={{ width: `${project.progress || 0}%` }}
-              ></div>
-            </div>
-            {(currentUser?.role === "supervisor" ||
-              currentUser?.role === "hr" ||
-              (project.leader_id &&
-                currentUser?.id &&
-                Number(project.leader_id) === Number(currentUser.id))) && (
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={project.progress || 0}
-                onChange={(e) =>
-                  handleUpdateProgress(parseInt(e.target.value, 10))
-                }
-                className="w-full mt-2 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#073933]"
-              />
-            )}
-          </div>
+          {(() => {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(
+              (t) => t.status === "completed" || t.status === "done",
+            ).length;
+            const calculatedProgress =
+              totalTasks > 0
+                ? Math.max(0, Math.min(100, Math.round((completedTasks / totalTasks) * 100)))
+                : typeof project.progress === "number"
+                  ? Math.max(0, Math.min(100, project.progress))
+                  : 0;
+
+            return (
+              <div className="mt-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium text-gray-500">
+                    Progress
+                  </span>
+                  <span className="text-xs font-bold text-[#073933]">
+                    {calculatedProgress}%
+                  </span>
+                </div>
+                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#073933] transition-all duration-500"
+                    style={{ width: `${calculatedProgress}%` }}
+                  ></div>
+                </div>
+                {(currentUser?.role === "supervisor" ||
+                  currentUser?.role === "hr" ||
+                  (project.leader_id &&
+                    currentUser?.id &&
+                    Number(project.leader_id) === Number(currentUser.id))) && (
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={calculatedProgress}
+                    onChange={(e) =>
+                      handleUpdateProgress(parseInt(e.target.value, 10))
+                    }
+                    className="w-full mt-2 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#073933]"
+                  />
+                )}
+              </div>
+            );
+          })()}
 
           {project.team_members && project.team_members.length > 0 && (
             <>

@@ -26,4 +26,8 @@ router.get(
   ctrl.exportCsv,
 );
 
+// Window close / tab leave session termination
+router.post("/leave", ctrl.leaveSession);
+router.post("/leave-beacon", ctrl.leaveSession);
+
 module.exports = router;

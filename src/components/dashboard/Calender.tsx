@@ -4,7 +4,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api"; // Or use your relative path
 // import ProfileNotifications from '@app/(dashboard)/dashboard/employee/components/ProfileNotifications'
 
@@ -30,7 +30,7 @@ export default function Calendar() {
   const [events, setEvents] = useState<any[]>([]);
 
   // Fetch current user
-  const fetchUser = async () => {
+  const fetchUser = useCallback(async () => {
     try {
       const response = await apiFetch("/auth/me");
       const result = await response.json();
@@ -40,10 +40,10 @@ export default function Calendar() {
     } catch (error) {
       console.error("Failed to fetch user:", error);
     }
-  };
+  }, []);
 
   // 2. Create a function to fetch tasks from the backend
-  const fetchCalendarTasks = async () => {
+  const fetchCalendarTasks = useCallback(async () => {
     try {
       // Calls your new backend route
       const response = await apiFetch("/calendar/tasks");
@@ -71,7 +71,7 @@ export default function Calendar() {
     } catch (error) {
       console.error("Failed to load calendar tasks:", error);
     }
-  };
+  }, []);
 
   // 4. Fetch the events when the component loads
   useEffect(() => {

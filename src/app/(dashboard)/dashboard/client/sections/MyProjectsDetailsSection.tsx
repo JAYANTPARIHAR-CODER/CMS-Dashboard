@@ -86,14 +86,39 @@ const MyProjectsDetailsSection = ({
   // const statusText = formatStatus(details.status)
   // const statusConfig = getStatusColor(statusText)
   // const StatusIcon = statusConfig.icon
+  const totalTasks =
+    Array.isArray(details.tasks)
+      ? details.tasks.length
+      : typeof details.allTasks === "number"
+        ? details.allTasks
+        : typeof details.total_tasks === "number"
+          ? details.total_tasks
+          : 0;
+
+  const completedTasks =
+    Array.isArray(details.tasks)
+      ? details.tasks.filter(
+          (t: any) => t.status === "completed" || t.status === "done",
+        ).length
+      : typeof details.completedTasks === "number"
+        ? details.completedTasks
+        : typeof details.completed_tasks === "number"
+          ? details.completed_tasks
+          : 0;
+
   const progress =
-    typeof details.progress === "number"
-      ? Math.max(0, Math.min(100, details.progress))
-      : typeof details.progress === "string" &&
-          Number.isFinite(Number(details.progress))
-        ? Math.max(0, Math.min(100, Number(details.progress)))
-        : 0;
-  const _completedTasks = details.completedTasks || 0;
+    totalTasks > 0
+      ? Math.max(
+          0,
+          Math.min(100, Math.round((completedTasks / totalTasks) * 100)),
+        )
+      : typeof details.progress === "number"
+        ? Math.max(0, Math.min(100, details.progress))
+        : typeof details.progress === "string" &&
+            Number.isFinite(Number(details.progress))
+          ? Math.max(0, Math.min(100, Number(details.progress)))
+          : 0;
+  const _completedTasks = completedTasks;
   const _assignees = details.assignees || [];
 
   const containerVariants: Variants = {

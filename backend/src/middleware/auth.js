@@ -6,11 +6,15 @@ module.exports = async (req, res, next) => {
   try {
     let token;
 
-    // 🔥 Check cookie first
+    // 🔥 Check headers, cookie, query, or body token
     if (req.headers.authorization?.startsWith("Bearer ")) {
       token = req.headers.authorization.split(" ")[1];
     } else if (req.cookies?.accessToken) {
       token = req.cookies.accessToken;
+    } else if (req.query?.token) {
+      token = req.query.token;
+    } else if (req.body?.token) {
+      token = req.body.token;
     }
 
     if (!token) {

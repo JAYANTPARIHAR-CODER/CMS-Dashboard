@@ -24,10 +24,17 @@ const ProjectsSection = () => {
   const { projects, refetch } = useDashboardData("employee");
 
   React.useEffect(() => {
-    if (!selectedProject && projects && projects.length > 0) {
-      setSelectedProject(projects[0]);
+    if (projects && projects.length > 0) {
+      if (!selectedProject) {
+        setSelectedProject(projects[0]);
+      } else {
+        const found = projects.find((p) => p.id === selectedProject.id);
+        if (found) {
+          setSelectedProject(found);
+        }
+      }
     }
-  }, [projects, selectedProject]);
+  }, [projects]);
 
   const sectionLabel = section === "" ? "Details" : section === "Drag-drop-tasks" ? "Kanban Board" : "Tasks";
 
@@ -170,10 +177,16 @@ const ProjectsSection = () => {
               />
             )}
             {section === "Tasks-list" && (
-              <MyProjectTasksSection project={selectedProject} />
+              <MyProjectTasksSection
+                project={selectedProject}
+                onUpdate={() => refetch()}
+              />
             )}
             {section === "Drag-drop-tasks" && (
-              <TaskDragDrop project={selectedProject} />
+              <TaskDragDrop
+                project={selectedProject}
+                onUpdate={() => refetch()}
+              />
             )}
           </div>
         </div>

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import SkeletonLoading from "@/components/SkelitonLoading";
+import { useSocket } from "@/context/SocketContext";
 import { apiFetch } from "@/lib/api";
 
 interface SessionLog {
@@ -142,8 +143,37 @@ export default function AttendanceDashboard() {
     [getDateRange, selectedEmployeeId, statusFilter, page],
   );
 
+  const { socket } = useSocket();
+
   useEffect(() => {
     fetchData();
+  }, [fetchData]);
+
+  // Real-time synchronization on socket presence / attendance updates
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleRealtimeUpdate = () => {
+      fetchData(true);
+    };
+
+    socket.on("attendance_updated", handleRealtimeUpdate);
+    socket.on("user_online", handleRealtimeUpdate);
+    socket.on("user_offline", handleRealtimeUpdate);
+
+    return () => {
+      socket.off("attendance_updated", handleRealtimeUpdate);
+      socket.off("user_online", handleRealtimeUpdate);
+      socket.off("user_offline", handleRealtimeUpdate);
+    };
+  }, [socket, fetchData]);
+
+  // Periodic background refresh every 30 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      fetchData(true);
+    }, 30000);
+    return () => clearInterval(timer);
   }, [fetchData]);
 
   const handleExportCsv = async () => {
@@ -195,9 +225,9 @@ export default function AttendanceDashboard() {
 
   const filteredEmployees = (summary?.employees || []).filter(
     (emp) =>
-      emp.name.toLowerCase().includes(search.toLowerCase()) ||
-      emp.email.toLowerCase().includes(search.toLowerCase()) ||
-      emp.department.toLowerCase().includes(search.toLowerCase()),
+      (emp.name || "").toLowerCase().includes(search.toLowerCase()) ||
+      (emp.email || "").toLowerCase().includes(search.toLowerCase()) ||
+      (emp.department || "").toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -501,7 +531,7 @@ export default function AttendanceDashboard() {
                         />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-[#073933] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                          {emp.name.substring(0, 2)}
+                          {(emp.name || "U").slice(0, 2)}
                         </div>
                       )}
                       <div className="min-w-0">

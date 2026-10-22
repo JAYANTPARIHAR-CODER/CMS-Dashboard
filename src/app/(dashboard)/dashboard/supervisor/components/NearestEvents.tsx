@@ -49,7 +49,7 @@ export default function NearestEvents({
           </button>
 
           <button
-            onClick={() => setActiveSection("events")}
+            onClick={() => setActiveSection("calender")}
             className="flex items-center gap-1 text-xs font-semibold text-teal-600 transition hover:text-teal-700"
           >
             View all

@@ -2,6 +2,7 @@
 const router = require("express").Router();
 const ctrl = require("./supervisor.controller");
 const authenticate = require("../../middleware/auth");
+const { authorize } = require("../../middleware/rbac");
 const zodValidate = require("../../middleware/zodValidate");
 const {
   AddUserBodySchema,
@@ -10,11 +11,9 @@ const {
   UpdateLeaveStatusBodySchema,
 } = require("./supervisor.validation");
 
-// All supervisor routes require authentication
+// All supervisor routes require authentication + elevated role
 router.use(authenticate);
-
-// For now, allow both supervisor and employee roles to access (supervisor might not be set up yet)
-// Later, this should be: router.use(authorize('supervisor'));
+router.use(authorize("supervisor", "admin", "hr", "super_admin", "superadmin"));
 
 // Employee endpoints
 router.get("/employees", ctrl.getAllEmployees);

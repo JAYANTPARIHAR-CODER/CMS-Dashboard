@@ -171,6 +171,16 @@ export function useDashboardData(userRole: UserRole) {
 
         const todayIso = new Date().toISOString();
 
+        const safeFetch = (url: string) =>
+          apiFetch(url, { method: "GET" }).catch((err) => {
+            console.warn(`Optional endpoint failed: ${url}`, err);
+            return {
+              ok: false,
+              status: 500,
+              json: async () => ({ success: false, data: [] }),
+            } as unknown as Response;
+          });
+
         const [
           projectsRes,
           eventsRes,
@@ -195,17 +205,15 @@ export function useDashboardData(userRole: UserRole) {
                   ok: true,
                   json: async () => ({ success: true, data: [] }),
                 } as unknown as Response),
-                apiFetch("/crm/activities?limit=8", { method: "GET" }),
+                safeFetch("/crm/activities?limit=8"),
               ]
             : [
                 apiFetch(projectsEndpoint, { method: "GET" }),
-                apiFetch("/events/nearest", { method: "GET" }),
-                apiFetch("/auth/users", { method: "GET" }),
+                safeFetch("/events/nearest"),
+                safeFetch("/auth/users"),
                 apiFetch("/auth/me", { method: "GET" }),
-                apiFetch(`/calendar/tasks?startDate=${todayIso}`, {
-                  method: "GET",
-                }),
-                apiFetch("/crm/activities?limit=8", { method: "GET" }),
+                safeFetch(`/calendar/tasks?startDate=${todayIso}`),
+                safeFetch("/crm/activities?limit=8"),
               ],
         );
 
@@ -271,45 +279,70 @@ export function useDashboardData(userRole: UserRole) {
         const projectsData = Array.isArray(projectsResult.data)
           ? projectsResult.data
           : [];
-        const mappedProjects: ProjectItem[] = projectsData.map((p: any) => ({
-          id: String(p.id),
-          code: p.project_id || `PN${String(p.id).padStart(7, "0")}`,
-          name: p.name,
-          createdAtLabel: `Created ${new Date(p.created_at).toLocaleDateString(
-            "en-US",
-            {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            },
-          )}`,
-          priority:
-            ((p.priority?.charAt(0).toUpperCase() +
-              p.priority?.slice(1).toLowerCase()) as any) || "Medium",
-          allTasks: p.tasks ? p.tasks.length : 0,
-          activeTasks: p.tasks
-            ? p.tasks.filter((t: any) => t.status !== "completed").length
-            : 0,
-          assignees:
-            p.team_members?.map((member: any) => ({
-              id: String(member.id),
-              name: member.name,
-              avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`,
-              role: member.role,
-            })) || [],
-          extraAssigneesCount: Math.max(0, (p.team_members?.length || 0) - 2),
-          description: p.description,
-          status: p.status,
-          progress: normalizeProgress(p.progress),
-          completedTasks: p.tasks
-            ? p.tasks.filter((t: any) => t.status === "completed").length
-            : p.completedTasks || 0,
-          startDate: formatDateLabel(
-            p.start_date ?? p.startDate ?? p.created_at,
-          ),
-          endDate: formatDateLabel(p.end_date ?? p.endDate ?? p.deadline),
-          tasks: p.tasks || [], // Include tasks in the project item
-        })) as any;
+        const mappedProjects: ProjectItem[] = projectsData.map((p: any) => {
+          const totalTasks = Array.isArray(p.tasks)
+            ? p.tasks.length
+            : typeof p.total_tasks === "number"
+              ? p.total_tasks
+              : typeof p.totalTasks === "number"
+                ? p.totalTasks
+                : typeof p.allTasks === "number"
+                  ? p.allTasks
+                  : 0;
+
+          const completedTasks = Array.isArray(p.tasks)
+            ? p.tasks.filter((t: any) => t.status === "completed" || t.status === "done").length
+            : typeof p.completed_tasks === "number"
+              ? p.completed_tasks
+              : typeof p.completedTasks === "number"
+                ? p.completedTasks
+                : 0;
+
+          const activeTasks = Array.isArray(p.tasks)
+            ? p.tasks.filter((t: any) => t.status !== "completed" && t.status !== "done").length
+            : Math.max(0, totalTasks - completedTasks);
+
+          const computedProgress =
+            totalTasks > 0
+              ? Math.max(0, Math.min(100, Math.round((completedTasks / totalTasks) * 100)))
+              : (normalizeProgress(p.progress) ?? 0);
+
+          return {
+            id: String(p.id),
+            code: p.project_id || `PN${String(p.id).padStart(7, "0")}`,
+            name: p.name,
+            createdAtLabel: `Created ${new Date(p.created_at).toLocaleDateString(
+              "en-US",
+              {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              },
+            )}`,
+            priority:
+              ((p.priority?.charAt(0).toUpperCase() +
+                p.priority?.slice(1).toLowerCase()) as any) || "Medium",
+            allTasks: totalTasks,
+            activeTasks: activeTasks,
+            assignees:
+              p.team_members?.map((member: any) => ({
+                id: String(member.id),
+                name: member.name,
+                avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`,
+                role: member.role,
+              })) || [],
+            extraAssigneesCount: Math.max(0, (p.team_members?.length || 0) - 2),
+            description: p.description,
+            status: p.status,
+            progress: computedProgress,
+            completedTasks: completedTasks,
+            startDate: formatDateLabel(
+              p.start_date ?? p.startDate ?? p.created_at,
+            ),
+            endDate: formatDateLabel(p.end_date ?? p.endDate ?? p.deadline),
+            tasks: p.tasks || [], // Include tasks in the project item
+          };
+        }) as any;
 
         const mappedEvents = (eventsResult.data || []).map((e: any) => {
           // Calculate duration if both times exist

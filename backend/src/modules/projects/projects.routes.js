@@ -12,6 +12,8 @@ const {
   UpdateProjectBodySchema,
 } = require("./projects.validation");
 
+const { authorize } = require("../../middleware/rbac");
+
 // Specific routes first
 router.get("/user/projects", authenticate, ctrl.getUserProjects);
 router.get("/client/projects", authenticate, ctrl.getClientProjects);
@@ -22,12 +24,14 @@ router.get("/", authenticate, ctrl.getProjects);
 router.post(
   "/",
   authenticate,
+  authorize("supervisor", "admin", "hr", "super_admin", "superadmin"),
   zodValidate({ part: "body", schema: CreateProjectBodySchema }),
   ctrl.createProject,
 );
 router.delete(
   "/:id",
   authenticate,
+  authorize("supervisor", "admin", "hr", "super_admin", "superadmin"),
   zodValidate({ part: "params", schema: ProjectIdParamSchema }),
   ctrl.deleteProject,
 );
@@ -59,6 +63,7 @@ router.put(
 router.put(
   "/:id/leader",
   authenticate,
+  authorize("supervisor", "admin", "hr", "super_admin", "superadmin"),
   zodValidate({ part: "params", schema: ProjectIdParamSchema }),
   zodValidate({ part: "body", schema: AssignProjectLeaderBodySchema }),
   ctrl.assignProjectLeader,
@@ -66,6 +71,7 @@ router.put(
 router.put(
   "/:id",
   authenticate,
+  authorize("supervisor", "admin", "hr", "super_admin", "superadmin"),
   zodValidate({ part: "params", schema: ProjectIdParamSchema }),
   zodValidate({ part: "body", schema: UpdateProjectBodySchema }),
   ctrl.updateProject,
@@ -74,6 +80,7 @@ router.put(
 router.post(
   "/:id/assign",
   authenticate,
+  authorize("supervisor", "admin", "hr", "super_admin", "superadmin"),
   zodValidate({ part: "params", schema: ProjectIdParamSchema }),
   zodValidate({ part: "body", schema: AssignEmployeeBodySchema }),
   ctrl.assignEmployeeToProject,
@@ -81,6 +88,7 @@ router.post(
 router.delete(
   "/:id/assign/:employeeId",
   authenticate,
+  authorize("supervisor", "admin", "hr", "super_admin", "superadmin"),
   zodValidate({ part: "params", schema: ProjectAssignmentParamSchema }),
   ctrl.removeEmployeeFromProject,
 );
