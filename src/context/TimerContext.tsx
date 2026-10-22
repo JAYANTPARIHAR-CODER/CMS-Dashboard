@@ -127,6 +127,12 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
           const existingJson = await existingResponse.json().catch(() => null);
           if (existingJson?.data) {
             sessionData = existingJson.data;
+            // If session exists but was ended (e.g. from previous logout or disconnect),
+            // auto-resume it so the timer turns active (green) and tracks immediately
+            if (sessionData && sessionData.status !== "active") {
+              shouldInitNewSession = true;
+              sessionData = null;
+            }
           } else {
             // 200 OK with null data means no session exists yet for today
             shouldInitNewSession = true;

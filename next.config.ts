@@ -282,6 +282,15 @@ const nextConfig: NextConfig = {
       }))
       : [];
 
+    const socketRewrites = backendUrl
+      ? [
+          {
+            source: "/socket.io/:path*",
+            destination: `${backendUrl}/socket.io/:path*`,
+          },
+        ]
+      : [];
+
     return [
       {
         source: "/terms-accessibility",
@@ -291,6 +300,7 @@ const nextConfig: NextConfig = {
         source: "/privacy-policy",
         destination: "/legal/privacy-policy",
       },
+      ...socketRewrites,
       ...apiRewrites,
     ];
   },

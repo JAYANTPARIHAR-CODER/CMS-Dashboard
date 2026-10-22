@@ -130,11 +130,21 @@ class AttendanceService {
     let activeSessions = 0;
     let completedSessions = 0;
 
+    // Check which users have active running work sessions
+    const activeWorkSessions = await prisma.work_sessions.findMany({
+      where: { status: "active" },
+      select: { userId: true },
+    });
+    const activeWorkUserIds = new Set(activeWorkSessions.map((ws) => ws.userId));
+
     const userMap = new Map();
 
     for (const row of rows) {
       const isOnline = isUserOnline(row.userId);
-      if (row.logoutTime || !isOnline) {
+      const hasActiveWork = activeWorkUserIds.has(row.userId);
+      const isRowActive = !row.logoutTime && (isOnline || hasActiveWork);
+
+      if (!isRowActive) {
         completedSessions++;
       } else {
         activeSessions++;
@@ -157,7 +167,9 @@ class AttendanceService {
       const empSessions = item.sessions;
       const empActiveSeconds = mergedActiveSeconds(empSessions, now);
       const isOnline = isUserOnline(userId);
-      const isActiveNow = isOnline && empSessions.some((s) => !s.logoutTime);
+      const hasActiveWork = activeWorkUserIds.has(userId);
+      const hasOpenLog = empSessions.some((s) => !s.logoutTime);
+      const isActiveNow = isOnline || hasActiveWork || hasOpenLog;
       const latestSession = empSessions[0];
 
       return {

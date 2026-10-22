@@ -45,6 +45,36 @@ exports.loginUser = async ({
     throw { status: 401, message: "Invalid credentials" };
   }
 
+  // Ensure single active session per user: auto-close any prior open login_logs
+  try {
+    const openLogs = await prisma.login_logs.findMany({
+      where: {
+        userId: user.id,
+        logoutTime: null,
+      },
+    });
+
+    const now = new Date();
+    for (const openLog of openLogs) {
+      const elapsed = Math.max(
+        0,
+        Math.floor((now.getTime() - new Date(openLog.loginTime).getTime()) / 1000),
+      );
+      const clampedDuration = Math.min(elapsed, 8 * 3600);
+      await prisma.login_logs.update({
+        where: { id: openLog.id },
+        data: {
+          logoutTime: new Date(
+            new Date(openLog.loginTime).getTime() + clampedDuration * 1000,
+          ),
+          sessionDuration: clampedDuration,
+        },
+      });
+    }
+  } catch (closeErr) {
+    console.error("Error closing previous user sessions:", closeErr.message);
+  }
+
   // Log login
   let log = null;
   try {
