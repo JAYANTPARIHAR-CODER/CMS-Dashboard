@@ -99,6 +99,12 @@ export default function Footer() {
               >
                 <Translate text="Terms & Accessibility" />{" "}
               </Link>
+              <Link
+                href="/services-overview"
+                className="hover:text-primary transition-colors"
+              >
+                <Translate text="Services Overview" />{" "}
+              </Link>
             </div>
 
             <div className="flex items-center gap-4">
