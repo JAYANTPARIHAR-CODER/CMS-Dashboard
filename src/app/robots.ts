@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         // Allow responsible AI search agents to index public pages and canonical AI endpoints
-        userAgent: ["OAI-SearchBot", "GPTBot", "Google-Extended"],
+        userAgent: ["OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"],
         allow: ["/", "/llms.txt", "/llms-full.txt", "/ai/knowledge.json"],
       },
     ],
