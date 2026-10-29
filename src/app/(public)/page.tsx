@@ -123,6 +123,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
     alternates: {
       canonical: "https://obrive.com/",
+      languages: {
+        "en-US": "https://obrive.com",
+        "en-IN": "https://obrive.in",
+        "x-default": "https://obrive.com",
+      },
     },
 
     robots: {
