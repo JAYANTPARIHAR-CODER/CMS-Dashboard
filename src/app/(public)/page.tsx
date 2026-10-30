@@ -149,6 +149,12 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t(
         "Leading immersive technology company in Bangalore delivering AR, VR, MR, 3D visualization and spatial computing solutions for enterprise digital transformation.",
       ),
+      images: [
+        {
+          url: "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",
+          alt: "Obrive AR/VR/MR immersive technology solutions",
+        },
+      ],
       siteName: "Obrive",
       locale: "en_IN",
     },
@@ -159,6 +165,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t(
         "Immersive technology company in Bangalore delivering AR, VR, MR and 3D visualization solutions.",
       ),
+      images: [
+        "https://obrive.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Faugmented_first.f8b128f2.webp&w=1200&q=75",
+      ],
     },
 
     other: {
