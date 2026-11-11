@@ -7,6 +7,31 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// enums for CMS blog status
+enum CmsBlogStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum CmsDestinationStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  ARCHIVED
+}
+
+enum CmsPublishEventType {
+  QUEUED
+  PUBLISH_STARTED
+  PUBLISH_SUCCEEDED
+  PUBLISH_FAILED
+  RETRY_SCHEDULED
+  PUBLISH_CANCELLED
+}
+
 model events {
   id              Int       @id @default(autoincrement())
   title           String    @db.VarChar(255)
@@ -86,21 +111,21 @@ model sticky_notes {
 }
 
 model tasks {
-  id            Int       @id @default(autoincrement())
-  project_id    Int?
-  task_number   String    @db.VarChar(20)
-  title         String    @db.VarChar(255)
-  description   String?
-  deadline      DateTime? @db.Date
-  status        String?   @default("pending") @db.VarChar(20)
-  assigned_to   Int?
-  created_by    Int?
-  location      String?   @db.VarChar(255)
-  created_at    DateTime? @default(now()) @db.Timestamp(6)
-  updated_at    DateTime? @default(now()) @db.Timestamp(6)
-  assigned_user users?    @relation("TaskAssignedTo", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  creator       users?    @relation("TaskCreatedBy", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projects      projects? @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id             Int              @id @default(autoincrement())
+  project_id     Int?
+  task_number    String           @db.VarChar(20)
+  title          String           @db.VarChar(255)
+  description    String?
+  deadline       DateTime?        @db.Date
+  status         String?          @default("pending") @db.VarChar(20)
+  assigned_to    Int?
+  created_by     Int?
+  location       String?          @db.VarChar(255)
+  created_at     DateTime?        @default(now()) @db.Timestamp(6)
+  updated_at     DateTime?        @default(now()) @db.Timestamp(6)
+  assigned_user  users?           @relation("TaskAssignedTo", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator        users?           @relation("TaskCreatedBy", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects       projects?        @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   crm_activities crm_activities[]
 
   @@index([project_id], map: "idx_tasks_project_id")
@@ -165,9 +190,21 @@ model users {
   room_invites          room_invites[]          @relation("RoomInviteUser")
 
   // CRM relations
-  crm_companies_owned   crm_companies[]
-  crm_deals_owned       crm_deals[]
-  crm_activities        crm_activities[]
+  crm_companies_owned crm_companies[]
+  crm_deals_owned     crm_deals[]
+  crm_activities      crm_activities[]
+
+  // CMS relations
+  cmsAdminRecord     CmsAdmin?    @relation("CmsAdminUser")
+  cmsAdminGrants     CmsAdmin[]   @relation("CmsAdminAssigner")
+  cmsSettingsUpdated CmsSetting[] @relation("CmsSettingUpdater")
+
+  cmsBlogsAuthored CmsBlog[] @relation("CmsBlogAuthor")
+  cmsBlogsCreated  CmsBlog[] @relation("CmsBlogCreator")
+  cmsBlogsUpdated  CmsBlog[] @relation("CmsBlogUpdater")
+
+  cmsMediaUploaded  CmsMediaAsset[] @relation("CmsMediaUploader")
+  cmsPublishActions CmsPublishLog[] @relation("CmsPublishActor")
 }
 
 model leaves {
@@ -940,88 +977,321 @@ model obrive_statistics {
 // =====================================================
 
 model crm_companies {
-  id           Int            @id @default(autoincrement())
-  name         String         @db.VarChar(255)
-  domain       String?        @db.VarChar(255)
-  industry     String?        @db.VarChar(100)
-  address      String?        @db.Text
-  phone        String?        @db.VarChar(50)
-  website      String?        @db.VarChar(255)
-  owner_id     Int?
-  created_at   DateTime       @default(now()) @db.Timestamp(6)
-  updated_at   DateTime       @updatedAt @db.Timestamp(6)
-  owner        users?         @relation(fields: [owner_id], references: [id], onDelete: SetNull)
-  contacts     crm_contacts[]
-  deals        crm_deals[]
-  projects     projects[]
+  id         Int            @id @default(autoincrement())
+  name       String         @db.VarChar(255)
+  domain     String?        @db.VarChar(255)
+  industry   String?        @db.VarChar(100)
+  address    String?        @db.Text
+  phone      String?        @db.VarChar(50)
+  website    String?        @db.VarChar(255)
+  owner_id   Int?
+  created_at DateTime       @default(now()) @db.Timestamp(6)
+  updated_at DateTime       @updatedAt @db.Timestamp(6)
+  owner      users?         @relation(fields: [owner_id], references: [id], onDelete: SetNull)
+  contacts   crm_contacts[]
+  deals      crm_deals[]
+  projects   projects[]
 
   @@map("crm_companies")
 }
 
 model crm_contacts {
-  id           Int            @id @default(autoincrement())
-  company_id   Int?
-  name         String         @db.VarChar(100)
-  email        String         @db.VarChar(255)
-  phone        String?        @db.VarChar(50)
-  job_title    String?        @db.VarChar(100)
-  avatar_url   String?        @db.Text
-  created_at   DateTime       @default(now()) @db.Timestamp(6)
-  updated_at   DateTime       @updatedAt @db.Timestamp(6)
-  company      crm_companies? @relation(fields: [company_id], references: [id], onDelete: SetNull)
-  deals        crm_deals[]
-  activities   crm_activities[]
+  id         Int              @id @default(autoincrement())
+  company_id Int?
+  name       String           @db.VarChar(100)
+  email      String           @db.VarChar(255)
+  phone      String?          @db.VarChar(50)
+  job_title  String?          @db.VarChar(100)
+  avatar_url String?          @db.Text
+  created_at DateTime         @default(now()) @db.Timestamp(6)
+  updated_at DateTime         @updatedAt @db.Timestamp(6)
+  company    crm_companies?   @relation(fields: [company_id], references: [id], onDelete: SetNull)
+  deals      crm_deals[]
+  activities crm_activities[]
 
   @@map("crm_contacts")
 }
 
 model crm_pipeline_stages {
-  id          Int         @id @default(autoincrement())
-  name        String      @db.VarChar(50) // Lead, Qualified, Proposal, Negotiation, Won, Lost
-  position    Int         @default(0)
-  color       String?     @default("#073933") @db.VarChar(20)
-  deals       crm_deals[]
+  id       Int         @id @default(autoincrement())
+  name     String      @db.VarChar(50) // Lead, Qualified, Proposal, Negotiation, Won, Lost
+  position Int         @default(0)
+  color    String?     @default("#073933") @db.VarChar(20)
+  deals    crm_deals[]
 
   @@map("crm_pipeline_stages")
 }
 
 model crm_deals {
-  id           Int                 @id @default(autoincrement())
-  title        String              @db.VarChar(255)
-  value        Decimal             @default(0.00) @db.Decimal(12, 2)
-  currency     String              @default("USD") @db.VarChar(10)
-  stage_id     Int
-  company_id   Int?
-  contact_id   Int?
-  owner_id     Int?
-  close_date   DateTime?           @db.Date
-  created_at   DateTime            @default(now()) @db.Timestamp(6)
-  updated_at   DateTime            @updatedAt @db.Timestamp(6)
-  stage        crm_pipeline_stages @relation(fields: [stage_id], references: [id], onDelete: Cascade)
-  company      crm_companies?      @relation(fields: [company_id], references: [id], onDelete: SetNull)
-  contact      crm_contacts?       @relation(fields: [contact_id], references: [id], onDelete: SetNull)
-  owner        users?              @relation(fields: [owner_id], references: [id], onDelete: SetNull)
-  activities   crm_activities[]
+  id         Int                 @id @default(autoincrement())
+  title      String              @db.VarChar(255)
+  value      Decimal             @default(0.00) @db.Decimal(12, 2)
+  currency   String              @default("USD") @db.VarChar(10)
+  stage_id   Int
+  company_id Int?
+  contact_id Int?
+  owner_id   Int?
+  close_date DateTime?           @db.Date
+  created_at DateTime            @default(now()) @db.Timestamp(6)
+  updated_at DateTime            @updatedAt @db.Timestamp(6)
+  stage      crm_pipeline_stages @relation(fields: [stage_id], references: [id], onDelete: Cascade)
+  company    crm_companies?      @relation(fields: [company_id], references: [id], onDelete: SetNull)
+  contact    crm_contacts?       @relation(fields: [contact_id], references: [id], onDelete: SetNull)
+  owner      users?              @relation(fields: [owner_id], references: [id], onDelete: SetNull)
+  activities crm_activities[]
 
   @@map("crm_deals")
 }
 
 model crm_activities {
-  id          Int           @id @default(autoincrement())
-  user_id     Int
-  type        String        @db.VarChar(30) // note, status_change, task_update, meeting, email
-  content     String        @db.Text
-  deal_id     Int?
-  contact_id  Int?
-  task_id     Int?
-  project_id  Int?
-  created_at  DateTime      @default(now()) @db.Timestamp(6)
-  user        users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  deal        crm_deals?    @relation(fields: [deal_id], references: [id], onDelete: Cascade)
-  contact     crm_contacts? @relation(fields: [contact_id], references: [id], onDelete: Cascade)
-  task        tasks?        @relation(fields: [task_id], references: [id], onDelete: Cascade)
-  project     projects?     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  id         Int           @id @default(autoincrement())
+  user_id    Int
+  type       String        @db.VarChar(30) // note, status_change, task_update, meeting, email
+  content    String        @db.Text
+  deal_id    Int?
+  contact_id Int?
+  task_id    Int?
+  project_id Int?
+  created_at DateTime      @default(now()) @db.Timestamp(6)
+  user       users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  deal       crm_deals?    @relation(fields: [deal_id], references: [id], onDelete: Cascade)
+  contact    crm_contacts? @relation(fields: [contact_id], references: [id], onDelete: Cascade)
+  task       tasks?        @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  project    projects?     @relation(fields: [project_id], references: [id], onDelete: Cascade)
 
   @@map("crm_activities")
 }
 
+// =====================================================
+// OBRIVE CMS 
+// =====================================================
+
+model CmsAdmin {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     Int       @unique
+  isActive   Boolean   @default(true)
+  assignedBy Int
+  assignedAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  user     users @relation("CmsAdminUser", fields: [userId], references: [id], onDelete: Restrict)
+  assigner users @relation("CmsAdminAssigner", fields: [assignedBy], references: [id], onDelete: Restrict)
+
+  @@index([isActive])
+  @@map("cms_admins")
+}
+
+model CmsSetting {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @db.VarChar(100)
+  value     Json
+  updatedBy Int?
+  updatedAt DateTime @updatedAt
+
+  updater users? @relation("CmsSettingUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@map("cms_settings")
+}
+
+//website management
+model CmsWebsite {
+  id       String @id @default(uuid()) @db.Uuid
+  name     String @db.VarChar(150)
+  domain   String @unique @db.VarChar(255)
+  baseUrl  String @db.Text
+  platform String @default("NEXTJS") @db.VarChar(50)
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  destinations CmsBlogDestination[]
+
+  @@index([isActive])
+  @@map("cms_websites")
+}
+
+model CmsBlog {
+  id String @id @default(uuid()) @db.Uuid
+
+  title   String  @db.VarChar(300)
+  excerpt String? @db.Text
+
+  // Tiptap structured JSON document
+  content Json
+
+  status CmsBlogStatus @default(DRAFT)
+
+  categoryId String? @db.Uuid
+  authorId   Int
+  createdBy  Int
+  updatedBy  Int?
+
+  featuredImageId String? @db.Uuid
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  category CmsCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  author users @relation("CmsBlogAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  creator users @relation("CmsBlogCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  updater users? @relation("CmsBlogUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  featuredImage CmsMediaAsset? @relation("CmsFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+
+  destinations CmsBlogDestination[]
+  tags         CmsBlogTag[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([createdAt])
+  @@map("cms_blogs")
+}
+
+// website-specific blog destinations
+model CmsBlogDestination {
+  id String @id @default(uuid()) @db.Uuid
+
+  blogId    String @db.Uuid
+  websiteId String @db.Uuid
+
+  // Optional website-specific content overrides
+  titleOverride   String? @db.VarChar(300)
+  excerptOverride String? @db.Text
+  contentOverride Json?
+
+  // Website-specific URL and SEO
+  slug           String  @db.VarChar(300)
+  seoTitle       String? @db.VarChar(300)
+  seoDescription String? @db.Text
+  canonicalUrl   String? @db.Text
+
+  // Publishing information
+  status       CmsDestinationStatus @default(DRAFT)
+  scheduledAt  DateTime?
+  publishedAt  DateTime?
+  publishedUrl String?
+
+  lastError  String? @db.Text
+  retryCount Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  blog CmsBlog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  website CmsWebsite @relation(fields: [websiteId], references: [id], onDelete: Restrict)
+
+  publishLogs CmsPublishLog[]
+
+  @@unique([blogId, websiteId])
+  @@unique([websiteId, slug])
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([websiteId, status])
+  @@map("cms_blog_destinations")
+}
+
+model CmsCategory {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique @db.VarChar(100)
+  slug        String  @unique @db.VarChar(120)
+  description String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  blogs CmsBlog[]
+
+  @@map("cms_categories")
+}
+
+model CmsTag {
+  id   String @id @default(uuid()) @db.Uuid
+  name String @unique @db.VarChar(100)
+  slug String @unique @db.VarChar(120)
+
+  createdAt DateTime @default(now())
+
+  blogs CmsBlogTag[]
+
+  @@map("cms_tags")
+}
+
+//Blog Tag Mapping
+model CmsBlogTag {
+  blogId String @db.Uuid
+  tagId  String @db.Uuid
+
+  blog CmsBlog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  tag CmsTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([blogId, tagId])
+  @@index([tagId])
+  @@map("cms_blog_tags")
+}
+
+//media asset
+model CmsMediaAsset {
+  id String @id @default(uuid()) @db.Uuid
+
+  fileName     String  @db.VarChar(255)
+  originalName String? @db.VarChar(255)
+
+  url        String  @db.Text
+  storageKey String? @db.Text
+  provider   String  @default("CLOUDINARY") @db.VarChar(50)
+
+  mimeType  String  @db.VarChar(100)
+  sizeBytes BigInt?
+
+  altText String? @db.Text
+  width   Int?
+  height  Int?
+
+  uploadedBy Int
+  createdAt  DateTime @default(now())
+
+  uploader users @relation("CmsMediaUploader", fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  featuredInBlogs CmsBlog[] @relation("CmsFeaturedImage")
+
+  @@index([uploadedBy])
+  @@index([createdAt])
+  @@map("cms_media_assets")
+}
+
+//publishing logs
+model CmsPublishLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  destinationId String @db.Uuid
+
+  eventType     CmsPublishEventType
+  attemptNumber Int                 @default(1)
+
+  message      String? @db.Text
+  errorDetails String? @db.Text
+  publishedUrl String? @db.Text
+
+  // Optional pg-boss job identifier
+  jobId String? @db.VarChar(255)
+
+  triggeredBy Int?
+  createdAt   DateTime @default(now())
+
+  destination CmsBlogDestination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+
+  actor users? @relation("CmsPublishActor", fields: [triggeredBy], references: [id], onDelete: SetNull)
+
+  @@index([destinationId, createdAt])
+  @@index([eventType])
+  @@index([jobId])
+  @@map("cms_publish_logs")
+}

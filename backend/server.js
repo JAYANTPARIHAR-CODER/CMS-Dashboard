@@ -183,6 +183,9 @@ app.use(
 );
 app.use("/api/public/research", require("./src/routes/publicResearch"));
 
+// CMS ROUTES ──────────────────────────────────────────────────
+app.use("/api/cms", require("./src/modules/cms/routes"));
+
 // ── Error handler ─────────────────────────────────────────────
 app.use(require("./src/middleware/errorHandler"));
 
