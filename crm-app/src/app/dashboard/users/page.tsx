@@ -1,0 +1,249 @@
+import { 
+  UserPlus, Search, ChevronDown, Globe, Edit, MoreHorizontal, 
+  Send, Shield, FileEdit, PenTool, Check, ArrowUpRight 
+} from "lucide-react";
+
+export default function TeamRolesPage() {
+  const members = [
+    {
+      id: 1,
+      name: "Alex Morgan (you)",
+      email: "alex.morgan@obrive.example",
+      initials: "AM",
+      role: "Administrator",
+      access: "All 5 websites",
+      accessSub: "Workspace-wide access",
+      status: "Active",
+      lastActive: "Now",
+    },
+    {
+      id: 2,
+      name: "Maya Chen",
+      email: "maya.chen@obrive.example",
+      initials: "MC",
+      role: "Editor",
+      access: "Obrive.com · Obrive.in",
+      accessSub: "OBPARK.in · JEF Techno",
+      status: "Active",
+      lastActive: "Today, 09:40",
+    },
+    {
+      id: 3,
+      name: "Ravi Patel",
+      email: "ravi.patel@obrive.example",
+      initials: "RP",
+      role: "Author",
+      access: "JEF Techno · JEF UAE",
+      accessSub: "Assigned websites only",
+      status: "Active",
+      lastActive: "Today, 08:50",
+    },
+    {
+      id: 4,
+      name: "Leena Shah",
+      email: "leena.shah@obrive.example",
+      initials: "LS",
+      role: "Author",
+      access: "Obrive.com · Obrive.in",
+      accessSub: "Assigned websites only",
+      status: "Active",
+      lastActive: "Yesterday",
+    },
+    {
+      id: 5,
+      name: "Sam Taylor",
+      email: "sam.taylor@obrive.example",
+      initials: "ST",
+      role: "Editor",
+      access: "All 5 websites",
+      accessSub: "Media & editorial operations",
+      status: "Active",
+      lastActive: "Today, 09:15",
+    },
+    {
+      id: 6,
+      name: "Jordan Lee",
+      email: "jordan.lee@obrive.example",
+      initials: "JL",
+      role: "Author",
+      access: "OBPARK.in",
+      accessSub: "Invitation expires Nov 09",
+      status: "Invited",
+      lastActive: "Not yet joined",
+    },
+  ];
+
+  return (
+    <>
+      {/* Page Header */}
+      <div className="page-header">
+        <div>
+          <h1>Team & Roles</h1>
+          <p>The right people, with the right access, across every website.</p>
+        </div>
+        <div className="welcome-actions">
+          <button className="btn btn-mint">
+            <UserPlus size={16} /> Invite member
+          </button>
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="team-toolbar">
+        <div className="team-search">
+          <Search size={16} />
+          <input type="text" placeholder="Search team members..." />
+        </div>
+        
+        <div className="team-select">
+          All roles <ChevronDown size={14} />
+        </div>
+        
+        <div className="team-select">
+          <Globe size={14} /> All websites <ChevronDown size={14} />
+        </div>
+        
+        <div className="team-select">
+          All statuses <ChevronDown size={14} />
+        </div>
+
+        <div className="team-summary">
+          5 active · 1 invitation pending
+        </div>
+      </div>
+
+      {/* Main Table */}
+      <div className="panel" style={{ padding: 0 }}>
+        <table className="team-table">
+          <thead>
+            <tr>
+              <th>MEMBER</th>
+              <th>ROLE</th>
+              <th>WEBSITE ACCESS</th>
+              <th>STATUS</th>
+              <th>LAST ACTIVE</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((member) => (
+              <tr key={member.id}>
+                <td>
+                  <div className="member-cell">
+                    <div className="member-avatar">{member.initials}</div>
+                    <div className="member-info">
+                      <h4>{member.name}</h4>
+                      <p>{member.email}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span className="role-text">{member.role}</span>
+                </td>
+                <td>
+                  <div className="access-text">{member.access}</div>
+                  <div className="access-sub">{member.accessSub}</div>
+                </td>
+                <td>
+                  <span className={`status-badge ${member.status.toLowerCase()}`}>
+                    {member.status}
+                  </span>
+                </td>
+                <td>
+                  <span className="active-time">{member.lastActive}</span>
+                </td>
+                <td>
+                  <div className="team-actions">
+                    {member.status === "Invited" ? (
+                      <Send size={16} />
+                    ) : (
+                      <Edit size={16} />
+                    )}
+                    <MoreHorizontal size={16} />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Table Footer */}
+        <div className="team-table-footer">
+          <span>Demo identities · All contact addresses use the reserved .example domain.</span>
+          <a href="#">Manage pending invitations ↗</a>
+        </div>
+      </div>
+
+      {/* Role Cards Grid */}
+      <div className="roles-grid">
+        {/* Administrator */}
+        <div className="role-card">
+          <div className="role-card-header">
+            <div className="role-card-title">
+              <Shield size={20} /> Administrator
+            </div>
+            <span className="role-card-count">1 member</span>
+          </div>
+          <p className="role-card-desc">
+            Manage the workspace, all websites, integrations and team access.
+          </p>
+          <div className="role-features">
+            <div className="role-feature-item">
+              <Check size={14} /> Full editorial & publishing access
+            </div>
+            <div className="role-feature-item">
+              <Check size={14} /> Manage roles and security settings
+            </div>
+          </div>
+        </div>
+
+        {/* Editor */}
+        <div className="role-card">
+          <div className="role-card-header">
+            <div className="role-card-title">
+              <FileEdit size={20} /> Editor
+            </div>
+            <span className="role-card-count">2 members</span>
+          </div>
+          <p className="role-card-desc">
+            Coordinate the editorial workflow within assigned websites.
+          </p>
+          <div className="role-features">
+            <div className="role-feature-item">
+              <Check size={14} /> Review, approve, schedule & publish
+            </div>
+            <div className="role-feature-item">
+              <Check size={14} /> Manage media and website taxonomy
+            </div>
+          </div>
+        </div>
+
+        {/* Author */}
+        <div className="role-card">
+          <div className="role-card-header">
+            <div className="role-card-title">
+              <PenTool size={20} /> Author
+            </div>
+            <span className="role-card-count">2 active · 1 invited</span>
+          </div>
+          <p className="role-card-desc">
+            Create and refine articles for their assigned websites.
+          </p>
+          <div className="role-features">
+            <div className="role-feature-item">
+              <Check size={14} /> Create & edit their own drafts
+            </div>
+            <div className="role-feature-item">
+              <Check size={14} /> Submit for review · Cannot publish
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Note */}
+      <div className="footer-note">
+        Website access limits which destinations a member can manage. Only administrators can grant workspace-wide access.
+      </div>
+    </>
+  );
+}
