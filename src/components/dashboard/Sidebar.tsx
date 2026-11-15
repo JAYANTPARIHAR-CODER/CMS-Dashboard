@@ -1,5 +1,5 @@
 "use client";
-import { LogOut, MessageCircle, X } from "lucide-react";
+import { LogOut, MessageCircle, X, Monitor } from "lucide-react"; // Added Monitor icon
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import supportImg from "@/assets/images/sidebar/support.png";
@@ -69,6 +69,7 @@ export default function Sidebar({
         />
       ) : null}
 
+      {/* MOBILE VIEW */}
       <div
         className={`${mobileOpen ? "translate-x-0 rtl:translate-x-0" : "-translate-x-full rtl:translate-x-full"} fixed inset-y-2 start-2 z-50 w-[min(18rem,calc(100vw-1rem))] transition-transform duration-300 md:hidden`}
       >
@@ -120,7 +121,7 @@ export default function Sidebar({
             </nav>
 
             {canSeeConferences && (
-              <div className="px-4 mb-2">
+              <div className="px-4 mb-2 flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -130,6 +131,19 @@ export default function Sidebar({
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-emerald-700 bg-emerald-50 font-bold transition-all duration-200 hover:bg-emerald-100"
                 >
                   <span className="text-sm">OBLINK AI</span>
+                </button>
+
+                {/* NEW MOBILE CMS BUTTON */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.location.href = "http://localhost:3001/dashboard";
+                    onMobileClose?.();
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db]"
+                >
+                  <Monitor className="h-5 w-5 shrink-0" />
+                  <span className="text-sm">Obrive CMS</span>
                 </button>
               </div>
             )}
@@ -163,6 +177,7 @@ export default function Sidebar({
         </div>
       </div>
 
+      {/* DESKTOP VIEW */}
       <div
         className={`${isCollapsed ? "w-20" : "w-64"} hidden h-full bg-white border-e border-gray-200 md:flex md:flex-col transition-all duration-300 rounded-lg shadow-sm`}
       >
@@ -269,6 +284,18 @@ export default function Sidebar({
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-emerald-700 bg-emerald-50 font-bold transition-all duration-200 hover:bg-emerald-100 cursor-pointer"
             >
               <span className="text-sm">OBLINK AI Dashboard</span>
+            </button>
+
+            {/* NEW DESKTOP CMS BUTTON */}
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = "http://localhost:3001/dashboard";
+              }}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db] cursor-pointer"
+            >
+              <Monitor className="h-5 w-5 shrink-0" />
+              <span className="text-sm">Obrive CMS Dashboard</span>
             </button>
           </div>
         )}

@@ -1,0 +1,18 @@
+﻿base
+components
+utilities
+
+/* Obrive Color System */
+:root {
+  --color-primary-dark: #073F37;
+  --color-primary: #0B5148;
+  --color-accent: #8CEBD7;
+  --color-background: #F3F8F7;
+  --color-white: #FFFFFF;
+  --color-main-text: #173B36;
+  --color-secondary-text: #81938D;
+  --color-border: #E0EAE6;
+  --color-light-mint: #E8F7F2;
+}
+
+/* Base styles */
