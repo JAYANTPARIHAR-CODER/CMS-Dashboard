@@ -132,12 +132,12 @@ export default function Sidebar({
                   <span className="text-sm">OBLINK AI</span>
                 </button>
 
-                {/* NEW MOBILE CMS BUTTON */}
+                {/* MOBILE CMS BUTTON */}
                 <button
                   type="button"
                   onClick={() => {
-                    // FIXED: Changed port to 3000
-                    window.location.href = "http://localhost:3000/dashboard"; 
+                    // Updated to point to Port 3001 (CMS)
+                    window.location.href = "http://localhost:3001/dashboard"; 
                     onMobileClose?.();
                   }}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db]"
@@ -286,12 +286,12 @@ export default function Sidebar({
               <span className="text-sm">OBLINK AI Dashboard</span>
             </button>
 
-            {/* NEW DESKTOP CMS BUTTON */}
+            {/* DESKTOP CMS BUTTON */}
             <button
               type="button"
               onClick={() => {
-                // FIXED: Changed port to 3000
-                window.location.href = "http://localhost:3000/dashboard";
+                // Updated to point to Port 3001 (CMS)
+                window.location.href = "http://localhost:3001/dashboard";
               }}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db] cursor-pointer"
             >
