@@ -1,4 +1,4 @@
-{
+	{
   "compilerOptions": {
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -38,5 +38,8 @@
     "global.d.ts",
     "backend/src/modules/AUDIO_ROOM/livekit/token/create-token.js"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules",
+"crm-app",
+  "backend"
+]
 }
