@@ -1,5 +1,5 @@
 "use client";
-import { LogOut, MessageCircle, X, Monitor } from "lucide-react"; // Added Monitor icon
+import { LogOut, MessageCircle, X, Monitor } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import supportImg from "@/assets/images/sidebar/support.png";
@@ -54,7 +54,6 @@ export default function Sidebar({
   };
 
   const sendTo = () => {
-    // router.push('/audio-room/configuration')
     window.open("/audio-room/configuration", "_blank");
   };
 
@@ -137,7 +136,8 @@ export default function Sidebar({
                 <button
                   type="button"
                   onClick={() => {
-                    window.location.href = "http://localhost:3001/dashboard";
+                    // FIXED: Changed port to 3000
+                    window.location.href = "http://localhost:3000/dashboard"; 
                     onMobileClose?.();
                   }}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db]"
@@ -290,7 +290,8 @@ export default function Sidebar({
             <button
               type="button"
               onClick={() => {
-                window.location.href = "http://localhost:3001/dashboard";
+                // FIXED: Changed port to 3000
+                window.location.href = "http://localhost:3000/dashboard";
               }}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db] cursor-pointer"
             >
