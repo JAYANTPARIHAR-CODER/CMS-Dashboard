@@ -18,7 +18,11 @@ router.get("/me", (req, res) => {
     },
   });
 });
+
 //CMS Admin management routes
 router.use("/admins", require("./admin.routes"));
+router.use("/blogs", require("./blog.routes"));
+router.use("/media", require("./media.routes"));
+router.use("/destinations", require("./destination.routes"));
 
 module.exports = router;

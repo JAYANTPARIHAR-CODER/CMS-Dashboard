@@ -1116,6 +1116,7 @@ model CmsBlog {
   id String @id @default(uuid()) @db.Uuid
 
   title   String  @db.VarChar(300)
+  slug    String  @unique @db.VarChar(300)
   excerpt String? @db.Text
 
   // Tiptap structured JSON document
