@@ -1,116 +1,96 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Download, Plus, Search, Globe, ChevronDown, SlidersHorizontal,
   Edit, Eye, MoreHorizontal, ChevronLeft, ChevronRight
 } from "lucide-react";
 
+// Define the type for our articles based on the UI structure
+interface Article {
+  id: string | number;
+  title: string;
+  category: string;
+  websites: string;
+  webStatus: string;
+  status: string;
+  statusDesc: string;
+  statusClass: string;
+  author: string;
+  date: string;
+  time: string;
+  selected?: boolean;
+}
+
 export default function AllBlogsPage() {
-  const articles = [
-    {
-      id: 1,
-      title: "Designing Immersive Experiences That Matter",
-      category: "Mixed Reality",
-      websites: "Obrive.com +1",
-      webStatus: "Not live · 2 destinations",
-      status: "Draft",
-      statusDesc: "Editorial draft",
-      statusClass: "status-draft",
-      author: "Alex Morgan",
-      date: "Nov 02",
-      time: "09:36 UTC",
-      selected: true,
-    },
-    {
-      id: 2,
-      title: "How AR-Powered Car Parking Systems are Solving Urban Mobility.",
-      category: "Augmented Reality",
-      websites: "Obrive.com +1",
-      webStatus: "Queued · 2 destinations",
-      status: "Scheduled",
-      statusDesc: "Editorial approved",
-      statusClass: "status-scheduled",
-      author: "Maya Chen",
-      date: "Nov 02",
-      time: "08:30 UTC",
-    },
-    {
-      id: 3,
-      title: "Augmented Reality vs. Virtual Reality vs. Mixed Reality: Key Differences.",
-      category: "Extended Reality",
-      websites: "Obrive.com +1",
-      webStatus: "Live on both sites",
-      status: "Published",
-      statusDesc: "Editorial approved",
-      statusClass: "status-published",
-      author: "Alex Morgan",
-      date: "Nov 01",
-      time: "09:00 UTC",
-    },
-    {
-      id: 4,
-      title: "How Spatial Computing is Redefining Business Operation.",
-      category: "Spatial Computing",
-      websites: "Obrive.com +1",
-      webStatus: "Live on both sites",
-      status: "Published",
-      statusDesc: "Editorial approved",
-      statusClass: "status-published",
-      author: "Maya Chen",
-      date: "Oct 29",
-      time: "10:00 UTC",
-    },
-    {
-      id: 5,
-      title: "The Next Chapter of Enterprise XR",
-      category: "Industry Insights",
-      websites: "JEF Techno +1",
-      webStatus: "Not live · 2 destinations",
-      status: "Draft",
-      statusDesc: "Editorial draft",
-      statusClass: "status-draft",
-      author: "Alex Morgan",
-      date: "Oct 28",
-      time: "15:20 UTC",
-    },
-    {
-      id: 6,
-      title: "Beyond the Screen: A New Era of Spatial Design",
-      category: "Spatial Computing",
-      websites: "Obrive.com +1",
-      webStatus: "Queued · 2 destinations",
-      status: "Scheduled",
-      statusDesc: "Editorial approved",
-      statusClass: "status-scheduled",
-      author: "Alex Morgan",
-      date: "Nov 02",
-      time: "08:30 UTC",
-    },
-    {
-      id: 7,
-      title: "Building Better Training with Virtual Reality",
-      category: "Virtual Reality",
-      websites: "Obrive.in +1",
-      webStatus: "Queued · 2 destinations",
-      status: "Scheduled",
-      statusDesc: "Editorial approved",
-      statusClass: "status-scheduled",
-      author: "Maya Chen",
-      date: "Nov 02",
-      time: "08:30 UTC",
-    },
-    {
-      id: 8,
-      title: "The Intelligent Factory: Connecting People and Machines",
-      category: "Industry Insights",
-      websites: "JEF Techno +1",
-      webStatus: "Live on both sites",
-      status: "Published",
-      statusDesc: "Editorial approved",
-      statusClass: "status-published",
-      author: "Ravi Patel",
-      date: "Oct 26",
-      time: "10:00 UTC",
-    }
-  ];
+  const router = useRouter();
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch data from backend when the page loads
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        // Replace this URL if your backend route is different
+        const res = await fetch("http://localhost:5000/api/cms/blogs", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include", // Crucial for sending session cookies
+        });
+
+        if (!res.ok) throw new Error("Failed to fetch blogs");
+        
+        const data = await res.json();
+        
+        // If the backend returns { blogs: [...] }, we map it. 
+        // You may need to adjust the mapping below to match your database schema exactly.
+        const mappedArticles = (data.blogs || data).map((blog: any) => ({
+          id: blog.id,
+          title: blog.title,
+          category: blog.category || "Uncategorized",
+          websites: blog.websites ? `${blog.websites[0]} +${blog.websites.length - 1}` : "No website",
+          webStatus: blog.status === "published" ? "Live on both sites" : "Not live · 2 destinations",
+          status: blog.status === "published" ? "Published" : blog.status === "scheduled" ? "Scheduled" : "Draft",
+          statusDesc: blog.status === "published" ? "Editorial approved" : "Editorial draft",
+          statusClass: blog.status === "published" ? "status-published" : blog.status === "scheduled" ? "status-scheduled" : "status-draft",
+          author: blog.author?.name || "Admin User",
+          date: new Date(blog.updatedAt || Date.now()).toLocaleDateString("en-US", { month: "short", day: "2-digit" }),
+          time: new Date(blog.updatedAt || Date.now()).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC",
+        }));
+
+        setArticles(mappedArticles);
+      } catch (error) {
+        console.error("Error fetching blogs:", error);
+        // Fallback to empty array if error (or you can show an error toast here)
+        setArticles([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchBlogs();
+  }, []);
+
+  // Handle Export Button Click
+  const handleExport = () => {
+    if (articles.length === 0) return;
+    
+    // Create CSV logic
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + "Title,Category,Status,Author\n"
+      + articles.map(e => `"${e.title}","${e.category}","${e.status}","${e.author}"`).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "blogs_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <>
@@ -121,10 +101,11 @@ export default function AllBlogsPage() {
           <p>One editorial library. Every story, every website, in one place.</p>
         </div>
         <div className="welcome-actions">
-          <button className="btn btn-outline">
+          <button className="btn btn-outline" onClick={handleExport}>
             <Download size={16} /> Export
           </button>
-          <button className="btn btn-mint">
+          {/* Added onClick to route to the create page */}
+          <button className="btn btn-mint" onClick={() => router.push("/dashboard/create-blog")}>
             <Plus size={16} /> Create blog
           </button>
         </div>
@@ -132,14 +113,13 @@ export default function AllBlogsPage() {
 
       {/* Main Table Panel */}
       <div className="panel">
-
         {/* Top Tabs Toolbar */}
         <div className="table-toolbar">
           <div className="table-tabs">
-            <button className="active">All articles <span style={{color: '#87938e', marginLeft: '4px'}}>48</span></button>
-            <button>Published <span style={{color: '#87938e', marginLeft: '4px'}}>32</span></button>
-            <button>Drafts <span style={{color: '#87938e', marginLeft: '4px'}}>10</span></button>
-            <button>Scheduled <span style={{color: '#87938e', marginLeft: '4px'}}>6</span></button>
+            <button className="active">All articles <span style={{color: '#87938e', marginLeft: '4px'}}>{articles.length}</span></button>
+            <button>Published <span style={{color: '#87938e', marginLeft: '4px'}}>{articles.filter(a => a.status === 'Published').length}</span></button>
+            <button>Drafts <span style={{color: '#87938e', marginLeft: '4px'}}>{articles.filter(a => a.status === 'Draft').length}</span></button>
+            <button>Scheduled <span style={{color: '#87938e', marginLeft: '4px'}}>{articles.filter(a => a.status === 'Scheduled').length}</span></button>
           </div>
           <div className="table-toolbar-right">
             1 selected · Assign websites
@@ -192,53 +172,67 @@ export default function AllBlogsPage() {
               </tr>
             </thead>
             <tbody>
-              {articles.map((article) => (
-                <tr key={article.id}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      className="custom-checkbox"
-                      checked={article.selected || false}
-                      readOnly
-                    />
-                  </td>
-                  <td>
-                    <div className="article-info">
-                      <div className="article-thumb"></div>
-                      <div>
-                        <div className="article-title microgramma" style={{fontSize: '11px'}}>{article.title}</div>
-                        <div className="article-meta michroma">{article.category}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="cell-primary">{article.websites}</div>
-                    <div className="cell-secondary">{article.webStatus}</div>
-                  </td>
-                  <td>
-                    <span className={`status ${article.statusClass} michroma`}>
-                      {article.status}
-                    </span>
-                    <div className="cell-secondary" style={{marginTop: '6px', marginLeft: '4px'}}>
-                      {article.statusDesc}
-                    </div>
-                  </td>
-                  <td>
-                    <span className="cell-primary">{article.author}</span>
-                  </td>
-                  <td>
-                    <div className="updated-date">{article.date}</div>
-                    <div className="updated-note">{article.time}</div>
-                  </td>
-                  <td>
-                    <div className="row-actions">
-                      <button><Edit size={16} /></button>
-                      <button><Eye size={16} /></button>
-                      <button><MoreHorizontal size={16} /></button>
-                    </div>
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: "center", padding: "20px" }}>
+                    Loading articles...
                   </td>
                 </tr>
-              ))}
+              ) : articles.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: "center", padding: "20px" }}>
+                    No articles found.
+                  </td>
+                </tr>
+              ) : (
+                articles.map((article) => (
+                  <tr key={article.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        className="custom-checkbox"
+                        checked={article.selected || false}
+                        readOnly
+                      />
+                    </td>
+                    <td>
+                      <div className="article-info">
+                        <div className="article-thumb"></div>
+                        <div>
+                          <div className="article-title microgramma" style={{fontSize: '11px'}}>{article.title}</div>
+                          <div className="article-meta michroma">{article.category}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="cell-primary">{article.websites}</div>
+                      <div className="cell-secondary">{article.webStatus}</div>
+                    </td>
+                    <td>
+                      <span className={`status ${article.statusClass} michroma`}>
+                        {article.status}
+                      </span>
+                      <div className="cell-secondary" style={{marginTop: '6px', marginLeft: '4px'}}>
+                        {article.statusDesc}
+                      </div>
+                    </td>
+                    <td>
+                      <span className="cell-primary">{article.author}</span>
+                    </td>
+                    <td>
+                      <div className="updated-date">{article.date}</div>
+                      <div className="updated-note">{article.time}</div>
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <button onClick={() => router.push(`/dashboard/create-blog?id=${article.id}`)}><Edit size={16} /></button>
+                        <button><Eye size={16} /></button>
+                        <button><MoreHorizontal size={16} /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -246,7 +240,7 @@ export default function AllBlogsPage() {
         {/* Pagination Footer */}
         <div className="pagination">
           <div className="pagination-info">
-            Showing 1-8 of 48 articles
+            Showing 1-{articles.length} of {articles.length} articles
           </div>
           <div className="page-controls">
             <button className="page-btn" disabled><ChevronLeft size={14} /> Previous</button>
@@ -263,8 +257,8 @@ export default function AllBlogsPage() {
 
       {/* Bottom Note */}
       <div className="footer-note">
-        <span>48 unique articles · Destination assignments may overlap across websites.</span>
-        <span>Last synced today, 09:58 UTC</span>
+        <span>{articles.length} unique articles · Destination assignments may overlap across websites.</span>
+        <span>Last synced today, {new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} UTC</span>
       </div>
     </>
   );
