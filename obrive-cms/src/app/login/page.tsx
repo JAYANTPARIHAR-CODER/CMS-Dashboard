@@ -36,17 +36,17 @@ export default function LoginPage() {
       }
 
       // Check user role to determine redirection
-      const userRole = data.user?.role;
+      const userRole = String(data.user?.role || "").toLowerCase();
 
       // Determine redirect based on role
-      if (userRole === "Super Admin" || userRole === "Admin") {
+      if (userRole === "super admin" || userRole === "admin") {
         // Super Admins get full CMS access
         router.push("/dashboard");
       } else if (
-        userRole === "Supervisor" ||
-        userRole === "Content Editor" ||
-        userRole === "Editor" ||
-        (userRole && userRole.includes("CMS"))
+        userRole === "supervisor" ||
+        userRole === "content editor" ||
+        userRole === "editor" ||
+        userRole.includes("cms")
       ) {
         // Authorized supervisors and editors get CMS access
         router.push("/dashboard");

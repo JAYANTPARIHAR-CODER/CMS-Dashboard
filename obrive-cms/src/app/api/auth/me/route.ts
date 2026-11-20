@@ -1,4 +1,5 @@
 import { NextResponse, NextRequest } from "next/server";
+import { getBackendApiUrl } from "@/lib/backend-api";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,15 +14,11 @@ export async function GET(request: NextRequest) {
     }
 
     // Forward to backend to validate session
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "https://obrive.com/api";
-
-    const validateResponse = await fetch(`${backendUrl}/auth/validate`, {
-      method: "POST",
+    const validateResponse = await fetch(getBackendApiUrl("/auth/me"), {
+      method: "GET",
       headers: {
-        "Content-Type": "application/json",
-        "Cookie": `obrive_session=${sessionCookie}`,
+        Cookie: `accessToken=${sessionCookie}`,
       },
-      credentials: "include",
     });
 
     if (!validateResponse.ok) {
@@ -33,11 +30,12 @@ export async function GET(request: NextRequest) {
       return response;
     }
 
-    const userData = await validateResponse.json();
+    const responseData = await validateResponse.json();
+    const userData = responseData.data;
 
     return NextResponse.json({
-      user: userData.user,
-      role: userData.user?.role,
+      user: userData,
+      role: userData?.role,
       authorized: true,
     });
   } catch (error) {

@@ -1,4 +1,27 @@
+
 import { NextResponse } from "next/server";
+import { getBackendApiUrl } from "@/lib/backend-api";
+
+type LoginUser = {
+  id?: number | string;
+  role?: string;
+  [key: string]: unknown;
+};
+
+type BackendLoginResponse = {
+  success?: boolean;
+  message?: string;
+  data?: {
+    accessToken?: string;
+    user?: LoginUser;
+  };
+  result?: {
+    accessToken?: string;
+    user?: LoginUser;
+  };
+  accessToken?: string;
+  user?: LoginUser;
+};
 
 export async function POST(request: Request) {
   try {
@@ -12,46 +35,76 @@ export async function POST(request: Request) {
       );
     }
 
-    // Forward credentials to the Obrive backend authentication API
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "https://obrive.com/api";
+    const authResponse = await fetch(
+      getBackendApiUrl("/auth/login"),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+        cache: "no-store",
+      }
+    );
 
-    const authResponse = await fetch(`${backendUrl}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-      credentials: "include",
-    });
+    const responseData =
+      (await authResponse.json()) as BackendLoginResponse;
 
     if (!authResponse.ok) {
-      const errorData = await authResponse.json();
       return NextResponse.json(
-        { error: errorData.message || "Invalid credentials" },
+        {
+          error:
+            responseData.message || "Invalid credentials",
+        },
         { status: authResponse.status }
       );
     }
 
-    const userData = await authResponse.json();
+    // Support both backend response structures.
+    const userData =
+      responseData.result ||
+      responseData.data ||
+      responseData;
 
-    // Create a session with user role and permissions
+    const accessToken = userData.accessToken;
+    const user = userData.user;
+
+    if (!accessToken || !user) {
+      console.error(
+        "Login response missing accessToken or user:",
+        {
+          hasResult: !!responseData.result,
+          hasData: !!responseData.data,
+          hasToken: !!accessToken,
+          hasUser: !!user,
+        }
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "Authentication service returned an invalid response",
+        },
+        { status: 502 }
+      );
+    }
+
     const response = NextResponse.json({
       success: true,
-      user: userData.user,
+      user,
     });
 
-    // Set authentication cookie - HttpOnly, secure flag for production
-    response.cookies.set("obrive_session", userData.sessionToken, {
+    // Store access token in an HttpOnly cookie.
+    response.cookies.set("obrive_session", accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 86400, // 24 hours
+      maxAge: 86400,
     });
 
-    // Set user role cookie for role-based access control
-    if (userData.user?.role) {
-      response.cookies.set("obrive_role", userData.user.role, {
+    if (user.role) {
+      response.cookies.set("obrive_role", user.role, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
@@ -60,20 +113,24 @@ export async function POST(request: Request) {
       });
     }
 
-    // Set user ID cookie
-    if (userData.user?.id) {
-      response.cookies.set("obrive_user_id", userData.user.id, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 86400,
-      });
+    if (user.id) {
+      response.cookies.set(
+        "obrive_user_id",
+        String(user.id),
+        {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 86400,
+        }
+      );
     }
 
     return response;
   } catch (error) {
     console.error("Login error:", error);
+
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

@@ -38,8 +38,11 @@
     "global.d.ts",
     "backend/src/modules/AUDIO_ROOM/livekit/token/create-token.js"
   ],
-  "exclude": ["node_modules",
-"crm-app",
-  "backend"
-]
+  "exclude": [
+    "node_modules",
+    "crm-app",
+    "backend",
+    "obrive-cms",
+    "src/obrive-cms"
+  ]
 }

@@ -1,205 +1,667 @@
-import  Link from "next/link"; 
-import { 
-  Save, Eye, Send, Edit2, Bold, Italic, Underline, List, 
-  Link as LinkIcon, Image as ImageIcon, Code, Undo, Redo, 
-  ChevronDown, Globe, CheckSquare, Square 
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Save,
+  Eye,
+  Send,
+  Edit2,
+  Image as ImageIcon,
+  Link as LinkIcon,
+  ChevronDown,
+  X,
 } from "lucide-react";
 
+type Media = {
+  id: string;
+  fileName?: string;
+  originalName?: string;
+  url: string;
+  sizeBytes?: number | string;
+  width?: number;
+  height?: number;
+  altText?: string;
+};
+
+type Blog = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  content: any;
+  featuredImageId?: string | null;
+  featuredImage?: Media | null;
+};
+
+type ApiResult<T> = {
+  success?: boolean;
+  data?: T;
+  message?: string;
+};
+
+function extractText(node: any): string {
+  if (!node || typeof node !== "object") return "";
+
+  const ownText = typeof node.text === "string" ? node.text : "";
+  const children = Array.isArray(node.content)
+    ? node.content.map(extractText).join("")
+    : "";
+
+  if (node.type === "paragraph" || node.type === "heading") {
+    return `${ownText}${children}\n`;
+  }
+
+  return `${ownText}${children}`;
+}
+
+function createDocument(text: string) {
+  const paragraphs = text
+    .split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map((paragraph) => ({
+      type: "paragraph",
+      content: [{ type: "text", text: paragraph }],
+    }));
+
+  return {
+    type: "doc",
+    content: paragraphs.length
+      ? paragraphs
+      : [{ type: "paragraph" }],
+  };
+}
+
+async function readJson<T>(response: Response): Promise<T> {
+  const text = await response.text();
+
+  if (!text.trim()) {
+    throw new Error(
+      `The server returned an empty response (${response.status}).`
+    );
+  }
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error("The server returned an invalid JSON response.");
+  }
+}
+
 export default function CreateBlogPage() {
+  const router = useRouter();
+
+  const [blogId, setBlogId] = useState<string | null>(null);
+  const [loadingBlog, setLoadingBlog] = useState(false);
+
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const [contentText, setContentText] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
+  const [altText, setAltText] = useState("");
+
+  const [media, setMedia] = useState<Media[]>([]);
+  const [selectedImage, setSelectedImage] = useState<Media | null>(null);
+  const [showMedia, setShowMedia] = useState(false);
+
+  const [loadingMedia, setLoadingMedia] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const isEditing = Boolean(blogId);
+
+  const generatedSlug = useMemo(() => {
+    return title
+      .toLowerCase()
+      .normalize("NFKD")
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }, [title]);
+
+  // Read the blog ID from the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("blogId");
+
+    if (id) {
+      setBlogId(id);
+    }
+  }, []);
+
+  // Keep generated slug updated for new blogs.
+  useEffect(() => {
+    if (!isEditing) {
+      setSlug(generatedSlug);
+    }
+  }, [generatedSlug, isEditing]);
+
+  // Fetch the existing blog when editing.
+  useEffect(() => {
+    if (!blogId) return;
+
+    let cancelled = false;
+
+    async function loadBlog() {
+      setLoadingBlog(true);
+      setError("");
+
+      try {
+        const response = await fetch(`/api/cms/blogs/${blogId}`, {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        const result = await readJson<ApiResult<Blog>>(response);
+
+        if (!response.ok || !result.data) {
+          throw new Error(result.message || "Unable to load blog.");
+        }
+
+        if (cancelled) return;
+
+        const blog = result.data;
+
+        setTitle(blog.title || "");
+        setSlug(blog.slug || "");
+        setExcerpt(blog.excerpt || "");
+        setContentText(extractText(blog.content).trim());
+
+        if (blog.featuredImage) {
+          setSelectedImage(blog.featuredImage);
+          setAltText(blog.featuredImage.altText || "");
+        }
+      } catch (err) {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error ? err.message : "Unable to load blog."
+        );
+      } finally {
+        if (!cancelled) setLoadingBlog(false);
+      }
+    }
+
+    loadBlog();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [blogId]);
+
+  // Load media library.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadMedia() {
+      try {
+        const response = await fetch("/api/cms/media?page=1&limit=100", {
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        const result = await readJson<ApiResult<Media[]>>(response);
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to load media library.");
+        }
+
+        if (!cancelled) {
+          setMedia(Array.isArray(result.data) ? result.data : []);
+        }
+      } catch (err) {
+        console.error("[CMS Media]", err);
+      } finally {
+        if (!cancelled) setLoadingMedia(false);
+      }
+    }
+
+    loadMedia();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const wordCount = contentText.trim()
+    ? contentText.trim().split(/\s+/).length
+    : 0;
+
+  const readTime = Math.max(1, Math.ceil(wordCount / 200));
+
+  async function saveDraft() {
+    setError("");
+    setSuccess("");
+
+    if (!title.trim()) {
+      setError("Please enter a blog title.");
+      return;
+    }
+
+    if (!contentText.trim()) {
+      setError("Please enter some blog content.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const payload = {
+        title: title.trim(),
+        slug: slug.trim() || generatedSlug,
+        excerpt: excerpt.trim(),
+        content: createDocument(contentText),
+        featuredImageId: selectedImage?.id || null,
+      };
+
+      const response = await fetch(
+        isEditing
+          ? `/api/cms/blogs/${blogId}`
+          : "/api/cms/blogs",
+        {
+          method: isEditing ? "PATCH" : "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      const result = await readJson<ApiResult<Blog>>(response);
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to save the blog.");
+      }
+
+      setSuccess(
+        isEditing
+          ? "Blog updated successfully."
+          : "Blog draft saved successfully."
+      );
+
+      setTimeout(() => {
+        router.push("/dashboard/blogs");
+        router.refresh();
+      }, 900);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Something went wrong."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function previewBlog() {
+    if (!blogId) {
+      setError("Save the blog first to preview it.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/cms/blogs/${blogId}/preview`,
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+
+      const result = await readJson<ApiResult<Blog>>(response);
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to load preview.");
+      }
+
+      const previewWindow = window.open("", "_blank");
+
+      if (!previewWindow) {
+        throw new Error("Please allow pop-ups to open the preview.");
+      }
+
+      const previewText = extractText(result.data?.content);
+
+      previewWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>${title.replace(/</g, "&lt;")}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+          </head>
+          <body style="font-family:Arial,sans-serif;max-width:850px;margin:50px auto;padding:20px;line-height:1.8">
+            <h1>${title.replace(/</g, "&lt;")}</h1>
+            <p>${excerpt.replace(/</g, "&lt;")}</p>
+            <hr/>
+            <pre style="white-space:pre-wrap;font-family:inherit">${previewText.replace(/</g, "&lt;")}</pre>
+          </body>
+        </html>
+      `);
+
+      previewWindow.document.close();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Preview failed."
+      );
+    }
+  }
+
+  if (loadingBlog) {
+    return (
+      <div className="editor-card" style={{ padding: 30 }}>
+        Loading blog...
+      </div>
+    );
+  }
+
   return (
     <>
-      {/* Top Header */}
       <div className="editor-page-header">
         <div>
-          <h1 className="microgramma">Edit blog</h1>
-          <p>Designing Immersive Experiences That Matter · Draft</p>
+          <h1 className="microgramma">
+            {isEditing ? "Edit blog" : "Create blog"}
+          </h1>
+          <p>{title || "Untitled article"} · Draft</p>
         </div>
+
         <div className="welcome-actions">
-          <button className="btn btn-outline">
-            Save draft
+          <button
+            className="btn btn-outline"
+            onClick={saveDraft}
+            disabled={saving}
+          >
+            <Save size={16} />
+            {saving ? "Saving..." : "Save draft"}
           </button>
-          <button className="btn btn-outline">
+
+          <button
+            className="btn btn-outline"
+            onClick={previewBlog}
+          >
             <Eye size={16} /> Preview
           </button>
-          <Link href="/dashboard/create-blog/preview" className="btn btn-mint">
-  <Send size={16} /> Review & publish
-</Link>
+
+          <button
+            className="btn btn-mint"
+            onClick={saveDraft}
+            disabled={saving}
+          >
+            <Send size={16} />
+            {saving
+              ? "Saving..."
+              : isEditing
+                ? "Save changes"
+                : "Save and continue"}
+          </button>
         </div>
       </div>
 
+      {(error || success) && (
+        <div
+          className={`mb-4 rounded-lg border p-3 text-sm ${
+            error
+              ? "border-red-200 bg-red-50 text-red-700"
+              : "border-green-200 bg-green-50 text-green-700"
+          }`}
+        >
+          {error || success}
+        </div>
+      )}
+
       <div className="editor-grid">
-        
-        {/* Left Column (Main Editor) */}
         <div className="editor-main">
-          
-          {/* Article Details */}
           <div className="editor-card">
-            <h3 className="michroma">ARTICLE DETAILS <span className="badge-draft">Draft · not live</span></h3>
-            
-            <input 
-              type="text" 
-              className="input-title" 
-              defaultValue="Designing Immersive Experiences That Matter" 
+            <h3 className="michroma">
+              ARTICLE DETAILS{" "}
+              <span className="badge-draft">Draft · not live</span>
+            </h3>
+
+            <input
+              type="text"
+              className="input-title"
+              placeholder="Enter your blog title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
             />
-            
+
             <div className="slug-row">
               <LinkIcon size={12} />
-              <span>/blog/</span> designing-immersive-experiences-that-matter
+              <span>/blog/</span>
+              <input
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="blog-url-slug"
+                className="min-w-0 flex-1 bg-transparent outline-none"
+              />
               <Edit2 size={12} className="edit-icon" />
             </div>
 
             <label className="michroma excerpt-label">Excerpt</label>
-            <textarea 
-              className="textarea-excerpt" 
-              rows={2}
-              defaultValue="The best immersive experiences begin with people, not hardware. Explore how purposeful design turns emerging technology into meaningful everyday outcomes."
+
+            <textarea
+              className="textarea-excerpt"
+              rows={3}
+              placeholder="Write a short summary of your article..."
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
             />
           </div>
 
-          {/* Rich Text Editor */}
-          <div className="editor-card" style={{padding: 0}}>
+          <div className="editor-card" style={{ padding: 0 }}>
             <div className="rich-text-toolbar">
-              <button className="toolbar-select">
-                Paragraph <ChevronDown size={14} />
-              </button>
-              <div className="toolbar-divider"></div>
-              <button className="toolbar-btn"><Bold size={14} /></button>
-              <button className="toolbar-btn"><Italic size={14} /></button>
-              <button className="toolbar-btn"><Underline size={14} /></button>
-              <div className="toolbar-divider"></div>
-              <button className="toolbar-btn"><List size={14} /></button>
-              <button className="toolbar-btn"><LinkIcon size={14} /></button>
-              <button className="toolbar-btn"><ImageIcon size={14} /></button>
-              <button className="toolbar-btn"><Code size={14} /></button>
-              
-              <div style={{marginLeft: 'auto', display: 'flex', gap: '4px'}}>
-                <button className="toolbar-btn"><Undo size={14} /></button>
-                <button className="toolbar-btn"><Redo size={14} /></button>
-              </div>
+              <span className="toolbar-select">
+                Article content <ChevronDown size={14} />
+              </span>
             </div>
-            
+
             <div className="rich-text-content">
-              <p>Immersive technology is moving beyond spectacle. Across workplaces, cities and learning environments, the question is no longer what we can build — it is what people genuinely need.</p>
-              
-              <h2>Design for purpose, not just presence</h2>
-              
-              <p>A meaningful mixed reality experience connects the digital and physical with intention. It gives people the right information at the right moment, without taking them away from the task in front of them.</p>
-              
-              <p>Start with a real human problem. Design around the environment. Make every interaction feel natural. These principles help teams move from impressive demonstrations to experiences that earn a place in everyday life.</p>
-              
-              <blockquote>"The most powerful technology is the kind that helps us feel more human."</blockquote>
+              <textarea
+                value={contentText}
+                onChange={(e) => setContentText(e.target.value)}
+                placeholder="Start writing your article here. Separate paragraphs with a new line."
+                className="w-full min-h-[420px] resize-y border-0 bg-transparent p-2 outline-none"
+              />
             </div>
 
             <div className="editor-footer">
-              <span>196 words · 2 min read</span>
-              <span style={{color: '#168c75'}}>✓ All changes saved at 09:36 UTC</span>
+              <span>
+                {wordCount} words · {readTime} min read
+              </span>
+              <span>
+                {saving
+                  ? "Saving..."
+                  : "Changes are saved when you click Save draft"}
+              </span>
             </div>
           </div>
 
-          {/* SEO Preview */}
           <div className="editor-card">
             <h3>Search engine preview</h3>
-            
+
             <div className="seo-inputs">
               <div className="seo-input-group">
-                <label>SEO title · 48 / 60</label>
-                <input type="text" className="seo-input" defaultValue="Designing Immersive Experiences That Matter" />
+                <label>SEO title · {seoTitle.length} / 60</label>
+                <input
+                  type="text"
+                  className="seo-input"
+                  maxLength={60}
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder="Enter SEO title"
+                />
               </div>
+
               <div className="seo-input-group">
-                <label>SEO description · 139 / 160</label>
-                <input type="text" className="seo-input" defaultValue="Explore purposeful mixed reality design that connects people, places and technology." />
+                <label>
+                  SEO description · {seoDescription.length} / 160
+                </label>
+                <input
+                  type="text"
+                  className="seo-input"
+                  maxLength={160}
+                  value={seoDescription}
+                  onChange={(e) => setSeoDescription(e.target.value)}
+                  placeholder="Enter SEO description"
+                />
               </div>
             </div>
 
             <div className="seo-preview-box">
-              <div className="seo-url">Obrive.com › blog › designing-immersive-experiences-that-matter</div>
-              <div className="seo-title">Designing Immersive Experiences That Matter</div>
-              <div className="seo-desc">Explore purposeful mixed reality design that connects people, places and technology.</div>
+              <div className="seo-url">
+                Obrive.com › blog › {slug || "your-blog-slug"}
+              </div>
+              <div className="seo-title">
+                {seoTitle || title || "Your article title"}
+              </div>
+              <div className="seo-desc">
+                {seoDescription || excerpt || "Your article description"}
+              </div>
             </div>
-          </div>
 
+            <p className="mt-3 text-xs text-amber-700">
+              SEO fields are currently preview-only. Your backend update
+              API does not accept SEO metadata yet.
+            </p>
+          </div>
         </div>
 
-        {/* Right Column (Sidebar Settings) */}
         <div className="editor-sidebar">
-          
-          {/* Featured Image */}
           <div className="editor-card">
             <h3 className="microgramma">Featured image</h3>
-            <div className="featured-img-box" style={{backgroundImage: "url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')"}}></div>
-            <div className="img-meta">immersive-experiences.webp · 2400 x 1600</div>
-            
+
+            {selectedImage ? (
+              <div>
+                <img
+                  src={selectedImage.url}
+                  alt={altText || selectedImage.altText || ""}
+                  className="w-full rounded-lg object-cover"
+                />
+
+                <div className="img-meta">
+                  {selectedImage.originalName ||
+                    selectedImage.fileName ||
+                    "Selected image"}
+                </div>
+
+                <button
+                  className="btn btn-outline mt-3"
+                  onClick={() => setSelectedImage(null)}
+                >
+                  <X size={14} /> Remove image
+                </button>
+              </div>
+            ) : (
+              <div className="featured-img-box flex items-center justify-center">
+                <ImageIcon size={34} />
+              </div>
+            )}
+
             <div className="img-actions">
-              <button className="btn btn-outline"><ImageIcon size={14} /> Change image</button>
-              <button className="btn btn-outline"><Save size={14} /> Upload</button>
+              <button
+                className="btn btn-outline"
+                onClick={() => setShowMedia(true)}
+              >
+                <ImageIcon size={14} /> Choose from library
+              </button>
             </div>
 
             <label className="excerpt-label">Alt text</label>
-            <textarea 
-              className="alt-text-input" 
+            <textarea
+              className="alt-text-input"
               rows={2}
-              defaultValue="An illuminated loop symbolizing connected experiences"
+              value={altText}
+              onChange={(e) => setAltText(e.target.value)}
+              placeholder="Describe the image"
             />
           </div>
 
-          {/* Organization */}
           <div className="editor-card">
             <h3 className="microgramma">Organization</h3>
-            
-            <div className="org-row">
-              <label>Author</label>
-              <div className="org-select">Alex Morgan <ChevronDown size={14} /></div>
-            </div>
-            
-            <div className="org-row">
+
+            <p className="text-sm text-muted-foreground">
+              The backend currently assigns the logged-in user as the author.
+            </p>
+
+            <div className="org-row mt-4">
               <label>Category</label>
-              <div className="org-select">Mixed Reality <ChevronDown size={14} /></div>
+              <span className="text-sm text-muted-foreground">
+                Category API not available yet
+              </span>
             </div>
 
-            <div style={{marginTop: '16px'}}>
+            <div className="mt-4">
               <label className="excerpt-label">Tags</label>
-              <div className="tags-wrap">
-                <div className="tag-pill">• Immersive design <span>×</span></div>
-                <div className="tag-pill">• Experience <span>×</span></div>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Tag creation is not supported by the current create-blog API.
+              </p>
             </div>
           </div>
 
-          {/* Target Websites */}
           <div className="editor-card">
             <h3 className="microgramma">Target websites</h3>
-            <p style={{fontSize: '11px', color: '#87938e', marginTop: '-12px', marginBottom: '16px'}}>
-              Shared article · Independent publication per site
+
+            <p className="text-sm text-muted-foreground">
+              Website destinations can be added after the blog is created.
             </p>
-            
-            <div className="website-row">
-              <div className="website-left">
-                <input type="checkbox" className="custom-checkbox" defaultChecked />
-                Obrive.com
-              </div>
-              <span className="website-status">Not live</span>
-            </div>
 
-            <div className="website-row">
-              <div className="website-left">
-                <input type="checkbox" className="custom-checkbox" defaultChecked />
-                Obrive.in
-              </div>
-              <span className="website-status">Not live</span>
-            </div>
-
-            <button className="manage-dest-btn">
-              <Globe size={16} /> Manage destinations
-            </button>
-
-            <div className="editorial-ready">
-              <input type="checkbox" className="custom-checkbox" defaultChecked />
-              Ready for editorial review
-            </div>
+            <p className="mt-3 text-xs text-amber-700">
+              No websites have been selected.
+            </p>
           </div>
-
         </div>
       </div>
+
+      {showMedia && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-semibold">
+                Choose featured image
+              </h2>
+              <button onClick={() => setShowMedia(false)}>
+                <X />
+              </button>
+            </div>
+
+            {loadingMedia ? (
+              <p>Loading media library...</p>
+            ) : media.length === 0 ? (
+              <p>
+                No media assets found. Upload an image in Media Library first.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {media.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setSelectedImage(item);
+                      setAltText(item.altText || "");
+                      setShowMedia(false);
+                    }}
+                    className="rounded-lg border p-2 text-left hover:border-teal-500"
+                  >
+                    <img
+                      src={item.url}
+                      alt={item.altText || ""}
+                      className="h-32 w-full rounded-md object-cover"
+                    />
+                    <p className="mt-2 truncate text-xs">
+                      {item.originalName || item.fileName || "Media"}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

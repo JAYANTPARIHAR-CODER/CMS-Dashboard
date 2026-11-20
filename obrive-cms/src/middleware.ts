@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getBackendApiUrl } from "@/lib/backend-api";
 
 const PROTECTED_ROUTES = ["/dashboard", "/dashboard/(.*)"];
 const PUBLIC_ROUTES = ["/login", "/"];
@@ -30,14 +31,11 @@ export async function middleware(request: NextRequest) {
 
     // Validate session with backend before allowing access
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "https://obrive.com/api";
-      const validateResponse = await fetch(`${backendUrl}/auth/validate`, {
-        method: "POST",
+      const validateResponse = await fetch(getBackendApiUrl("/auth/me"), {
+        method: "GET",
         headers: {
-          "Content-Type": "application/json",
-          "Cookie": `obrive_session=${sessionCookie}`,
+          Cookie: `accessToken=${sessionCookie}`,
         },
-        credentials: "include",
       });
 
       if (!validateResponse.ok) {

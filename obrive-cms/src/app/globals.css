@@ -736,6 +736,11 @@ button {
   background: #e7f6f1;
 }
 
+.status-archived {
+  color: #87938e;
+  background: #edf2f0;
+}
+
 .updated-date {
   color: #52645d;
   font-size: 10px;
