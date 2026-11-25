@@ -1,6 +1,9 @@
 
 
 
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
 @font-face {
   font-family: "Michroma";
   src: url("/fonts/michroma.woff2") format("woff2"), local("Michroma");
@@ -2378,17 +2381,20 @@ button {
 }
 
 .media-select {
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--color-main-text);
-  cursor: pointer;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #dce8e5;
+  border-radius: 9px;
   background: white;
+  color: #123d36;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.media-select:focus {
+  border-color: #168c75;
+  box-shadow: 0 0 0 2px rgba(22, 140, 117, 0.12);
 }
 
 .storage-meter {

@@ -15,6 +15,8 @@ import {
   X,
   Copy,
   RefreshCw,
+  Archive,
+  Trash2,
 } from "lucide-react";
 
 type BlogStatus = "DRAFT" | "ACTIVE" | "SCHEDULED" | "ARCHIVED";
@@ -110,9 +112,7 @@ function exportArticles(articles: BlogArticle[]) {
 
   const csv = rows
     .map((row) =>
-      row
-        .map((value) => `"${String(value).replace(/"/g, '""')}"`)
-        .join(",")
+      row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")
     )
     .join("\r\n");
 
@@ -140,6 +140,22 @@ function extractPreviewText(node: any): string {
   return `${ownText} ${children}`.trim();
 }
 
+async function readApiResponse(response: Response) {
+  const text = await response.text();
+
+  if (!text) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `The server returned an invalid response (${response.status}).`
+    );
+  }
+}
+
 export default function AllBlogsPage() {
   const router = useRouter();
 
@@ -151,7 +167,9 @@ export default function AllBlogsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [processingId, setProcessingId] = useState<string | null>(null);
 
   // More actions menu
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
@@ -188,10 +206,11 @@ export default function AllBlogsPage() {
           {
             signal: controller.signal,
             cache: "no-store",
+            credentials: "include",
           }
         );
 
-        const result = (await response.json()) as BlogsResponse;
+        const result = await readApiResponse(response);
 
         if (!response.ok) {
           throw new Error(result.message || "Unable to load blogs.");
@@ -234,6 +253,7 @@ export default function AllBlogsPage() {
   function changeFilter(filter: StatusFilter) {
     setStatusFilter(filter);
     setPage(1);
+    setNotice(null);
   }
 
   // EDIT BLOG
@@ -262,7 +282,7 @@ export default function AllBlogsPage() {
         }
       );
 
-      const result = await response.json();
+      const result = await readApiResponse(response);
 
       if (!response.ok || !result.data) {
         throw new Error(
@@ -287,9 +307,100 @@ export default function AllBlogsPage() {
     try {
       await navigator.clipboard.writeText(id);
       setActiveMenu(null);
+      setNotice("Blog ID copied successfully.");
     } catch (err) {
       console.error("Unable to copy blog ID:", err);
       setError("Unable to copy blog ID.");
+    }
+  }
+
+  // ARCHIVE BLOG
+  async function handleArchive(article: BlogArticle) {
+    setActiveMenu(null);
+
+    const confirmed = window.confirm(
+      `Are you sure you want to archive "${article.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    setProcessingId(article.id);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const response = await fetch(
+        `/api/cms/blogs/${encodeURIComponent(article.id)}/archive`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const result = await readApiResponse(response);
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to archive blog.");
+      }
+
+      setNotice("Blog archived successfully.");
+      setRefreshKey((key) => key + 1);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to archive blog."
+      );
+    } finally {
+      setProcessingId(null);
+    }
+  }
+
+  // DELETE BLOG
+  async function handleDelete(article: BlogArticle) {
+    setActiveMenu(null);
+
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete "${article.title}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setProcessingId(article.id);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const response = await fetch(
+        `/api/cms/blogs/${encodeURIComponent(article.id)}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      const result = await readApiResponse(response);
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to delete blog.");
+      }
+
+      setNotice("Blog deleted successfully.");
+
+      // If the deleted item was the only item on this page,
+      // move back one page when possible.
+      if (articles.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      } else {
+        setRefreshKey((key) => key + 1);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to delete blog."
+      );
+    } finally {
+      setProcessingId(null);
     }
   }
 
@@ -332,6 +443,61 @@ export default function AllBlogsPage() {
         </div>
       </div>
 
+      {/* SUCCESS MESSAGE */}
+      {notice && (
+        <div
+          role="status"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "16px",
+            border: "1px solid #a7f3d0",
+            borderRadius: "8px",
+            background: "#f0fdf4",
+            color: "#15803d",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          {notice}
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label="Dismiss message"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* ERROR MESSAGE */}
+      {error && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "16px",
+            border: "1px solid #fecaca",
+            borderRadius: "8px",
+            background: "#fef2f2",
+            color: "#b91c1c",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+          }}
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
       {/* BLOG TABLE */}
       <div className="panel">
         <div className="table-toolbar">
@@ -362,6 +528,13 @@ export default function AllBlogsPage() {
               onClick={() => changeFilter("SCHEDULED")}
             >
               Scheduled
+            </button>
+
+            <button
+              className={statusFilter === "ARCHIVED" ? "active" : ""}
+              onClick={() => changeFilter("ARCHIVED")}
+            >
+              Archived
             </button>
           </div>
 
@@ -448,6 +621,7 @@ export default function AllBlogsPage() {
               ) : (
                 articles.map((article) => {
                   const status = getDisplayStatus(article);
+                  const isProcessing = processingId === article.id;
 
                   const websites = article.destinations
                     ?.map((destination) => destination.website?.name)
@@ -489,9 +663,7 @@ export default function AllBlogsPage() {
                       {/* WEBSITES */}
                       <td>
                         <div className="cell-primary">
-                          {websites?.length
-                            ? websites.join(", ")
-                            : "—"}
+                          {websites?.length ? websites.join(", ") : "—"}
                         </div>
 
                         <div className="cell-secondary">
@@ -532,6 +704,7 @@ export default function AllBlogsPage() {
                             type="button"
                             aria-label={`Edit ${article.title}`}
                             title="Edit"
+                            disabled={isProcessing}
                             onClick={() => handleEdit(article)}
                           >
                             <Edit size={16} />
@@ -542,6 +715,7 @@ export default function AllBlogsPage() {
                             type="button"
                             aria-label={`Preview ${article.title}`}
                             title="Preview"
+                            disabled={isProcessing}
                             onClick={() => handlePreview(article)}
                           >
                             <Eye size={16} />
@@ -557,6 +731,7 @@ export default function AllBlogsPage() {
                               type="button"
                               aria-label={`More actions for ${article.title}`}
                               title="More actions"
+                              disabled={isProcessing}
                               onClick={() =>
                                 setActiveMenu(
                                   activeMenu === article.id
@@ -576,51 +751,56 @@ export default function AllBlogsPage() {
                                   right: 0,
                                   top: "100%",
                                   zIndex: 50,
-                                  minWidth: "160px",
+                                  minWidth: "180px",
                                   padding: "8px",
                                   background: "#fff",
                                   boxShadow:
                                     "0 4px 15px rgba(0,0,0,0.12)",
                                 }}
                               >
+                                {/* COPY ID */}
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    handleCopyId(article.id)
-                                  }
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                    padding: "8px",
-                                    width: "100%",
-                                    textAlign: "left",
-                                    background: "transparent",
-                                    border: 0,
-                                    cursor: "pointer",
-                                  }}
+                                  onClick={() => handleCopyId(article.id)}
+                                  style={menuItemStyle}
                                 >
                                   <Copy size={14} />
                                   Copy Blog ID
                                 </button>
 
+                                {/* ARCHIVE */}
+                                {status !== "ARCHIVED" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleArchive(article)}
+                                    style={menuItemStyle}
+                                  >
+                                    <Archive size={14} />
+                                    Archive blog
+                                  </button>
+                                )}
+
+                                {/* DELETE */}
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(article)}
+                                  style={{
+                                    ...menuItemStyle,
+                                    color: "#dc2626",
+                                  }}
+                                >
+                                  <Trash2 size={14} />
+                                  Delete blog
+                                </button>
+
+                                {/* REFRESH */}
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setActiveMenu(null);
                                     setRefreshKey((key) => key + 1);
                                   }}
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                    padding: "8px",
-                                    width: "100%",
-                                    textAlign: "left",
-                                    background: "transparent",
-                                    border: 0,
-                                    cursor: "pointer",
-                                  }}
+                                  style={menuItemStyle}
                                 >
                                   <RefreshCw size={14} />
                                   Refresh
@@ -629,6 +809,12 @@ export default function AllBlogsPage() {
                             )}
                           </div>
                         </div>
+
+                        {isProcessing && (
+                          <span className="cell-secondary">
+                            Processing...
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -779,3 +965,15 @@ export default function AllBlogsPage() {
     </>
   );
 }
+
+const menuItemStyle: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  padding: "8px",
+  width: "100%",
+  textAlign: "left",
+  background: "transparent",
+  border: 0,
+  cursor: "pointer",
+};

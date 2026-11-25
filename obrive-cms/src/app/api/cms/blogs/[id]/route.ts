@@ -10,7 +10,7 @@ type RouteContext = {
 async function forwardRequest(
   request: NextRequest,
   context: RouteContext,
-  method: "GET" | "PATCH"
+  method: "GET" | "PATCH" | "DELETE"
 ) {
   try {
     const { id } = await context.params;
@@ -44,17 +44,21 @@ async function forwardRequest(
       options
     );
 
-    const text = await response.text();
+    const responseText = await response.text();
 
-    return new NextResponse(text || JSON.stringify({
-      success: response.ok,
-      message: response.ok ? "Request successful" : "Request failed",
-    }), {
-      status: response.status,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    return new NextResponse(
+      responseText || JSON.stringify({
+        success: response.ok,
+        message: response.ok ? "Request successful" : "Request failed",
+      }),
+      {
+        status: response.status,
+        headers: {
+          "Content-Type":
+            response.headers.get("content-type") || "application/json",
+        },
+      }
+    );
   } catch (error) {
     console.error("[CMS Blog Detail API]", error);
 
@@ -77,4 +81,11 @@ export async function PATCH(
   context: RouteContext
 ) {
   return forwardRequest(request, context, "PATCH");
+}
+
+export async function DELETE(
+  request: NextRequest,
+  context: RouteContext
+) {
+  return forwardRequest(request, context, "DELETE");
 }

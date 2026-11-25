@@ -1,141 +1,385 @@
+
 "use client";
 
-import { 
-  UserPlus, Search, ChevronDown, Globe, Edit, MoreHorizontal, 
-  Send, Shield, FileEdit, PenTool, Check, X, Loader2
+import {
+  UserPlus,
+  Search,
+  ChevronDown,
+  Globe,
+  MoreHorizontal,
+  Shield,
+  FileEdit,
+  PenTool,
+  Check,
+  X,
+  Loader2,
+  RefreshCw,
+  UserMinus,
 } from "lucide-react";
-import { useState, useEffect } from "react";
 
-// Define the shape of our frontend member data
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+type BackendAdmin = {
+  id: string;
+  userId: number;
+  isActive: boolean;
+  assignedBy?: number;
+  assignedAt?: string;
+  revokedAt?: string | null;
+  user?: {
+    id?: number;
+    userid?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    is_active?: boolean;
+  };
+};
+
 type Member = {
-  id: string | number;
+  id: string;
+  userId: number;
   name: string;
   email: string;
   initials: string;
   role: string;
-  status: string;
+  status: "Active" | "Revoked";
   lastActive: string;
 };
 
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .substring(0, 2)
+    .toUpperCase() || "U";
+}
+
+async function readResponse(response: Response) {
+  const text = await response.text();
+
+  let data: any = {};
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error(
+      `The server returned an invalid response (${response.status}).`
+    );
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.message || `Request failed with status ${response.status}`
+    );
+  }
+
+  return data;
+}
+
 export default function TeamRolesPage() {
-  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  
-  // State for backend data
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [revokingId, setRevokingId] = useState<number | null>(null);
+
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [userId, setUserId] = useState("");
+
+  const fetchAdmins = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch("/api/cms/admins", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      const json = await readResponse(response);
+      const admins: BackendAdmin[] = Array.isArray(json.data)
+        ? json.data
+        : [];
+
+      const mapped: Member[] = admins.map((admin) => {
+        const name = admin.user?.name || `User ${admin.userId}`;
+
+        return {
+          id: admin.id,
+          userId: admin.userId,
+          name,
+          email: admin.user?.email || "No email available",
+          initials: getInitials(name),
+          role: admin.user?.role || "CMS Admin",
+          status: admin.isActive ? "Active" : "Revoked",
+          lastActive: admin.isActive
+            ? admin.assignedAt
+              ? new Date(admin.assignedAt).toLocaleDateString()
+              : "Recently"
+            : admin.revokedAt
+              ? `Revoked ${new Date(admin.revokedAt).toLocaleDateString()}`
+              : "Revoked",
+        };
+      });
+
+      setMembers(mapped);
+    } catch (err) {
+      console.error("[Team & Roles] Fetch error:", err);
+      setError(
+        err instanceof Error ? err.message : "Unable to load CMS admins."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchAdmins = async () => {
-      try {
-        setLoading(true);
-        // Fetching from the backend route we found in admin.routes.js
-        const res = await fetch("http://localhost:5000/api/cms/admins", {
-          credentials: "include", // Send auth cookies
-        });
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch CMS admins. Are you logged in as Main Admin?");
-        }
-
-        const json = await res.json();
-        
-        // Handle potential response structures (direct array or nested in data)
-        const data = Array.isArray(json) ? json : json.data || [];
-
-        // Map backend data to the format this table expects
-        const mappedAdmins = data.map((admin: any) => {
-          const name = admin.name || admin.user?.name || "Unknown User";
-          const email = admin.email || admin.user?.email || "No email";
-          
-          // Generate initials from name
-          const initials = name
-            .split(" ")
-            .map((n: string) => n[0])
-            .join("")
-            .substring(0, 2)
-            .toUpperCase();
-
-          return {
-            id: admin.id || admin._id,
-            name: name,
-            email: email,
-            initials: initials || "AD",
-            role: admin.role || "CMS Admin",
-            status: "Active", // Assuming fetched admins are active
-            lastActive: admin.updatedAt ? new Date(admin.updatedAt).toLocaleDateString() : "Recently",
-          };
-        });
-
-        setMembers(mappedAdmins);
-      } catch (err: any) {
-        console.error(err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchAdmins();
-  }, []);
+  }, [fetchAdmins]);
+
+  const filteredMembers = useMemo(() => {
+    return members.filter((member) => {
+      const searchMatch =
+        member.name.toLowerCase().includes(search.toLowerCase()) ||
+        member.email.toLowerCase().includes(search.toLowerCase()) ||
+        String(member.userId).includes(search);
+
+      const roleMatch =
+        roleFilter === "all" ||
+        member.role.toLowerCase() === roleFilter.toLowerCase();
+
+      const statusMatch =
+        statusFilter === "all" ||
+        member.status.toLowerCase() === statusFilter.toLowerCase();
+
+      return searchMatch && roleMatch && statusMatch;
+    });
+  }, [members, search, roleFilter, statusFilter]);
+
+  const activeCount = members.filter(
+    (member) => member.status === "Active"
+  ).length;
+
+  const revokedCount = members.filter(
+    (member) => member.status === "Revoked"
+  ).length;
+
+  async function handleInvite() {
+    const numericUserId = Number(userId);
+
+    if (!userId.trim() || !Number.isInteger(numericUserId) || numericUserId <= 0) {
+      setError("Enter a valid numeric employee User ID.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setError("");
+      setSuccess("");
+
+      const response = await fetch("/api/cms/admins", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: numericUserId,
+        }),
+      });
+
+      const result = await readResponse(response);
+
+      setIsInviteModalOpen(false);
+      setUserId("");
+      setSuccess(result.message || "CMS access granted successfully.");
+
+      await fetchAdmins();
+    } catch (err) {
+      console.error("[Team & Roles] Invite error:", err);
+      setError(
+        err instanceof Error ? err.message : "Unable to grant CMS access."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleRevoke(member: Member) {
+    const confirmed = window.confirm(
+      `Are you sure you want to revoke CMS access for ${member.name}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setRevokingId(member.userId);
+      setError("");
+      setSuccess("");
+
+      const response = await fetch(
+        `/api/cms/admins/${encodeURIComponent(String(member.userId))}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      const result = await readResponse(response);
+
+      setSuccess(result.message || "CMS access revoked successfully.");
+
+      await fetchAdmins();
+    } catch (err) {
+      console.error("[Team & Roles] Revoke error:", err);
+      setError(
+        err instanceof Error ? err.message : "Unable to revoke CMS access."
+      );
+    } finally {
+      setRevokingId(null);
+    }
+  }
 
   return (
     <>
       {/* Page Header */}
       <div className="page-header">
         <div>
-          <h1>Team & Roles</h1>
-          <p>The right people, with the right access, across every website.</p>
+          <h1>Team &amp; Roles</h1>
+          <p>
+            The right people, with the right access, across every website.
+          </p>
         </div>
-        <div className="welcome-actions">
-          <button className="btn btn-mint" onClick={() => setIsInviteModalOpen(true)}>
-            <UserPlus size={16} /> Invite member
+
+        <div className="welcome-actions flex gap-2">
+          <button
+            className="btn"
+            onClick={fetchAdmins}
+            disabled={loading}
+            title="Refresh members"
+          >
+            <RefreshCw size={16} />
+          </button>
+
+          <button
+            className="btn btn-mint"
+            onClick={() => {
+              setError("");
+              setSuccess("");
+              setIsInviteModalOpen(true);
+            }}
+          >
+            <UserPlus size={16} />
+            Invite member
           </button>
         </div>
       </div>
+
+      {/* Feedback */}
+      {error && (
+        <div className="my-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 flex justify-between gap-3">
+          <span>{error}</span>
+          <button onClick={() => setError("")}>
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {success && (
+        <div className="my-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700 flex justify-between gap-3">
+          <span>{success}</span>
+          <button onClick={() => setSuccess("")}>
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Toolbar */}
       <div className="team-toolbar">
         <div className="team-search">
           <Search size={16} />
-          <input type="text" placeholder="Search team members..." />
+          <input
+            type="text"
+            placeholder="Search team members..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
         </div>
+
         <div className="team-select">
-          All roles <ChevronDown size={14} />
+          <select
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value)}
+            className="bg-transparent outline-none"
+          >
+            <option value="all">All roles</option>
+            <option value="admin">Admin</option>
+            <option value="super_admin">Super Admin</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="editor">Editor</option>
+            <option value="content_editor">Content Editor</option>
+          </select>
+          <ChevronDown size={14} />
         </div>
+
         <div className="team-select">
-          <Globe size={14} /> All websites <ChevronDown size={14} />
+          <Globe size={14} />
+          All websites
+          <ChevronDown size={14} />
         </div>
+
         <div className="team-select">
-          All statuses <ChevronDown size={14} />
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            className="bg-transparent outline-none"
+          >
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="revoked">Revoked</option>
+          </select>
+          <ChevronDown size={14} />
         </div>
+
         <div className="team-summary">
-          {loading ? "Loading..." : `${members.length} active · 0 invitations pending`}
+          {loading
+            ? "Loading..."
+            : `${activeCount} active · ${revokedCount} revoked`}
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="panel" style={{ padding: 0, minHeight: '400px' }}>
-        
-        {/* Loading State */}
-        {loading && (
+      <div
+        className="panel"
+        style={{ padding: 0, minHeight: "400px" }}
+      >
+        {loading ? (
           <div className="flex flex-col items-center justify-center h-[300px] text-[#073933]">
             <Loader2 className="w-8 h-8 animate-spin mb-4" />
             <p>Loading team members...</p>
           </div>
-        )}
-
-        {/* Error State */}
-        {!loading && error && (
+        ) : error && members.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-[300px] text-red-500">
             <p className="font-semibold mb-2">Error loading data</p>
             <p className="text-sm">{error}</p>
-            <p className="text-xs mt-2 text-gray-400">Check your browser console or backend terminal.</p>
+            <button
+              className="btn btn-mint mt-4"
+              onClick={fetchAdmins}
+            >
+              Retry
+            </button>
           </div>
-        )}
-
-        {/* Data Table */}
-        {!loading && !error && (
+        ) : (
           <table className="team-table">
             <thead>
               <tr>
@@ -143,44 +387,81 @@ export default function TeamRolesPage() {
                 <th>ROLE</th>
                 <th>STATUS</th>
                 <th>LAST ACTIVE</th>
-                <th></th>
+                <th>ACTIONS</th>
               </tr>
             </thead>
+
             <tbody>
-              {members.length === 0 ? (
+              {filteredMembers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-gray-500">
-                    No CMS admins found. Click "Invite member" to add one.
+                  <td
+                    colSpan={5}
+                    className="text-center py-8 text-gray-500"
+                  >
+                    {members.length === 0
+                      ? 'No CMS admin assignments found. Click "Invite member" to add one.'
+                      : "No members match your filters."}
                   </td>
                 </tr>
               ) : (
-                members.map((member) => (
+                filteredMembers.map((member) => (
                   <tr key={member.id}>
                     <td>
                       <div className="member-cell">
-                        <div className="member-avatar">{member.initials}</div>
+                        <div className="member-avatar">
+                          {member.initials}
+                        </div>
+
                         <div className="member-info">
                           <h4>{member.name}</h4>
                           <p>{member.email}</p>
+                          <p className="text-xs text-gray-400">
+                            User ID: {member.userId}
+                          </p>
                         </div>
                       </div>
                     </td>
+
                     <td>
-                      <span className="role-text">{member.role}</span>
+                      <span className="role-text">
+                        {member.role}
+                      </span>
                     </td>
+
                     <td>
-                      <span className={`status-badge ${member.status.toLowerCase()}`}>
+                      <span
+                        className={`status-badge ${member.status.toLowerCase()}`}
+                      >
                         {member.status}
                       </span>
                     </td>
+
                     <td>
-                      <span className="active-time">{member.lastActive}</span>
+                      <span className="active-time">
+                        {member.lastActive}
+                      </span>
                     </td>
+
                     <td>
-                      <div className="flex gap-2">
-                        <Edit size={16} />
-                        <MoreHorizontal size={16} />
-                      </div>
+                      {member.status === "Active" ? (
+                        <button
+                          onClick={() => handleRevoke(member)}
+                          disabled={revokingId === member.userId}
+                          className="flex items-center gap-2 text-red-600 hover:text-red-800 disabled:opacity-50"
+                          title="Revoke CMS access"
+                        >
+                          {revokingId === member.userId ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <UserMinus size={16} />
+                          )}
+                          Revoke
+                        </button>
+                      ) : (
+                        <span className="text-gray-400 text-sm">
+                          Access revoked
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -189,131 +470,234 @@ export default function TeamRolesPage() {
           </table>
         )}
 
-        {/* Table Footer */}
         <div className="team-table-footer">
           <span>CMS Admins managed by Main Admin.</span>
-          <a href="#">Manage pending invitations ↗</a>
+          <span>
+            {filteredMembers.length} of {members.length} assignments
+          </span>
         </div>
       </div>
 
-      {/* Role Cards Grid */}
+      {/* Role Cards */}
       <div className="roles-grid">
-        {/* Administrator */}
         <div className="role-card">
           <div className="role-card-header">
             <div className="role-card-title">
-              <Shield size={20} /> Administrator
+              <Shield size={20} />
+              Administrator
             </div>
-            <span className="role-card-count">{members.length} members</span>
+            <span className="role-card-count">
+              {members.filter(
+                (member) =>
+                  member.status === "Active" &&
+                  ["admin", "super_admin"].includes(member.role.toLowerCase())
+              ).length}{" "}
+              members
+            </span>
           </div>
+
           <p className="role-card-desc">
             Manage the workspace, all websites, integrations and team access.
           </p>
+
           <div className="role-features">
             <div className="role-feature-item">
-              <Check size={14} /> Full editorial & publishing access
+              <Check size={14} />
+              Full editorial &amp; publishing access
             </div>
             <div className="role-feature-item">
-              <Check size={14} /> Manage roles and security settings
+              <Check size={14} />
+              Manage roles and security settings
             </div>
           </div>
         </div>
 
-        {/* Editor */}
         <div className="role-card">
           <div className="role-card-header">
             <div className="role-card-title">
-              <FileEdit size={20} /> Editor
+              <FileEdit size={20} />
+              Editor
             </div>
-            <span className="role-card-count">0 members</span>
+            <span className="role-card-count">
+              {members.filter(
+                (member) =>
+                  member.status === "Active" &&
+                  ["editor", "content_editor"].includes(member.role.toLowerCase())
+              ).length}{" "}
+              members
+            </span>
           </div>
+
           <p className="role-card-desc">
             Coordinate the editorial workflow within assigned websites.
           </p>
+
           <div className="role-features">
             <div className="role-feature-item">
-              <Check size={14} /> Review, approve, schedule & publish
+              <Check size={14} />
+              Review, approve, schedule &amp; publish
             </div>
             <div className="role-feature-item">
-              <Check size={14} /> Manage media and website taxonomy
+              <Check size={14} />
+              Manage media and website taxonomy
             </div>
           </div>
         </div>
 
-        {/* Author */}
         <div className="role-card">
           <div className="role-card-header">
             <div className="role-card-title">
-              <PenTool size={20} /> Author
+              <PenTool size={20} />
+              Supervisor
             </div>
-            <span className="role-card-count">0 members</span>
+            <span className="role-card-count">
+              {members.filter(
+                (member) =>
+                  member.status === "Active" &&
+                  member.role.toLowerCase() === "supervisor"
+              ).length}{" "}
+              members
+            </span>
           </div>
+
           <p className="role-card-desc">
-            Create and refine articles for their assigned websites.
+            Supervise content operations and manage assigned CMS access.
           </p>
+
           <div className="role-features">
             <div className="role-feature-item">
-              <Check size={14} /> Create & edit their own drafts
+              <Check size={14} />
+              Access permitted CMS areas
             </div>
             <div className="role-feature-item">
-              <Check size={14} /> Submit for review · Cannot publish
+              <Check size={14} />
+              Coordinate content workflows
             </div>
           </div>
         </div>
       </div>
 
-      {/* Footer Note */}
       <div className="footer-note">
-        Website access limits which destinations a member can manage. Only administrators can grant workspace-wide access.
+        Website access limits which destinations a member can manage. Only
+        administrators can grant workspace-wide access.
       </div>
 
-      {/* --- INVITE MEMBER POPUP MODAL --- */}
+      {/* Invite Member Modal */}
       {isInviteModalOpen && (
-        <div 
+        <div
           style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(2px)', padding: '1rem'
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+            backdropFilter: "blur(2px)",
+            padding: "1rem",
           }}
-          onClick={() => setIsInviteModalOpen(false)}
+          onClick={() => !submitting && setIsInviteModalOpen(false)}
         >
-          <div 
+          <div
             style={{
-              backgroundColor: '#ffffff', borderRadius: '12px', width: '100%', maxWidth: '500px',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-              padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px'
+              backgroundColor: "#ffffff",
+              borderRadius: "12px",
+              width: "100%",
+              maxWidth: "500px",
+              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "20px",
             }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#1a1a1a', margin: 0 }}>
-                Add member
+            <div className="flex justify-between items-center">
+              <h2
+                style={{
+                  fontSize: "20px",
+                  fontWeight: "600",
+                  color: "#1a1a1a",
+                  margin: 0,
+                }}
+              >
+                Add CMS member
               </h2>
-              <button onClick={() => setIsInviteModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}>
+
+              <button
+                onClick={() => setIsInviteModalOpen(false)}
+                disabled={submitting}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
                 <X size={20} color="#666" />
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#4a4a4a', marginBottom: '8px' }}>
-                  User ID
-                </label>
-                <input type="text" placeholder="Enter User ID" style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '14px', outline: 'none' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#4a4a4a', marginBottom: '8px' }}>
-                  User Name
-                </label>
-                <input type="text" placeholder="Enter User Name" style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '14px', outline: 'none' }} />
-              </div>
+            <div>
+              <label className="block text-sm font-medium mb-2 text-gray-700">
+                Employee User ID
+              </label>
+
+              <input
+                type="number"
+                min="1"
+                step="1"
+                placeholder="Enter numeric User ID"
+                value={userId}
+                onChange={(event) => setUserId(event.target.value)}
+                disabled={submitting}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleInvite();
+                }}
+                style={{
+                  width: "100%",
+                  padding: "10px 14px",
+                  borderRadius: "8px",
+                  border: "1px solid #d1d5db",
+                  fontSize: "14px",
+                  outline: "none",
+                }}
+              />
+
+              <p className="text-xs text-gray-500 mt-2">
+                Enter the numeric database ID of an existing active employee.
+                The employee name and email will be loaded from the backend.
+              </p>
             </div>
 
-            <button 
-              onClick={() => setIsInviteModalOpen(false)}
-              style={{ width: '100%', backgroundColor: '#6ce3c8', color: '#0f4d40', fontWeight: '600', fontSize: '16px', padding: '12px', borderRadius: '8px', border: 'none', cursor: 'pointer', marginTop: '8px' }}
+            {error && (
+              <p className="text-sm text-red-600">{error}</p>
+            )}
+
+            <button
+              onClick={handleInvite}
+              disabled={submitting || !userId.trim()}
+              style={{
+                width: "100%",
+                backgroundColor: "#6ce3c8",
+                color: "#0f4d40",
+                fontWeight: "600",
+                fontSize: "16px",
+                padding: "12px",
+                borderRadius: "8px",
+                border: "none",
+                cursor: submitting ? "not-allowed" : "pointer",
+                opacity: submitting ? 0.7 : 1,
+                marginTop: "8px",
+              }}
             >
-              Access Admin
+              {submitting ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Loader2 size={18} className="animate-spin" />
+                  Granting access...
+                </span>
+              ) : (
+                "Grant CMS Access"
+              )}
             </button>
           </div>
         </div>

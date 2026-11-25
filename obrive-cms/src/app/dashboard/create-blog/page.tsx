@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import TipTapEditor from "@/components/editor/TipTapEditor";
 import {
   Save,
   Eye,
@@ -10,7 +11,6 @@ import {
   Edit2,
   Image as ImageIcon,
   Link as LinkIcon,
-  ChevronDown,
   X,
 } from "lucide-react";
 
@@ -19,9 +19,6 @@ type Media = {
   fileName?: string;
   originalName?: string;
   url: string;
-  sizeBytes?: number | string;
-  width?: number;
-  height?: number;
   altText?: string;
 };
 
@@ -30,7 +27,7 @@ type Blog = {
   title: string;
   slug: string;
   excerpt?: string | null;
-  content: any;
+  content: Record<string, any>;
   featuredImageId?: string | null;
   featuredImage?: Media | null;
 };
@@ -39,6 +36,11 @@ type ApiResult<T> = {
   success?: boolean;
   data?: T;
   message?: string;
+};
+
+const EMPTY_DOCUMENT = {
+  type: "doc",
+  content: [{ type: "paragraph" }],
 };
 
 function extractText(node: any): string {
@@ -56,31 +58,11 @@ function extractText(node: any): string {
   return `${ownText}${children}`;
 }
 
-function createDocument(text: string) {
-  const paragraphs = text
-    .split(/\n+/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-    .map((paragraph) => ({
-      type: "paragraph",
-      content: [{ type: "text", text: paragraph }],
-    }));
-
-  return {
-    type: "doc",
-    content: paragraphs.length
-      ? paragraphs
-      : [{ type: "paragraph" }],
-  };
-}
-
 async function readJson<T>(response: Response): Promise<T> {
   const text = await response.text();
 
   if (!text.trim()) {
-    throw new Error(
-      `The server returned an empty response (${response.status}).`
-    );
+    throw new Error(`Empty server response (${response.status}).`);
   }
 
   try {
@@ -99,7 +81,10 @@ export default function CreateBlogPage() {
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [excerpt, setExcerpt] = useState("");
-  const [contentText, setContentText] = useState("");
+
+  const [contentDocument, setContentDocument] =
+    useState<Record<string, any>>(EMPTY_DOCUMENT);
+
   const [seoTitle, setSeoTitle] = useState("");
   const [seoDescription, setSeoDescription] = useState("");
   const [altText, setAltText] = useState("");
@@ -115,33 +100,42 @@ export default function CreateBlogPage() {
 
   const isEditing = Boolean(blogId);
 
-  const generatedSlug = useMemo(() => {
-    return title
-      .toLowerCase()
-      .normalize("NFKD")
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  }, [title]);
+  const generatedSlug = useMemo(
+    () =>
+      title
+        .toLowerCase()
+        .normalize("NFKD")
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+    [title]
+  );
 
-  // Read the blog ID from the URL.
+  const contentText = useMemo(
+    () => extractText(contentDocument),
+    [contentDocument]
+  );
+
+  const wordCount = contentText.trim()
+    ? contentText.trim().split(/\s+/).length
+    : 0;
+
+  const readTime = Math.max(1, Math.ceil(wordCount / 200));
+
+  // Read blogId from URL for edit mode.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("blogId");
 
-    if (id) {
-      setBlogId(id);
-    }
+    if (id) setBlogId(id);
   }, []);
 
-  // Keep generated slug updated for new blogs.
+  // Automatically generate slug for new blogs.
   useEffect(() => {
-    if (!isEditing) {
-      setSlug(generatedSlug);
-    }
+    if (!isEditing) setSlug(generatedSlug);
   }, [generatedSlug, isEditing]);
 
-  // Fetch the existing blog when editing.
+  // Load an existing blog.
   useEffect(() => {
     if (!blogId) return;
 
@@ -153,7 +147,6 @@ export default function CreateBlogPage() {
 
       try {
         const response = await fetch(`/api/cms/blogs/${blogId}`, {
-          method: "GET",
           credentials: "include",
           cache: "no-store",
         });
@@ -171,18 +164,23 @@ export default function CreateBlogPage() {
         setTitle(blog.title || "");
         setSlug(blog.slug || "");
         setExcerpt(blog.excerpt || "");
-        setContentText(extractText(blog.content).trim());
+
+        setContentDocument(
+          blog.content && typeof blog.content === "object"
+            ? blog.content
+            : EMPTY_DOCUMENT
+        );
 
         if (blog.featuredImage) {
           setSelectedImage(blog.featuredImage);
           setAltText(blog.featuredImage.altText || "");
         }
       } catch (err) {
-        if (cancelled) return;
-
-        setError(
-          err instanceof Error ? err.message : "Unable to load blog."
-        );
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Unable to load blog."
+          );
+        }
       } finally {
         if (!cancelled) setLoadingBlog(false);
       }
@@ -195,7 +193,7 @@ export default function CreateBlogPage() {
     };
   }, [blogId]);
 
-  // Load media library.
+  // Load Media Library.
   useEffect(() => {
     let cancelled = false;
 
@@ -209,7 +207,7 @@ export default function CreateBlogPage() {
         const result = await readJson<ApiResult<Media[]>>(response);
 
         if (!response.ok) {
-          throw new Error(result.message || "Unable to load media library.");
+          throw new Error(result.message || "Unable to load media.");
         }
 
         if (!cancelled) {
@@ -229,24 +227,19 @@ export default function CreateBlogPage() {
     };
   }, []);
 
-  const wordCount = contentText.trim()
-    ? contentText.trim().split(/\s+/).length
-    : 0;
-
-  const readTime = Math.max(1, Math.ceil(wordCount / 200));
-
-  async function saveDraft() {
+  // Create or update a draft. Returns its database ID.
+  async function saveDraft(): Promise<string | null> {
     setError("");
     setSuccess("");
 
     if (!title.trim()) {
       setError("Please enter a blog title.");
-      return;
+      return null;
     }
 
     if (!contentText.trim()) {
       setError("Please enter some blog content.");
-      return;
+      return null;
     }
 
     setSaving(true);
@@ -256,20 +249,16 @@ export default function CreateBlogPage() {
         title: title.trim(),
         slug: slug.trim() || generatedSlug,
         excerpt: excerpt.trim(),
-        content: createDocument(contentText),
+        content: contentDocument,
         featuredImageId: selectedImage?.id || null,
       };
 
       const response = await fetch(
-        isEditing
-          ? `/api/cms/blogs/${blogId}`
-          : "/api/cms/blogs",
+        isEditing ? `/api/cms/blogs/${blogId}` : "/api/cms/blogs",
         {
           method: isEditing ? "PATCH" : "POST",
           credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         }
       );
@@ -280,74 +269,46 @@ export default function CreateBlogPage() {
         throw new Error(result.message || "Unable to save the blog.");
       }
 
+      const savedId = result.data?.id || blogId;
+
+      if (!savedId) {
+        throw new Error("The server saved the blog but did not return its ID.");
+      }
+
+      setBlogId(savedId);
       setSuccess(
-        isEditing
-          ? "Blog updated successfully."
-          : "Blog draft saved successfully."
+        isEditing ? "Blog updated successfully." : "Draft saved successfully."
       );
 
-      setTimeout(() => {
-        router.push("/dashboard/blogs");
-        router.refresh();
-      }, 900);
+      return savedId;
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
       );
+      return null;
     } finally {
       setSaving(false);
     }
   }
 
-  async function previewBlog() {
-    if (!blogId) {
-      setError("Save the blog first to preview it.");
-      return;
+  async function handleSaveDraft() {
+    const id = await saveDraft();
+
+    if (id) {
+      setTimeout(() => {
+        router.push("/dashboard/blogs");
+        router.refresh();
+      }, 500);
     }
+  }
 
-    try {
-      const response = await fetch(
-        `/api/cms/blogs/${blogId}/preview`,
-        {
-          credentials: "include",
-          cache: "no-store",
-        }
-      );
+  // Save the latest content before opening the real preview.
+  async function handlePreview() {
+    const id = await saveDraft();
 
-      const result = await readJson<ApiResult<Blog>>(response);
-
-      if (!response.ok) {
-        throw new Error(result.message || "Unable to load preview.");
-      }
-
-      const previewWindow = window.open("", "_blank");
-
-      if (!previewWindow) {
-        throw new Error("Please allow pop-ups to open the preview.");
-      }
-
-      const previewText = extractText(result.data?.content);
-
-      previewWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <title>${title.replace(/</g, "&lt;")}</title>
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-          </head>
-          <body style="font-family:Arial,sans-serif;max-width:850px;margin:50px auto;padding:20px;line-height:1.8">
-            <h1>${title.replace(/</g, "&lt;")}</h1>
-            <p>${excerpt.replace(/</g, "&lt;")}</p>
-            <hr/>
-            <pre style="white-space:pre-wrap;font-family:inherit">${previewText.replace(/</g, "&lt;")}</pre>
-          </body>
-        </html>
-      `);
-
-      previewWindow.document.close();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Preview failed."
+    if (id) {
+      router.push(
+        `/dashboard/create-blog/preview?blogId=${encodeURIComponent(id)}`
       );
     }
   }
@@ -373,7 +334,7 @@ export default function CreateBlogPage() {
         <div className="welcome-actions">
           <button
             className="btn btn-outline"
-            onClick={saveDraft}
+            onClick={handleSaveDraft}
             disabled={saving}
           >
             <Save size={16} />
@@ -382,14 +343,15 @@ export default function CreateBlogPage() {
 
           <button
             className="btn btn-outline"
-            onClick={previewBlog}
+            onClick={handlePreview}
+            disabled={saving}
           >
             <Eye size={16} /> Preview
           </button>
 
           <button
             className="btn btn-mint"
-            onClick={saveDraft}
+            onClick={handleSaveDraft}
             disabled={saving}
           >
             <Send size={16} />
@@ -416,9 +378,10 @@ export default function CreateBlogPage() {
 
       <div className="editor-grid">
         <div className="editor-main">
+          {/* Article details */}
           <div className="editor-card">
             <h3 className="michroma">
-              ARTICLE DETAILS{" "}
+              ARTICLE DETAILS
               <span className="badge-draft">Draft · not live</span>
             </h3>
 
@@ -433,12 +396,14 @@ export default function CreateBlogPage() {
             <div className="slug-row">
               <LinkIcon size={12} />
               <span>/blog/</span>
+
               <input
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="blog-url-slug"
                 className="min-w-0 flex-1 bg-transparent outline-none"
               />
+
               <Edit2 size={12} className="edit-icon" />
             </div>
 
@@ -453,19 +418,16 @@ export default function CreateBlogPage() {
             />
           </div>
 
+          {/* Tiptap editor */}
           <div className="editor-card" style={{ padding: 0 }}>
             <div className="rich-text-toolbar">
-              <span className="toolbar-select">
-                Article content <ChevronDown size={14} />
-              </span>
+              <span className="toolbar-select">Article content</span>
             </div>
 
             <div className="rich-text-content">
-              <textarea
-                value={contentText}
-                onChange={(e) => setContentText(e.target.value)}
-                placeholder="Start writing your article here. Separate paragraphs with a new line."
-                className="w-full min-h-[420px] resize-y border-0 bg-transparent p-2 outline-none"
+              <TipTapEditor
+                content={contentDocument}
+                onChange={setContentDocument}
               />
             </div>
 
@@ -473,6 +435,7 @@ export default function CreateBlogPage() {
               <span>
                 {wordCount} words · {readTime} min read
               </span>
+
               <span>
                 {saving
                   ? "Saving..."
@@ -481,6 +444,7 @@ export default function CreateBlogPage() {
             </div>
           </div>
 
+          {/* SEO preview */}
           <div className="editor-card">
             <h3>Search engine preview</h3>
 
@@ -488,7 +452,6 @@ export default function CreateBlogPage() {
               <div className="seo-input-group">
                 <label>SEO title · {seoTitle.length} / 60</label>
                 <input
-                  type="text"
                   className="seo-input"
                   maxLength={60}
                   value={seoTitle}
@@ -502,7 +465,6 @@ export default function CreateBlogPage() {
                   SEO description · {seoDescription.length} / 160
                 </label>
                 <input
-                  type="text"
                   className="seo-input"
                   maxLength={160}
                   value={seoDescription}
@@ -525,13 +487,15 @@ export default function CreateBlogPage() {
             </div>
 
             <p className="mt-3 text-xs text-amber-700">
-              SEO fields are currently preview-only. Your backend update
-              API does not accept SEO metadata yet.
+              SEO fields are preview-only; the current blog API does not save
+              SEO metadata.
             </p>
           </div>
         </div>
 
+        {/* Right sidebar */}
         <div className="editor-sidebar">
+          {/* Featured image */}
           <div className="editor-card">
             <h3 className="microgramma">Featured image</h3>
 
@@ -551,7 +515,10 @@ export default function CreateBlogPage() {
 
                 <button
                   className="btn btn-outline mt-3"
-                  onClick={() => setSelectedImage(null)}
+                  onClick={() => {
+                    setSelectedImage(null);
+                    setAltText("");
+                  }}
                 >
                   <X size={14} /> Remove image
                 </button>
@@ -581,6 +548,7 @@ export default function CreateBlogPage() {
             />
           </div>
 
+          {/* Organization */}
           <div className="editor-card">
             <h3 className="microgramma">Organization</h3>
 
@@ -591,25 +559,24 @@ export default function CreateBlogPage() {
             <div className="org-row mt-4">
               <label>Category</label>
               <span className="text-sm text-muted-foreground">
-                Category API not available yet
+                Category selection is not connected yet.
               </span>
             </div>
 
             <div className="mt-4">
               <label className="excerpt-label">Tags</label>
               <p className="text-sm text-muted-foreground">
-                Tag creation is not supported by the current create-blog API.
+                Tag selection is not connected yet.
               </p>
             </div>
           </div>
 
+          {/* Target websites */}
           <div className="editor-card">
             <h3 className="microgramma">Target websites</h3>
-
             <p className="text-sm text-muted-foreground">
-              Website destinations can be added after the blog is created.
+              Website destinations can be configured after the blog is saved.
             </p>
-
             <p className="mt-3 text-xs text-amber-700">
               No websites have been selected.
             </p>
@@ -617,6 +584,7 @@ export default function CreateBlogPage() {
         </div>
       </div>
 
+      {/* Media library modal */}
       {showMedia && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6">
@@ -624,7 +592,8 @@ export default function CreateBlogPage() {
               <h2 className="text-xl font-semibold">
                 Choose featured image
               </h2>
-              <button onClick={() => setShowMedia(false)}>
+
+              <button onClick={() => setShowMedia(false)} aria-label="Close">
                 <X />
               </button>
             </div>
@@ -652,6 +621,7 @@ export default function CreateBlogPage() {
                       alt={item.altText || ""}
                       className="h-32 w-full rounded-md object-cover"
                     />
+
                     <p className="mt-2 truncate text-xs">
                       {item.originalName || item.fileName || "Media"}
                     </p>

@@ -1,35 +1,102 @@
-import { Search, Bell, ChevronDown, LayoutPanelLeft } from "lucide-react";
+
+"use client";
+
+import { Bell, ChevronDown, LayoutDashboard } from "lucide-react";
+import { useEffect, useState } from "react";
+
+type HeaderUser = {
+  name?: string;
+  email?: string;
+  role?: string;
+};
 
 export default function Header() {
+  const [user, setUser] = useState<HeaderUser | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUser() {
+      try {
+        const response = await fetch("/api/auth/me", {
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        if (!response.ok) return;
+
+        const result = await response.json();
+
+        const currentUser =
+          result?.user ||
+          result?.data?.user ||
+          result?.data ||
+          null;
+
+        if (active && currentUser) {
+          setUser({
+            name: currentUser.name,
+            email: currentUser.email,
+            role: currentUser.role,
+          });
+        }
+      } catch (error) {
+        console.error("Unable to load header user:", error);
+      }
+    }
+
+    loadUser();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayName = user?.name || "Loading...";
+  const displayRole = user?.role
+    ? user.role
+        .replace(/[_-]/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    : " ";
+
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <header className="top-header">
-      {/* Left Side */}
       <div className="header-breadcrumb">
-        <LayoutPanelLeft className="workspace-icon" size={18} />
-        <span>Demo workspace</span>
-        <span className="breadcrumb-divider">/</span>
-        <strong>Multi-website overview</strong>
+        <LayoutDashboard className="workspace-icon" size={20} />
+
+        <div>
+          <strong>Obrive Central CMS</strong>
+        </div>
       </div>
 
-      {/* Right Side */}
       <div className="header-right">
-        <div className="header-search">
-          <Search size={16} />
-          <input type="text" placeholder="Search articles, media and more..." />
-          <kbd>⌘ K</kbd>
-        </div>
-
-        <button className="notification-button">
+        <button
+          type="button"
+          className="notification-button"
+          aria-label="Notifications"
+        >
           <Bell size={20} />
-          <i></i>
+          <i />
         </button>
 
         <div className="header-user">
-          <div className="avatar">AM</div>
-          <div>
-            <strong>Alex Morgan</strong>
-            <small>Administrator</small>
+          <div className="avatar">
+            {initials || "U"}
           </div>
+
+          <div>
+            <strong>{displayName}</strong>
+            <small>{displayRole}</small>
+          </div>
+
           <ChevronDown className="user-chevron" size={16} />
         </div>
       </div>

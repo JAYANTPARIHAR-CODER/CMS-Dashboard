@@ -9,13 +9,29 @@ function getAccessToken(request: NextRequest) {
   );
 }
 
+// Safely return the backend response without assuming it is valid JSON.
+async function forwardResponse(response: Response) {
+  const responseBody = await response.text();
+
+  return new NextResponse(responseBody || JSON.stringify({
+    success: response.ok,
+    message: response.ok ? "Request successful" : "Backend request failed",
+  }), {
+    status: response.status,
+    headers: {
+      "Content-Type":
+        response.headers.get("content-type") || "application/json",
+    },
+  });
+}
+
 // GET: Fetch media
 export async function GET(request: NextRequest) {
   const accessToken = getAccessToken(request);
 
   if (!accessToken) {
     return NextResponse.json(
-      { message: "Authentication required. Please log in again." },
+      { success: false, message: "Authentication required. Please log in again." },
       { status: 401 }
     );
   }
@@ -34,19 +50,12 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    const responseBody = await backendResponse.text();
+    return await forwardResponse(backendResponse);
+  } catch (error) {
+    console.error("[CMS Media GET] Backend connection error:", error);
 
-    return new NextResponse(responseBody, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type":
-          backendResponse.headers.get("content-type") ||
-          "application/json",
-      },
-    });
-  } catch {
     return NextResponse.json(
-      { message: "Unable to connect to the CMS backend." },
+      { success: false, message: "Unable to connect to the CMS backend." },
       { status: 502 }
     );
   }
@@ -58,7 +67,7 @@ export async function POST(request: NextRequest) {
 
   if (!accessToken) {
     return NextResponse.json(
-      { message: "Authentication required. Please log in again." },
+      { success: false, message: "Authentication required. Please log in again." },
       { status: 401 }
     );
   }
@@ -69,10 +78,23 @@ export async function POST(request: NextRequest) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { message: "Please select a file to upload." },
+        { success: false, message: "Please select a valid file to upload." },
         { status: 400 }
       );
     }
+
+    if (file.size === 0) {
+      return NextResponse.json(
+        { success: false, message: "The selected file is empty." },
+        { status: 400 }
+      );
+    }
+
+    console.log("[CMS Media Upload] Uploading:", {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    });
 
     const backendResponse = await fetch(
       getBackendApiUrl("/cms/media/upload"),
@@ -81,6 +103,8 @@ export async function POST(request: NextRequest) {
         headers: {
           Cookie: `accessToken=${accessToken}`,
         },
+        // Do not manually set Content-Type.
+        // fetch must generate the multipart boundary.
         body: formData,
         cache: "no-store",
       }
@@ -88,17 +112,38 @@ export async function POST(request: NextRequest) {
 
     const responseBody = await backendResponse.text();
 
-    return new NextResponse(responseBody, {
+    console.log("[CMS Media Upload] Backend response:", {
       status: backendResponse.status,
-      headers: {
-        "Content-Type":
-          backendResponse.headers.get("content-type") ||
-          "application/json",
-      },
+      body: responseBody.slice(0, 2000),
     });
-  } catch {
+
+    return new NextResponse(
+      responseBody || JSON.stringify({
+        success: backendResponse.ok,
+        message: backendResponse.ok
+          ? "Media uploaded successfully."
+          : "Backend media upload failed.",
+      }),
+      {
+        status: backendResponse.status,
+        headers: {
+          "Content-Type":
+            backendResponse.headers.get("content-type") ||
+            "application/json",
+        },
+      }
+    );
+  } catch (error) {
+    console.error("[CMS Media Upload] Error:", error);
+
     return NextResponse.json(
-      { message: "Media upload failed." },
+      {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "An unexpected media upload error occurred.",
+      },
       { status: 502 }
     );
   }
