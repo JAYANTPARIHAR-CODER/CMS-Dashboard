@@ -1,4 +1,6 @@
+
 "use client";
+
 import { LogOut, MessageCircle, X, Monitor } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -32,10 +34,38 @@ export default function Sidebar({
 }) {
   const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
+
   const normalizedRole = String(currentRole || "").toLowerCase();
+
   const canSeeConferences =
     normalizedRole === "supervisor" || normalizedRole === "admin";
 
+  // Main website to CMS Single Sign-On
+  const openCmsDashboard = () => {
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("accessToken");
+
+    if (!token) {
+      router.push("/employee-login");
+      return;
+    }
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = "http://localhost:3001/api/auth/sso";
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "token";
+    input.value = token;
+
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+  };
+
+  // Logout
   const handleLogout = async () => {
     try {
       await apiFetch("/auth/logout", {
@@ -45,6 +75,7 @@ export default function Sidebar({
       console.error("Logout failed", error);
     } finally {
       clearAuthStorage();
+
       if (normalizedRole === "client") {
         router.push("/client-login");
       } else {
@@ -59,6 +90,7 @@ export default function Sidebar({
 
   return (
     <>
+      {/* MOBILE VIEW */}
       {mobileOpen ? (
         <button
           type="button"
@@ -68,9 +100,12 @@ export default function Sidebar({
         />
       ) : null}
 
-      {/* MOBILE VIEW */}
       <div
-        className={`${mobileOpen ? "translate-x-0 rtl:translate-x-0" : "-translate-x-full rtl:translate-x-full"} fixed inset-y-2 start-2 z-50 w-[min(18rem,calc(100vw-1rem))] transition-transform duration-300 md:hidden`}
+        className={`${
+          mobileOpen
+            ? "translate-x-0 rtl:translate-x-0"
+            : "-translate-x-full rtl:translate-x-full"
+        } fixed inset-y-2 start-2 z-50 w-[min(18rem,calc(100vw-1rem))] transition-transform duration-300 md:hidden`}
       >
         <div className="h-full rounded-lg bg-white border-e border-gray-200 shadow-sm">
           <div className="flex h-full flex-col">
@@ -110,7 +145,9 @@ export default function Sidebar({
                   >
                     <Icon className="h-5 w-5 shrink-0" />
                     <span
-                      className={`text-sm ${active ? "font-bold" : "font-medium"}`}
+                      className={`text-sm ${
+                        active ? "font-bold" : "font-medium"
+                      }`}
                     >
                       {item.label}
                     </span>
@@ -136,8 +173,7 @@ export default function Sidebar({
                 <button
                   type="button"
                   onClick={() => {
-                    // Updated to point to Port 3001 (CMS)
-                    window.location.href = "http://localhost:3001/dashboard"; 
+                    openCmsDashboard();
                     onMobileClose?.();
                   }}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db]"
@@ -149,7 +185,7 @@ export default function Sidebar({
             )}
 
             <div
-              className="mx-4 mb-4 flex h-60 flex-col justify-end rounded-2xl bg-[#D9F2F2] sm:bg-fill  bg-center bg-no-repeat p-3"
+              className="mx-4 mb-4 flex h-60 flex-col justify-end rounded-2xl bg-[#D9F2F2] sm:bg-fill bg-center bg-no-repeat p-3"
               style={{ backgroundImage: `url(${supportImg.src})` }}
             >
               <button
@@ -179,13 +215,17 @@ export default function Sidebar({
 
       {/* DESKTOP VIEW */}
       <div
-        className={`${isCollapsed ? "w-20" : "w-64"} hidden h-full bg-white border-e border-gray-200 md:flex md:flex-col transition-all duration-300 rounded-lg shadow-sm`}
+        className={`${
+          isCollapsed ? "w-20" : "w-64"
+        } hidden h-full bg-white border-e border-gray-200 md:flex md:flex-col transition-all duration-300 rounded-lg shadow-sm`}
       >
         <div className="p-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <Link
               href="/"
-              className={`flex items-center ${isCollapsed ? "justify-center w-full" : ""}`}
+              className={`flex items-center ${
+                isCollapsed ? "justify-center w-full" : ""
+              }`}
             >
               <PrimaryLogo
                 width={isCollapsed ? 40 : 60}
@@ -258,7 +298,9 @@ export default function Sidebar({
                 <Icon className="w-5 h-5 shrink-0" />
                 {!isCollapsed && (
                   <span
-                    className={`text-sm ${active ? "font-bold" : "font-medium"}`}
+                    className={`text-sm ${
+                      active ? "font-bold" : "font-medium"
+                    }`}
                   >
                     {item.label}
                   </span>
@@ -289,10 +331,7 @@ export default function Sidebar({
             {/* DESKTOP CMS BUTTON */}
             <button
               type="button"
-              onClick={() => {
-                // Updated to point to Port 3001 (CMS)
-                window.location.href = "http://localhost:3001/dashboard";
-              }}
+              onClick={openCmsDashboard}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db] cursor-pointer"
             >
               <Monitor className="h-5 w-5 shrink-0" />
