@@ -4367,3 +4367,20 @@ input:checked + .slider:before {
 .brand-copy small {
   color: #073f37 !important;
 }
+
+@media (max-width: 950px) {
+  .editor-page-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .editor-page-header .welcome-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .editor-page-header .welcome-actions .btn {
+    flex: 1 1 140px;
+  }
+}

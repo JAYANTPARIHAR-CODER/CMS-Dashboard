@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getBackendApiUrl } from "@/lib/backend-api";
 
 export async function POST(request: Request) {
   try {
@@ -12,36 +13,57 @@ export async function POST(request: Request) {
       );
     }
 
-    // Forward credentials to the Obrive backend authentication API
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "https://obrive.com/api";
-
-    const authResponse = await fetch(`${backendUrl}/auth/login`, {
+    const authResponse = await fetch(`${getBackendApiUrl()}/auth/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ email, password }),
-      credentials: "include",
+      cache: "no-store",
     });
 
+    const authData = await authResponse.json().catch(() => null);
     if (!authResponse.ok) {
-      const errorData = await authResponse.json();
       return NextResponse.json(
-        { error: errorData.message || "Invalid credentials" },
+        { error: authData?.message || "Invalid credentials" },
         { status: authResponse.status }
       );
     }
 
-    const userData = await authResponse.json();
+    const accessToken = authData?.data?.accessToken;
+    const refreshToken = authData?.data?.refreshToken;
+    const user = authData?.data?.user;
 
-    // Create a session with user role and permissions
+    if (!accessToken || !user) {
+      return NextResponse.json(
+        { error: "The backend login response did not include a valid session." },
+        { status: 502 }
+      );
+    }
+
+    const cmsAccessResponse = await fetch(`${getBackendApiUrl()}/cms/me`, {
+      headers: {
+        Accept: "application/json",
+        Cookie: `accessToken=${accessToken}`,
+      },
+      cache: "no-store",
+    });
+    const cmsAccessData = await cmsAccessResponse.json().catch(() => null);
+
+    if (!cmsAccessResponse.ok) {
+      return NextResponse.json(
+        { error: cmsAccessData?.message || "This account does not have CMS access." },
+        { status: cmsAccessResponse.status }
+      );
+    }
+
     const response = NextResponse.json({
       success: true,
-      user: userData.user,
+      authorized: true,
+      user,
     });
 
-    // Set authentication cookie - HttpOnly, secure flag for production
-    response.cookies.set("obrive_session", userData.sessionToken, {
+    response.cookies.set("accessToken", accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
@@ -49,25 +71,13 @@ export async function POST(request: Request) {
       maxAge: 86400, // 24 hours
     });
 
-    // Set user role cookie for role-based access control
-    if (userData.user?.role) {
-      response.cookies.set("obrive_role", userData.user.role, {
+    if (refreshToken) {
+      response.cookies.set("refreshToken", refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
-        maxAge: 86400,
-      });
-    }
-
-    // Set user ID cookie
-    if (userData.user?.id) {
-      response.cookies.set("obrive_user_id", userData.user.id, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 86400,
+        maxAge: 7 * 86400,
       });
     }
 
@@ -75,8 +85,8 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
+      { error: "Unable to connect to the authentication service." },
+      { status: 502 }
     );
   }
 }

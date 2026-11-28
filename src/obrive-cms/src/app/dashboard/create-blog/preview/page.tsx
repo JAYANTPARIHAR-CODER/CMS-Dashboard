@@ -1,217 +1,428 @@
-import { 
-  ArrowLeft, ChevronDown, Monitor, Tablet, Smartphone, 
-  X, CheckCircle2, Check, Globe 
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Globe,
+  Loader2,
+  Monitor,
+  Smartphone,
+  Tablet,
+  X,
 } from "lucide-react";
-import Link from "next/link";
+import {
+  CmsBlog,
+  CmsDestination,
+  CmsWebsite,
+  cmsRequest,
+  errorMessage,
+} from "@/lib/cms-api";
+import { CmsRichContent } from "@/lib/cms-content";
+
+function websiteSupportsPublishing(website: CmsWebsite) {
+  return website.domain.toLowerCase().replace(/^www\./, "") === "obrive.com";
+}
+
+function destinationLabel(destination: CmsDestination) {
+  if (destination.status === "PUBLISHED") return "Published in CMS";
+  if (destination.status === "SCHEDULED") {
+    const scheduledTime = destination.scheduledAt
+      ? new Date(destination.scheduledAt).getTime()
+      : 0;
+    return scheduledTime > Date.now() ? "Scheduled" : "Queued / processing";
+  }
+  return destination.status.charAt(0) + destination.status.slice(1).toLowerCase();
+}
+
+function sleep(milliseconds: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
 
 export default function PreviewPublishPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const blogId = searchParams.get("id");
+  const [blog, setBlog] = useState<CmsBlog | null>(null);
+  const [websites, setWebsites] = useState<CmsWebsite[]>([]);
+  const [selectedWebsiteIds, setSelectedWebsiteIds] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const refreshBlog = useCallback(async () => {
+    if (!blogId) throw new Error("Missing blog ID. Save the draft before previewing.");
+    const response = await cmsRequest<CmsBlog>(`blogs/${blogId}`);
+    setBlog(response.data);
+    return response.data;
+  }, [blogId]);
+
+  useEffect(() => {
+    let active = true;
+    const loadPreview = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        if (!blogId) throw new Error("Missing blog ID. Save the draft before previewing.");
+        const [blogResponse, websiteResponse] = await Promise.all([
+          cmsRequest<CmsBlog>(`blogs/${blogId}/preview`),
+          cmsRequest<CmsWebsite[]>("websites"),
+        ]);
+        if (!active) return;
+        const availableWebsites = websiteResponse.data.filter(
+          (website) => website.isActive,
+        );
+        setBlog(blogResponse.data);
+        setWebsites(availableWebsites);
+        const supportedWebsiteIds = new Set(
+          availableWebsites.filter(websiteSupportsPublishing).map((website) => website.id),
+        );
+        const assignedIds = blogResponse.data.destinations
+          .map((destination) => destination.websiteId)
+          .filter((websiteId) => supportedWebsiteIds.has(websiteId));
+        setSelectedWebsiteIds(
+          assignedIds.length
+            ? assignedIds
+            : availableWebsites
+                .filter(websiteSupportsPublishing)
+                .map((website) => website.id),
+        );
+      } catch (loadError) {
+        if (active) setError(errorMessage(loadError));
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    void loadPreview();
+    return () => {
+      active = false;
+    };
+  }, [blogId]);
+
+  const toggleWebsite = (websiteId: string) => {
+    setSelectedWebsiteIds((selected) =>
+      selected.includes(websiteId)
+        ? selected.filter((id) => id !== websiteId)
+        : [...selected, websiteId],
+    );
+  };
+
+  const handlePublish = async () => {
+    if (!blog || selectedWebsiteIds.length === 0) {
+      setError("Select an active publishing destination first.");
+      return;
+    }
+
+    const selectedWebsites = websites.filter((website) =>
+      selectedWebsiteIds.includes(website.id),
+    );
+    const unsupportedWebsite = selectedWebsites.find(
+      (website) => !websiteSupportsPublishing(website),
+    );
+    if (unsupportedWebsite) {
+      setError(`${unsupportedWebsite.name} is not supported by the current publishing API.`);
+      return;
+    }
+
+    setIsPublishing(true);
+    setError(null);
+    setMessage(null);
+    try {
+      let currentBlog = blog;
+      for (const website of selectedWebsites) {
+        let destination = currentBlog.destinations.find(
+          (item) => item.websiteId === website.id,
+        );
+        if (!destination) {
+          const created = await cmsRequest<CmsDestination>("destinations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ blogId: currentBlog.id, websiteId: website.id }),
+          });
+          destination = created.data;
+          currentBlog = {
+            ...currentBlog,
+            destinations: [...currentBlog.destinations, destination],
+          };
+          setBlog(currentBlog);
+        }
+
+        if (destination.status === "PUBLISHED") continue;
+        if (!["DRAFT", "SCHEDULED", "FAILED"].includes(destination.status)) {
+          setMessage(
+            `${website.name} is ${destinationLabel(destination)}. Waiting for the backend status.`,
+          );
+          continue;
+        }
+
+        const publishResponse = await cmsRequest<CmsDestination>(
+          `destinations/${destination.id}/publish`,
+          { method: "POST" },
+        );
+        currentBlog = {
+          ...currentBlog,
+          destinations: currentBlog.destinations.map((item) =>
+            item.id === destination?.id ? publishResponse.data : item,
+          ),
+        };
+        setBlog(currentBlog);
+        setMessage("Publish request accepted. Waiting for backend confirmation…");
+      }
+
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        await sleep(1500);
+        currentBlog = await refreshBlog();
+        const selectedDestinations = currentBlog.destinations.filter((destination) =>
+          selectedWebsiteIds.includes(destination.websiteId),
+        );
+        const failedDestination = selectedDestinations.find(
+          (destination) => destination.status === "FAILED",
+        );
+        if (failedDestination) {
+          throw new Error(
+            failedDestination.lastError ||
+              `Publishing to ${failedDestination.website.name} failed.`,
+          );
+        }
+        if (
+          selectedDestinations.length === selectedWebsiteIds.length &&
+          selectedDestinations.every(
+            (destination) => destination.status === "PUBLISHED",
+          )
+        ) {
+          setMessage(
+            "The backend marked this CMS destination PUBLISHED. Delivery to the public website is not confirmed.",
+          );
+          return;
+        }
+      }
+      setMessage(
+        "The publish request is still processing. The page will show the backend status when you refresh.",
+      );
+    } catch (publishError) {
+      setError(errorMessage(publishError));
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  if (isLoading) return <p role="status">Loading blog preview…</p>;
+
+  if (!blog) {
+    return (
+      <div role="alert">
+        <p>{error || "Blog not found."}</p>
+        <button className="btn btn-outline" onClick={() => router.push("/dashboard/blogs")}>
+          Back to blogs
+        </button>
+      </div>
+    );
+  }
+
+  const primaryDestination = blog.destinations.find(
+    (destination) =>
+      destination.website.domain.toLowerCase().replace(/^www\./, "") === "obrive.com",
+  );
+  const imageUrl = blog.featuredImage?.url;
+  const allSelectedPublished =
+    selectedWebsiteIds.length > 0 &&
+    selectedWebsiteIds.every((websiteId) =>
+      blog.destinations.some(
+        (destination) =>
+          destination.websiteId === websiteId &&
+          destination.status === "PUBLISHED",
+      ),
+    );
+
   return (
     <>
-      {/* Top Header */}
       <div className="editor-page-header">
         <div>
           <h1>Preview & publish</h1>
-          <p>A final look at your story, before it reaches the world.</p>
+          <p>Review saved CMS content and confirm each website destination.</p>
         </div>
         <div className="welcome-actions">
-          <Link href="/dashboard/create-blog" className="btn btn-outline">
+          <button
+            className="btn btn-outline"
+            onClick={() => router.push(`/dashboard/create-blog?id=${blog.id}`)}
+          >
             <ArrowLeft size={16} /> Back to editor
-          </Link>
+          </button>
         </div>
       </div>
 
+      {error && (
+        <div role="alert" style={{ marginBottom: "16px", color: "#a33b32" }}>
+          {error}
+        </div>
+      )}
+      {message && (
+        <div role="status" style={{ marginBottom: "16px", color: "#168c75" }}>
+          {message}
+        </div>
+      )}
+
       <div className="preview-layout">
-        
-        {/* Left Column (Article Preview) */}
         <div className="preview-main">
-          
           <div className="preview-toolbar">
             <div className="site-selector">
               <Globe size={14} /> Obrive.com <ChevronDown size={14} />
             </div>
-            
             <div className="device-toggles">
               <Monitor size={16} className="active" />
               <Tablet size={16} />
               <Smartphone size={16} />
             </div>
-
-            <span className="badge-draft">Draft preview</span>
+            <span className="badge-draft">
+              {primaryDestination ? destinationLabel(primaryDestination) : "Draft preview"}
+            </span>
           </div>
 
-          <div className="preview-article">
+          <article className="preview-article">
             <div className="preview-meta">
-              Mixed Reality <span>/</span> 2 min read
+              {blog.category?.name || "Uncategorized"} <span>/</span>{" "}
+              {blog.updatedAt ? new Date(blog.updatedAt).toLocaleDateString() : ""}
             </div>
-            
-            <h1 className="preview-title">
-              Designing Immersive Experiences That Matter
-            </h1>
-            
-            <p className="preview-excerpt">
-              The best immersive experiences begin with people, not hardware. Explore how purposeful design turns emerging technology into meaningful everyday outcomes.
-            </p>
-            
+            <h1 className="preview-title">{blog.title}</h1>
+            {blog.excerpt && <p className="preview-excerpt">{blog.excerpt}</p>}
             <div className="preview-author">
-              <strong>Alex Morgan</strong> · Publication date shown after publishing
+              <strong>User {blog.author.id}</strong> ·{" "}
+              {primaryDestination?.publishedAt
+                ? `Published ${new Date(primaryDestination.publishedAt).toLocaleString()}`
+                : "Publication date shown after publishing"}
             </div>
-
-            {/* Replace with actual image in production */}
-            <div className="preview-image" style={{
-              backgroundImage: "url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')",
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}></div>
-
-            <div className="preview-body">
-              <p>Immersive technology is moving beyond spectacle. Across workplaces, cities and learning environments, the question is no longer what we can build — it is what people genuinely need.</p>
-              
-              <h2>Design for purpose, not just presence</h2>
-              
-              <p>A meaningful mixed reality experience connects the digital and physical with intention. It gives people the right information at the right moment, without taking them away from the task in front of them.</p>
-              
-              <p>Start with a real human problem. Design around the environment. Make every interaction feel natural. These principles help teams move from impressive demonstrations to experiences that earn a place in everyday life.</p>
-              
-              <blockquote>"The most powerful technology is the kind that helps us feel more human."</blockquote>
-            </div>
-          </div>
+            {imageUrl && (
+              <div
+                className="preview-image"
+                role="img"
+                aria-label={blog.featuredImage?.altText || blog.title}
+                style={{
+                  backgroundImage: `url("${imageUrl.replace(/"/g, "%22")}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }}
+              />
+            )}
+            <CmsRichContent content={blog.content} className="preview-body" />
+          </article>
         </div>
 
-        {/* Right Column (Publish Review Panel) */}
-        <div className="publish-panel">
+        <aside className="publish-panel">
           <div className="publish-header">
             <h2>Publish review</h2>
-            <X size={18} className="cursor-pointer text-gray-400" />
+            <X size={18} />
           </div>
 
           <div className="review-status">
             <CheckCircle2 size={20} />
             <div>
-              <h4>Editorial review complete</h4>
-              <p>Approved by Maya Chen · Today</p>
+              <h4>Saved blog</h4>
+              <p>Blog status: {blog.status}</p>
             </div>
           </div>
 
           <div className="section-title-row">
-            Publishing destinations <span>2 selected</span>
+            Publishing destinations <span>{selectedWebsiteIds.length} selected</span>
           </div>
-
           <div className="dest-list">
-            {/* Selected Items */}
-            <div className="dest-item selected">
-              <div className="dest-left">
-                <CheckCircle2 size={16} className="text-[#168c75]" fill="#168c75" color="white" />
-                <div>
-                  <h4>Obrive.com</h4>
-                  <p>Ready · Not live</p>
-                </div>
-              </div>
-              <CheckCircle2 size={16} className="text-[#168c75]" />
-            </div>
-            
-            <div className="dest-item selected">
-              <div className="dest-left">
-                <CheckCircle2 size={16} className="text-[#168c75]" fill="#168c75" color="white" />
-                <div>
-                  <h4>Obrive.in</h4>
-                  <p>Ready · Not live</p>
-                </div>
-              </div>
-              <CheckCircle2 size={16} className="text-[#168c75]" />
-            </div>
-
-            {/* Unselected Items */}
-            <div className="dest-item">
-              <div className="dest-left">
-                <div className="w-4 h-4 rounded border border-gray-300"></div>
-                <div>
-                  <h4 className="text-gray-500">OBPARK.in</h4>
-                  <p>Available · Not selected</p>
-                </div>
-              </div>
-              <Globe size={16} className="text-gray-400" />
-            </div>
-
-            <div className="dest-item">
-              <div className="dest-left">
-                <div className="w-4 h-4 rounded border border-gray-300"></div>
-                <div>
-                  <h4 className="text-gray-500">JEF Techno</h4>
-                  <p>Available · Not selected</p>
-                </div>
-              </div>
-              <Globe size={16} className="text-gray-400" />
-            </div>
-            
-            <div className="dest-item">
-              <div className="dest-left">
-                <div className="w-4 h-4 rounded border border-gray-300"></div>
-                <div>
-                  <h4 className="text-gray-500">JEF UAE</h4>
-                  <p>Available · Not selected</p>
-                </div>
-              </div>
-              <Globe size={16} className="text-gray-400" />
-            </div>
+            {websites.map((website) => {
+              const destination = blog.destinations.find(
+                (item) => item.websiteId === website.id,
+              );
+              const supported = websiteSupportsPublishing(website);
+              return (
+                <label
+                  className={`dest-item ${selectedWebsiteIds.includes(website.id) ? "selected" : ""}`}
+                  key={website.id}
+                >
+                  <div className="dest-left">
+                    <input
+                      type="checkbox"
+                      className="custom-checkbox"
+                      checked={selectedWebsiteIds.includes(website.id)}
+                      disabled={!supported || isPublishing}
+                      onChange={() => toggleWebsite(website.id)}
+                    />
+                    <div>
+                      <h4>{website.name}</h4>
+                      <p>
+                        {destination
+                          ? destinationLabel(destination)
+                          : supported
+                            ? "Available · not assigned"
+                            : "Publishing not supported"}
+                      </p>
+                      {destination?.lastError && (
+                        <p role="alert">{destination.lastError}</p>
+                      )}
+                    </div>
+                  </div>
+                  {destination?.status === "PUBLISHED" && (
+                    <CheckCircle2 size={16} className="text-[#168c75]" />
+                  )}
+                </label>
+              );
+            })}
+            {websites.length === 0 && <p>No active website destinations are available.</p>}
           </div>
 
           <div className="section-title-row">Preflight checklist</div>
           <div className="checklist">
             <div className="checklist-item">
-              <Check size={14} /> Featured image & alt text
+              {blog.title.trim() ? <Check size={14} /> : <X size={14} />} Blog title
             </div>
             <div className="checklist-item">
-              <Check size={14} /> SEO title, description & unique slug
+              {blog.excerpt ? <Check size={14} /> : <X size={14} />} Excerpt
             </div>
             <div className="checklist-item">
-              <Check size={14} /> Required category on selected sites
+              {imageUrl ? <Check size={14} /> : <X size={14} />} Featured image
+            </div>
+            <div className="checklist-item">
+              {selectedWebsiteIds.length ? <Check size={14} /> : <X size={14} />} Destination selected
             </div>
           </div>
 
-          <div className="section-title-row">When should this go live?</div>
-          
-          <div className="schedule-options">
-            <div className="radio-card">
-              <div className="radio-circle"></div> Publish now
-            </div>
-            <div className="radio-card active">
-              <div className="radio-circle"></div> Schedule
-            </div>
-          </div>
-
-          <div className="schedule-inputs">
-            <div className="input-group">
-              <label>Date</label>
-              <input type="text" defaultValue="Nov 06, 2026" />
-            </div>
-            <div className="input-group">
-              <label>Time · UTC</label>
-              <input type="text" defaultValue="10:00" />
-            </div>
-          </div>
+          {primaryDestination?.publishedUrl && (
+            <p>
+              Public URL:{" "}
+              <a href={primaryDestination.publishedUrl} target="_blank" rel="noreferrer">
+                {primaryDestination.publishedUrl}
+              </a>
+            </p>
+          )}
 
           <p className="helper-text">
-            UTC (UTC+00:00) · Proposed time only. This draft is not yet part of the 6 scheduled posts.
+            The backend worker updates the CMS destination status only; it does not deliver
+            content to the public website. Public-site publishing needs an approved backend contract.
           </p>
 
-          <button className="btn btn-mint btn-block">
-            <CalendarIcon /> Schedule on 2 websites
+          <button
+            className="btn btn-mint btn-block"
+            onClick={() => void handlePublish()}
+            disabled={isPublishing || allSelectedPublished || selectedWebsiteIds.length === 0}
+          >
+            {isPublishing ? <Loader2 size={16} className="animate-spin" /> : <Globe size={16} />}
+            {isPublishing
+              ? "Waiting for backend…"
+              : allSelectedPublished
+                ? "Published in CMS"
+                : "Publish now"}
           </button>
-        </div>
-
+          <button
+            className="btn btn-outline btn-block"
+            type="button"
+            onClick={() => void refreshBlog().catch((refreshError) => setError(errorMessage(refreshError)))}
+            disabled={isPublishing}
+          >
+            Refresh status
+          </button>
+        </aside>
       </div>
     </>
-  );
-}
-
-// Simple helper icon for the button
-function CalendarIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-      <line x1="16" y1="2" x2="16" y2="6"></line>
-      <line x1="8" y1="2" x2="8" y2="6"></line>
-      <line x1="3" y1="10" x2="21" y2="10"></line>
-    </svg>
   );
 }

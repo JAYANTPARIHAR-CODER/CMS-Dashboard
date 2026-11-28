@@ -35,25 +35,13 @@ export default function LoginPage() {
         return;
       }
 
-      // Check user role to determine redirection
-      const userRole = data.user?.role;
-
-      // Determine redirect based on role
-      if (userRole === "Super Admin" || userRole === "Admin") {
-        // Super Admins get full CMS access
-        router.push("/dashboard");
-      } else if (
-        userRole === "Supervisor" ||
-        userRole === "Content Editor" ||
-        userRole === "Editor" ||
-        (userRole && userRole.includes("CMS"))
-      ) {
-        // Authorized supervisors and editors get CMS access
-        router.push("/dashboard");
-      } else {
-        // Regular employees stay in employee portal
-        router.push("/employee");
+      if (data.authorized !== true || !data.user) {
+        setError("This account does not have Obrive CMS access.");
+        setIsLoading(false);
+        return;
       }
+
+      router.push("/dashboard");
     } catch (err) {
       setError("Internal server error. Please try again.");
       setIsLoading(false);

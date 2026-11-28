@@ -125,7 +125,7 @@ export default function CategoriesTagsPage() {
                       </div>
                     </td>
                     <td>
-                      <div className="cell-primary mcafeesans-mono">{item.slug}</div>
+                      <div className="cell-primary michroma">{item.slug}</div>
                     </td>
                     <td>
                       <div className="cell-secondary">{item.count} articles</div>
@@ -197,7 +197,7 @@ export default function CategoriesTagsPage() {
                   value={newItemSlug}
                   onChange={(e) => setNewItemSlug(e.target.value)}
                   placeholder="e.g., mixed-reality"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#6ce3c8]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm michroma focus:outline-none focus:ring-2 focus:ring-[#6ce3c8]"
                 />
               </div>
 

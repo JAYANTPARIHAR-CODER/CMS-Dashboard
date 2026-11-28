@@ -31,7 +31,7 @@ type MediaAsset = {
   id: string;
   fileName?: string;
   originalName: string;
-  url: string;
+  url?: string | null;
   storageKey?: string;
   provider?: string;
   mimeType: string;
@@ -63,6 +63,49 @@ type Pagination = {
   limit: number;
   totalPages: number;
 };
+
+function isMediaAsset(value: unknown): value is MediaAsset {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string"
+  );
+}
+
+function MediaPreviewImage({
+  src,
+  alt,
+  className = "",
+}: {
+  src?: string | null;
+  alt: string;
+  className?: string;
+}) {
+  const source = typeof src === "string" ? src.trim() : "";
+  const [failedSource, setFailedSource] = useState("");
+
+  if (!source || failedSource === source) {
+    return (
+      <div
+        className={`media-image-placeholder ${className}`.trim()}
+        role="img"
+        aria-label={`${alt || "Media"} preview unavailable`}
+      >
+        <ImageIcon size={28} aria-hidden="true" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={source}
+      alt={alt}
+      className={className}
+      onError={() => setFailedSource(source)}
+    />
+  );
+}
 
 function formatBytes(bytes: number) {
   if (!bytes) return "0 KB";
@@ -114,6 +157,7 @@ export default function MediaLibraryPage() {
   const [search, setSearch] = useState("");
   const [fileType, setFileType] = useState("images");
   const [websiteFilter, setWebsiteFilter] = useState("all");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Pagination
   const [page, setPage] = useState(1);
@@ -142,6 +186,10 @@ export default function MediaLibraryPage() {
       assets.find((asset) => asset.id === selectedAssetId) ?? null
     );
   }, [assets, selectedAssetId]);
+  const selectedAssetUrl =
+    typeof selectedAsset?.url === "string"
+      ? selectedAsset.url.trim()
+      : "";
 
   // Fetch media from backend
   const fetchAssets = useCallback(async (requestedPage = 1) => {
@@ -166,11 +214,12 @@ export default function MediaLibraryPage() {
         );
       }
 
-      const mediaList: MediaAsset[] = Array.isArray(result.data)
+      const mediaRecords: unknown[] = Array.isArray(result.data)
         ? result.data
         : Array.isArray(result.data?.media)
           ? result.data.media
           : [];
+      const mediaList = mediaRecords.filter(isMediaAsset);
 
       setAssets(mediaList);
 
@@ -534,8 +583,30 @@ export default function MediaLibraryPage() {
                 <RefreshCw size={15} />
               </button>
 
-              <Grid size={16} className="active" />
-              <List size={16} />
+              <button
+                type="button"
+                className={viewMode === "grid" ? "active" : ""}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                onClick={() => setViewMode("grid")}
+              >
+                <Grid
+                  size={16}
+                  className={viewMode === "grid" ? "active" : ""}
+                />
+              </button>
+              <button
+                type="button"
+                className={viewMode === "list" ? "active" : ""}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                onClick={() => setViewMode("list")}
+              >
+                <List
+                  size={16}
+                  className={viewMode === "list" ? "active" : ""}
+                />
+              </button>
             </div>
           </div>
 
@@ -563,7 +634,11 @@ export default function MediaLibraryPage() {
             </div>
           ) : (
             /* Media Grid */
-            <div className="media-grid">
+            <div
+              className={`media-grid ${
+                viewMode === "list" ? "media-grid-list" : ""
+              }`}
+            >
               {filteredAssets.map((asset) => (
                 <button
                   key={asset.id}
@@ -578,11 +653,12 @@ export default function MediaLibraryPage() {
                   }`}
                 >
                   <div className="media-thumb-wrap">
-                    <img
+                    <MediaPreviewImage
                       src={asset.url}
                       alt={
                         asset.altText ||
-                        asset.originalName
+                        asset.originalName ||
+                        "Media preview"
                       }
                     />
 
@@ -658,11 +734,12 @@ export default function MediaLibraryPage() {
 
           {selectedAsset ? (
             <>
-              <img
+              <MediaPreviewImage
                 src={selectedAsset.url}
                 alt={
                   selectedAsset.altText ||
-                  selectedAsset.originalName
+                  selectedAsset.originalName ||
+                  "Media preview"
                 }
                 className="asset-preview"
               />
@@ -722,9 +799,8 @@ export default function MediaLibraryPage() {
                 <button
                   className="btn btn-outline"
                   type="button"
-                  onClick={() =>
-                    copyUrl(selectedAsset.url)
-                  }
+                  disabled={!selectedAssetUrl}
+                  onClick={() => copyUrl(selectedAssetUrl)}
                 >
                   <LinkIcon size={14} />
                   Copy URL

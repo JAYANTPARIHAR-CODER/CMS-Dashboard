@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import TipTapEditor from "@/components/editor/TipTapEditor";
 import {
@@ -11,6 +11,7 @@ import {
   Edit2,
   Image as ImageIcon,
   Link as LinkIcon,
+  Loader2,
   X,
 } from "lucide-react";
 
@@ -22,6 +23,26 @@ type Media = {
   altText?: string;
 };
 
+type Website = {
+  id: string;
+  name: string;
+  domain: string;
+  baseUrl?: string;
+  platform?: string;
+  isActive: boolean;
+};
+
+type Destination = {
+  id: string;
+  blogId: string;
+  websiteId: string;
+  status: string;
+  scheduledAt: string | null;
+  publishedAt?: string | null;
+  lastError?: string | null;
+  website?: Website | null;
+};
+
 type Blog = {
   id: string;
   title: string;
@@ -30,6 +51,7 @@ type Blog = {
   content: Record<string, any>;
   featuredImageId?: string | null;
   featuredImage?: Media | null;
+  destinations?: Destination[];
 };
 
 type ApiResult<T> = {
@@ -72,8 +94,56 @@ async function readJson<T>(response: Response): Promise<T> {
   }
 }
 
+function getLocalDateInputValue(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getLocalDatePart(value: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getLocalTimePart(value: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+
+  return `${hours}:${minutes}`;
+}
+
+function supportsImmediatePublishing(website?: Website | null) {
+  return website?.domain.toLowerCase().replace(/^www\./, "") === "obrive.com";
+}
+
+function destinationIsProcessing(destination: Destination) {
+  if (destination.status === "PUBLISHING") return true;
+  if (destination.status !== "SCHEDULED") return false;
+  if (!destination.scheduledAt) return true;
+  return new Date(destination.scheduledAt).getTime() <= Date.now();
+}
+
+function wait(milliseconds: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
 export default function CreateBlogPage() {
   const router = useRouter();
+  const publishLockRef = useRef(false);
 
   const [blogId, setBlogId] = useState<string | null>(null);
   const [loadingBlog, setLoadingBlog] = useState(false);
@@ -93,8 +163,20 @@ export default function CreateBlogPage() {
   const [selectedImage, setSelectedImage] = useState<Media | null>(null);
   const [showMedia, setShowMedia] = useState(false);
 
+  const [websites, setWebsites] = useState<Website[]>([]);
+  const [selectedWebsiteIds, setSelectedWebsiteIds] = useState<string[]>([]);
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [loadingWebsites, setLoadingWebsites] = useState(true);
+  const [scheduleInputs, setScheduleInputs] = useState<
+    Record<string, { date: string; time: string }>
+  >({});
+  const [schedulingId, setSchedulingId] = useState<string | null>(null);
+
   const [loadingMedia, setLoadingMedia] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const [statusRefreshRequired, setStatusRefreshRequired] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -121,6 +203,58 @@ export default function CreateBlogPage() {
     : 0;
 
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
+  const selectedWebsites = selectedWebsiteIds
+    .map((websiteId) => websites.find((website) => website.id === websiteId))
+    .filter((website): website is Website => Boolean(website));
+  const selectedDestinations = selectedWebsiteIds
+    .map((websiteId) =>
+      destinations.find((destination) => destination.websiteId === websiteId)
+    )
+    .filter((destination): destination is Destination => Boolean(destination));
+  const unsupportedWebsiteSelected = selectedWebsites.some(
+    (website) => !supportsImmediatePublishing(website)
+  );
+  const allSelectedDestinationsPublished =
+    selectedWebsiteIds.length > 0 &&
+    selectedDestinations.length === selectedWebsiteIds.length &&
+    selectedDestinations.every(
+      (destination) => destination.status === "PUBLISHED"
+    );
+  const destinationProcessing = selectedDestinations.some(
+    destinationIsProcessing
+  );
+  const publishDisabled =
+    !blogId ||
+    loadingBlog ||
+    loadingWebsites ||
+    saving ||
+    publishing ||
+    Boolean(schedulingId) ||
+    isDirty ||
+    statusRefreshRequired ||
+    !title.trim() ||
+    !contentText.trim() ||
+    selectedWebsiteIds.length === 0 ||
+    selectedWebsites.length !== selectedWebsiteIds.length ||
+    unsupportedWebsiteSelected ||
+    allSelectedDestinationsPublished ||
+    destinationProcessing;
+
+  const publishDisabledReason = !blogId
+    ? "Save the blog as a draft before publishing."
+    : isDirty
+      ? "Save your changes before publishing."
+      : selectedWebsiteIds.length === 0
+        ? "Select at least one website destination."
+        : unsupportedWebsiteSelected
+          ? "Immediate publishing is currently available only for Obrive.com."
+          : allSelectedDestinationsPublished
+            ? "All selected destinations are already published in the CMS."
+            : destinationProcessing
+              ? "A selected destination is already processing."
+              : statusRefreshRequired
+                ? "Refresh the page to verify the latest publishing status."
+                : "";
 
   // Read blogId from URL for edit mode.
   useEffect(() => {
@@ -175,6 +309,16 @@ export default function CreateBlogPage() {
           setSelectedImage(blog.featuredImage);
           setAltText(blog.featuredImage.altText || "");
         }
+
+        const existingDestinations = blog.destinations || [];
+
+        setDestinations(existingDestinations);
+
+        setSelectedWebsiteIds(
+          existingDestinations.map(
+            (destination) => destination.websiteId
+          )
+        );
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -222,6 +366,41 @@ export default function CreateBlogPage() {
 
     loadMedia();
 
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadWebsites() {
+      try {
+        const response = await fetch("/api/cms/websites", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        const result = await readJson<ApiResult<Website[]>>(response);
+
+        if (!response.ok || !Array.isArray(result.data)) {
+          throw new Error(result.message || "Unable to load websites.");
+        }
+
+        if (!cancelled) {
+          setWebsites(result.data.filter((website) => website.isActive));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Unable to load websites."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoadingWebsites(false);
+      }
+    }
+
+    loadWebsites();
     return () => {
       cancelled = true;
     };
@@ -276,9 +455,60 @@ export default function CreateBlogPage() {
       }
 
       setBlogId(savedId);
-      setSuccess(
-        isEditing ? "Blog updated successfully." : "Draft saved successfully."
+
+      // Identify websites that do not already have a destination.
+      const existingWebsiteIds = new Set(
+        destinations.map((destination) => destination.websiteId)
       );
+
+      const newWebsiteIds = selectedWebsiteIds.filter(
+        (websiteId) => !existingWebsiteIds.has(websiteId)
+      );
+
+      // Create destinations one by one.
+      for (const websiteId of newWebsiteIds) {
+        const destinationResponse = await fetch(
+          "/api/cms/destinations",
+          {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              blogId: savedId,
+              websiteId,
+            }),
+          }
+        );
+
+        const destinationResult =
+          await readJson<ApiResult<Destination>>(destinationResponse);
+
+        if (!destinationResponse.ok || !destinationResult.data) {
+          throw new Error(
+            destinationResult.message ||
+              `Unable to create destination for ${
+                websites.find((website) => website.id === websiteId)?.name ||
+                "selected website"
+              }.`
+          );
+        }
+
+        setDestinations((previous) => {
+          if (
+            previous.some(
+              (destination) => destination.websiteId === websiteId
+            )
+          ) {
+            return previous;
+          }
+
+          return [...previous, destinationResult.data!];
+        });
+      }
+
+      setSuccess("Blog and website destinations saved successfully.");
 
       return savedId;
     } catch (err) {
@@ -288,6 +518,446 @@ export default function CreateBlogPage() {
       return null;
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handlePublishNow() {
+    if (publishLockRef.current || publishDisabled) return;
+
+    const destinationsToPublish = selectedWebsites;
+    const confirmed = window.confirm(
+      `Publish "${title.trim()}" now to ${destinationsToPublish
+        .map((website) => website.name)
+        .join(", ")}?\n\nThis confirms CMS publishing only. It does not confirm delivery to the public Obrive.com website.`
+    );
+
+    if (!confirmed) return;
+
+    publishLockRef.current = true;
+    setPublishing(true);
+    setError("");
+    setSuccess("Submitting the selected destination(s) for CMS publishing...");
+
+    async function fetchLatestBlog(id: string) {
+      const response = await fetch(
+        `/api/cms/blogs/${encodeURIComponent(id)}`,
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+      const result = await readJson<ApiResult<Blog>>(response);
+
+      if (!response.ok || !result.data) {
+        throw new Error(result.message || "Unable to refresh blog status.");
+      }
+
+      return result.data;
+    }
+
+    try {
+      const savedId = blogId;
+      if (!savedId) throw new Error("Save the blog before publishing.");
+
+      let latestBlog = await fetchLatestBlog(savedId);
+      let targetDestinations = latestBlog.destinations || [];
+
+      for (const website of destinationsToPublish) {
+        let destination = targetDestinations.find(
+          (item) => item.websiteId === website.id
+        );
+
+        if (!destination) {
+          const createResponse = await fetch("/api/cms/destinations", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ blogId: savedId, websiteId: website.id }),
+          });
+          const createResult =
+            await readJson<ApiResult<Destination>>(createResponse);
+
+          if (!createResponse.ok || !createResult.data) {
+            throw new Error(
+              createResult.message ||
+                `Unable to prepare the ${website.name} destination.`
+            );
+          }
+
+          destination = createResult.data;
+          targetDestinations = [...targetDestinations, destination];
+        }
+
+        if (!supportsImmediatePublishing(website)) {
+          throw new Error(
+            `Immediate publishing is not supported for ${website.name}.`
+          );
+        }
+
+        if (
+          destination.status === "PUBLISHED" ||
+          destinationIsProcessing(destination)
+        ) {
+          continue;
+        }
+
+        if (!["DRAFT", "FAILED", "SCHEDULED"].includes(destination.status)) {
+          throw new Error(
+            `${website.name} cannot be published from its current status (${destination.status}).`
+          );
+        }
+
+        const publishResponse = await fetch(
+          `/api/cms/destinations/${encodeURIComponent(destination.id)}/publish`,
+          {
+            method: "POST",
+            credentials: "include",
+            cache: "no-store",
+          }
+        );
+        const publishResult =
+          await readJson<ApiResult<Destination>>(publishResponse);
+
+        if (!publishResponse.ok || publishResult.success === false) {
+          throw new Error(
+            publishResult.message ||
+              `Unable to submit ${website.name} for publishing.`
+          );
+        }
+      }
+
+      const deadline = Date.now() + 45_000;
+
+      while (Date.now() < deadline) {
+        latestBlog = await fetchLatestBlog(savedId);
+        targetDestinations = latestBlog.destinations || [];
+        setDestinations(targetDestinations);
+
+        const currentTargets = destinationsToPublish
+          .map((website) =>
+            targetDestinations.find(
+              (destination) => destination.websiteId === website.id
+            )
+          )
+          .filter(
+            (destination): destination is Destination => Boolean(destination)
+          );
+
+        const failedDestination = currentTargets.find(
+          (destination) => destination.status === "FAILED"
+        );
+
+        if (failedDestination) {
+          throw new Error(
+            `${failedDestination.website?.name || "Destination"}: ${
+              failedDestination.lastError || "Publishing failed."
+            }`
+          );
+        }
+
+        if (
+          currentTargets.length === destinationsToPublish.length &&
+          currentTargets.every(
+            (destination) => destination.status === "PUBLISHED"
+          )
+        ) {
+          setSuccess(
+            "The backend confirms CMS publishing succeeded. Public website delivery is not confirmed."
+          );
+          return;
+        }
+
+        await wait(1500);
+      }
+
+      throw new Error(
+        "Publishing is still processing. The latest status is shown under Target websites; refresh later to check again."
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Unable to publish this blog.";
+
+      try {
+        const latestBlog = blogId ? await fetchLatestBlog(blogId) : null;
+        const latestDestinations = latestBlog?.destinations || [];
+        setDestinations(latestDestinations);
+
+        const latestTargets = destinationsToPublish
+          .map((website) =>
+            latestDestinations.find(
+              (destination) => destination.websiteId === website.id
+            )
+          )
+          .filter(
+            (destination): destination is Destination => Boolean(destination)
+          );
+
+        if (
+          latestTargets.length === destinationsToPublish.length &&
+          latestTargets.length > 0 &&
+          latestTargets.every(
+            (destination) => destination.status === "PUBLISHED"
+          )
+        ) {
+          setError("");
+          setSuccess(
+            "The backend confirms CMS publishing succeeded. Public website delivery is not confirmed."
+          );
+          return;
+        }
+      } catch {
+        setStatusRefreshRequired(true);
+        setError(
+          `${message} The latest status could not be refreshed; reload this page before retrying.`
+        );
+        return;
+      }
+
+      setError(message);
+      setSuccess("");
+    } finally {
+      publishLockRef.current = false;
+      setPublishing(false);
+    }
+  }
+
+  // Schedule one existing website destination.
+  async function handleScheduleDestination(destination: Destination) {
+    setError("");
+    setSuccess("");
+
+    const input = scheduleInputs[destination.id];
+
+    if (!input?.date || !input?.time) {
+      setError("Please select both a publishing date and time.");
+      return;
+    }
+
+    // Interpret date and time in the browser's local timezone.
+    const scheduledDate = new Date(`${input.date}T${input.time}`);
+
+    if (Number.isNaN(scheduledDate.getTime())) {
+      setError("Please enter a valid publishing date and time.");
+      return;
+    }
+
+    if (scheduledDate.getTime() <= Date.now()) {
+      setError("Please select a future date and time.");
+      return;
+    }
+
+    setSchedulingId(destination.id);
+
+    try {
+      const response = await fetch(
+        `/api/cms/destinations/${encodeURIComponent(destination.id)}/schedule`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            scheduledAt: scheduledDate.toISOString(),
+          }),
+        }
+      );
+
+      const result = await readJson<ApiResult<Destination>>(response);
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || "Unable to schedule this website destination."
+        );
+      }
+
+      // Update local state after the backend confirms scheduling.
+      setDestinations((previous) =>
+        previous.map((item) =>
+          item.id === destination.id
+            ? {
+                ...item,
+                ...(result.data || {}),
+                status: result.data?.status || "SCHEDULED",
+                scheduledAt:
+                  result.data?.scheduledAt || scheduledDate.toISOString(),
+              }
+            : item
+        )
+      );
+
+      setSuccess(
+        `Publishing scheduled for ${
+          destination.website?.name || "this website"
+        }.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to schedule this destination."
+      );
+    } finally {
+      setSchedulingId(null);
+    }
+  }
+
+  // Change the publishing date/time of an already scheduled destination.
+  async function handleRescheduleDestination(destination: Destination) {
+    setError("");
+    setSuccess("");
+
+    const input = scheduleInputs[destination.id];
+    const date = input?.date || getLocalDatePart(destination.scheduledAt);
+    const time = input?.time || getLocalTimePart(destination.scheduledAt);
+
+    if (!date || !time) {
+      setError("Please select both a new publishing date and time.");
+      return;
+    }
+
+    const scheduledDate = new Date(`${date}T${time}`);
+
+    if (Number.isNaN(scheduledDate.getTime())) {
+      setError("Please enter a valid publishing date and time.");
+      return;
+    }
+
+    if (scheduledDate.getTime() <= Date.now()) {
+      setError("Please select a future date and time.");
+      return;
+    }
+
+    setSchedulingId(destination.id);
+
+    try {
+      const response = await fetch(
+        `/api/cms/destinations/${encodeURIComponent(destination.id)}/reschedule`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            scheduledAt: scheduledDate.toISOString(),
+          }),
+        }
+      );
+
+      const result = await readJson<ApiResult<Destination>>(response);
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || "Unable to reschedule this destination."
+        );
+      }
+
+      setDestinations((previous) =>
+        previous.map((item) =>
+          item.id === destination.id
+            ? {
+                ...item,
+                ...(result.data || {}),
+                status: result.data?.status || "SCHEDULED",
+                scheduledAt:
+                  result.data?.scheduledAt || scheduledDate.toISOString(),
+              }
+            : item
+        )
+      );
+
+      setScheduleInputs((previous) => ({
+        ...previous,
+        [destination.id]: {
+          date: getLocalDatePart(
+            result.data?.scheduledAt || scheduledDate.toISOString()
+          ),
+          time: getLocalTimePart(
+            result.data?.scheduledAt || scheduledDate.toISOString()
+          ),
+        },
+      }));
+
+      setSuccess(
+        `Publishing rescheduled for ${
+          destination.website?.name || "this website"
+        }.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to reschedule this destination."
+      );
+    } finally {
+      setSchedulingId(null);
+    }
+  }
+
+  // Cancel a scheduled delivery and return its destination to DRAFT.
+  async function handleCancelSchedule(destination: Destination) {
+    const confirmed = window.confirm(
+      `Cancel the scheduled delivery for ${
+        destination.website?.name || "this website"
+      }?`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+    setSchedulingId(destination.id);
+
+    try {
+      const response = await fetch(
+        `/api/cms/destinations/${encodeURIComponent(destination.id)}/cancel`,
+        {
+          method: "POST",
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+
+      const result = await readJson<ApiResult<Destination>>(response);
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || "Unable to cancel this scheduled destination."
+        );
+      }
+
+      setDestinations((previous) =>
+        previous.map((item) =>
+          item.id === destination.id
+            ? {
+                ...item,
+                ...(result.data || {}),
+                status: result.data?.status || "DRAFT",
+                scheduledAt: result.data?.scheduledAt ?? null,
+              }
+            : item
+        )
+      );
+
+      setScheduleInputs((previous) => ({
+        ...previous,
+        [destination.id]: { date: "", time: "" },
+      }));
+
+      setSuccess(
+        `Scheduled delivery cancelled for ${
+          destination.website?.name || "this website"
+        }. The destination is now a draft.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to cancel this scheduled destination."
+      );
+    } finally {
+      setSchedulingId(null);
     }
   }
 
@@ -361,8 +1031,34 @@ export default function CreateBlogPage() {
                 ? "Save changes"
                 : "Save and continue"}
           </button>
+
+          <button
+            className="btn btn-mint"
+            onClick={handlePublishNow}
+            disabled={publishDisabled}
+            title={publishDisabledReason || "Publish the saved blog now"}
+          >
+            {publishing || destinationProcessing ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Send size={16} />
+            )}
+            {publishing
+              ? "Publishing..."
+              : destinationProcessing
+                ? "Processing..."
+                : allSelectedDestinationsPublished
+                  ? "Published"
+                  : "Publish Now"}
+          </button>
         </div>
       </div>
+
+      {publishDisabledReason && (
+        <p className="mb-4 text-xs text-muted-foreground" role="status">
+          {publishDisabledReason}
+        </p>
+      )}
 
       {(error || success) && (
         <div
@@ -390,7 +1086,10 @@ export default function CreateBlogPage() {
               className="input-title"
               placeholder="Enter your blog title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setIsDirty(true);
+              }}
             />
 
             <div className="slug-row">
@@ -399,7 +1098,10 @@ export default function CreateBlogPage() {
 
               <input
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setSlug(e.target.value);
+                  setIsDirty(true);
+                }}
                 placeholder="blog-url-slug"
                 className="min-w-0 flex-1 bg-transparent outline-none"
               />
@@ -414,7 +1116,10 @@ export default function CreateBlogPage() {
               rows={3}
               placeholder="Write a short summary of your article..."
               value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
+              onChange={(e) => {
+                setExcerpt(e.target.value);
+                setIsDirty(true);
+              }}
             />
           </div>
 
@@ -427,7 +1132,10 @@ export default function CreateBlogPage() {
             <div className="rich-text-content">
               <TipTapEditor
                 content={contentDocument}
-                onChange={setContentDocument}
+                onChange={(document) => {
+                  setContentDocument(document);
+                  setIsDirty(true);
+                }}
               />
             </div>
 
@@ -518,6 +1226,7 @@ export default function CreateBlogPage() {
                   onClick={() => {
                     setSelectedImage(null);
                     setAltText("");
+                    setIsDirty(true);
                   }}
                 >
                   <X size={14} /> Remove image
@@ -574,11 +1283,282 @@ export default function CreateBlogPage() {
           {/* Target websites */}
           <div className="editor-card">
             <h3 className="microgramma">Target websites</h3>
-            <p className="text-sm text-muted-foreground">
-              Website destinations can be configured after the blog is saved.
+
+            <p className="text-sm text-muted-foreground mt-2">
+              Select the websites where this blog should be available.
+              Your selection will be saved when you click Save draft.
             </p>
-            <p className="mt-3 text-xs text-amber-700">
-              No websites have been selected.
+
+            {loadingWebsites ? (
+              <p className="mt-4 text-sm">Loading websites...</p>
+            ) : websites.length === 0 ? (
+              <p className="mt-4 text-sm text-amber-700">
+                No active websites are available.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {websites.map((website) => {
+                  const isSelected = selectedWebsiteIds.includes(website.id);
+
+                  const existingDestination = destinations.find(
+                    (destination) => destination.websiteId === website.id
+                  );
+
+                  const input = existingDestination
+                    ? scheduleInputs[existingDestination.id]
+                    : undefined;
+
+                  const isScheduling =
+                    schedulingId === existingDestination?.id;
+
+                  return (
+                    <div
+                      key={website.id}
+                      className="rounded-lg border p-3"
+                    >
+                      <label className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            disabled={Boolean(existingDestination) || saving}
+                            onChange={(event) => {
+                              setSelectedWebsiteIds((previous) =>
+                                event.target.checked
+                                  ? [...previous, website.id]
+                                  : previous.filter((id) => id !== website.id)
+                              );
+                            }}
+                          />
+
+                          <div>
+                            <p className="text-sm font-medium">
+                              {website.name}
+                            </p>
+
+                            <p className="text-xs text-muted-foreground">
+                              {website.domain}
+                            </p>
+                          </div>
+                        </div>
+
+                        {existingDestination ? (
+                          <span className="text-xs font-medium text-green-700">
+                            Linked · {existingDestination.status}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Available
+                          </span>
+                        )}
+                      </label>
+
+                      {existingDestination && (
+                        <div className="mt-4 border-t pt-4">
+                          {existingDestination.status === "SCHEDULED" ? (
+                            <div className="space-y-3">
+                              <p className="text-sm font-medium text-green-700">
+                                This destination is scheduled.
+                              </p>
+
+                              <p className="text-xs text-muted-foreground">
+                                Currently scheduled for:{" "}
+                                {existingDestination.scheduledAt
+                                  ? new Date(
+                                      existingDestination.scheduledAt
+                                    ).toLocaleString()
+                                  : "Time not available"}
+                              </p>
+
+                              <p className="text-sm font-medium">
+                                Change publishing date and time
+                              </p>
+
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label
+                                    className="mb-1 block text-xs"
+                                    htmlFor={`reschedule-date-${existingDestination.id}`}
+                                  >
+                                    New date
+                                  </label>
+
+                                  <input
+                                    id={`reschedule-date-${existingDestination.id}`}
+                                    type="date"
+                                    className="w-full rounded-lg border p-2 text-sm"
+                                    min={getLocalDateInputValue()}
+                                    value={
+                                      input?.date ||
+                                      getLocalDatePart(existingDestination.scheduledAt)
+                                    }
+                                    disabled={Boolean(schedulingId) || saving}
+                                    onChange={(event) =>
+                                      setScheduleInputs((previous) => ({
+                                        ...previous,
+                                        [existingDestination.id]: {
+                                          date: event.target.value,
+                                          time:
+                                            previous[existingDestination.id]?.time ||
+                                            getLocalTimePart(existingDestination.scheduledAt),
+                                        },
+                                      }))
+                                    }
+                                  />
+                                </div>
+
+                                <div>
+                                  <label
+                                    className="mb-1 block text-xs"
+                                    htmlFor={`reschedule-time-${existingDestination.id}`}
+                                  >
+                                    New time
+                                  </label>
+
+                                  <input
+                                    id={`reschedule-time-${existingDestination.id}`}
+                                    type="time"
+                                    className="w-full rounded-lg border p-2 text-sm"
+                                    value={
+                                      input?.time ||
+                                      getLocalTimePart(existingDestination.scheduledAt)
+                                    }
+                                    disabled={Boolean(schedulingId) || saving}
+                                    onChange={(event) =>
+                                      setScheduleInputs((previous) => ({
+                                        ...previous,
+                                        [existingDestination.id]: {
+                                          date:
+                                            previous[existingDestination.id]?.date ||
+                                            getLocalDatePart(existingDestination.scheduledAt),
+                                          time: event.target.value,
+                                        },
+                                      }))
+                                    }
+                                  />
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="btn btn-mint w-full"
+                                disabled={Boolean(schedulingId) || saving}
+                                onClick={() =>
+                                  handleRescheduleDestination(existingDestination)
+                                }
+                              >
+                                <Send size={14} />
+                                {isScheduling ? "Updating schedule..." : "Reschedule"}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="w-full rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                disabled={Boolean(schedulingId) || saving}
+                                onClick={() =>
+                                  handleCancelSchedule(existingDestination)
+                                }
+                              >
+                                {isScheduling ? "Processing..." : "Cancel schedule"}
+                              </button>
+                            </div>
+                          ) : existingDestination.status === "PUBLISHED" ? (
+                            <p className="text-sm text-green-700">
+                              This destination has already been published.
+                            </p>
+                          ) : (
+                            <>
+                              <p className="mb-3 text-sm font-medium">
+                                Schedule publishing
+                              </p>
+
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label
+                                    className="mb-1 block text-xs"
+                                    htmlFor={`schedule-date-${existingDestination.id}`}
+                                  >
+                                    Publishing date
+                                  </label>
+
+                                  <input
+                                    id={`schedule-date-${existingDestination.id}`}
+                                    type="date"
+                                    className="w-full rounded-lg border p-2 text-sm"
+                                    min={getLocalDateInputValue()}
+                                    value={input?.date || ""}
+                                    disabled={Boolean(schedulingId) || saving}
+                                    onChange={(event) =>
+                                      setScheduleInputs((previous) => ({
+                                        ...previous,
+                                        [existingDestination.id]: {
+                                          date: event.target.value,
+                                          time:
+                                            previous[existingDestination.id]
+                                              ?.time || "",
+                                        },
+                                      }))
+                                    }
+                                  />
+                                </div>
+
+                                <div>
+                                  <label
+                                    className="mb-1 block text-xs"
+                                    htmlFor={`schedule-time-${existingDestination.id}`}
+                                  >
+                                    Publishing time
+                                  </label>
+
+                                  <input
+                                    id={`schedule-time-${existingDestination.id}`}
+                                    type="time"
+                                    className="w-full rounded-lg border p-2 text-sm"
+                                    value={input?.time || ""}
+                                    disabled={Boolean(schedulingId) || saving}
+                                    onChange={(event) =>
+                                      setScheduleInputs((previous) => ({
+                                        ...previous,
+                                        [existingDestination.id]: {
+                                          date:
+                                            previous[existingDestination.id]
+                                              ?.date || "",
+                                          time: event.target.value,
+                                        },
+                                      }))
+                                    }
+                                  />
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="btn btn-mint mt-3 w-full"
+                                disabled={Boolean(schedulingId) || saving}
+                                onClick={() =>
+                                  handleScheduleDestination(existingDestination)
+                                }
+                              >
+                                <Send size={14} />
+
+                                {isScheduling
+                                  ? "Scheduling..."
+                                  : "Schedule publishing"}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <p className="mt-3 text-xs text-muted-foreground">
+              Save the blog first to create its website destinations.
+              Scheduling is managed separately for each website. Existing
+              destinations cannot be removed from this editor.
             </p>
           </div>
         </div>
@@ -612,6 +1592,7 @@ export default function CreateBlogPage() {
                     onClick={() => {
                       setSelectedImage(item);
                       setAltText(item.altText || "");
+                      setIsDirty(true);
                       setShowMedia(false);
                     }}
                     className="rounded-lg border p-2 text-left hover:border-teal-500"
