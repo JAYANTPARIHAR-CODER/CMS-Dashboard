@@ -25,6 +25,16 @@ interface ScheduledPost {
   destination: CmsDestination;
 }
 
+function isObriveDomain(value?: string | null): boolean {
+  if (!value) return false;
+  return value
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split(/[/?#]/, 1)[0]
+    .replace(/^www\./i, "")
+    .toLowerCase() === "obrive.com";
+}
+
 function getMonthKey(value: string | null): string {
   if (!value) return "";
   const date = new Date(value);
@@ -67,7 +77,8 @@ export default function ScheduledPostsPage() {
             .filter(
               (destination) =>
                 destination.status.toUpperCase() === "SCHEDULED" &&
-                Boolean(destination.scheduledAt)
+                Boolean(destination.scheduledAt) &&
+                isObriveDomain(destination.website?.domain)
             )
             .map((destination) => ({ blog, destination }))
         );
@@ -109,8 +120,10 @@ export default function ScheduledPostsPage() {
       if (key) {
         options.set(
           key,
-          destination.website?.name ||
-            destination.website?.domain ||
+          (isObriveDomain(destination.website?.domain)
+            ? destination.website?.domain
+            : undefined) ||
+            destination.website?.name ||
             "Unknown website"
         );
       }
@@ -414,8 +427,10 @@ export default function ScheduledPostsPage() {
                             destination.website?.name || "Unknown website"
                           }
                         >
-                          {destination.website?.name ||
-                            destination.website?.domain ||
+                          {(isObriveDomain(destination.website?.domain)
+                            ? destination.website?.domain
+                            : undefined) ||
+                            destination.website?.name ||
                             "Unknown website"}
                         </span>
                       </div>

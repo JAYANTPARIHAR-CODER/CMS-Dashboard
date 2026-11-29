@@ -1,5 +1,19 @@
 const blogService = require("../services/blog.service");
 
+exports.getPublishedBlogs = async (req, res, next) => {
+  try {
+    const result = await blogService.getPublishedBlogs(req.query);
+    return res.status(200).json({
+      success: true,
+      message: "Published blogs fetched successfully",
+      data: result.blogs,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // POST /api/cms/blogs
 exports.createBlog = async (req, res, next) => {
   try {
@@ -64,6 +78,13 @@ exports.updateBlog = async (req, res, next) => {
       data: blog,
     });
   } catch (error) {
+    console.error("[CMS blog update failed]", {
+      blogId: req.params.id,
+      cmsUserId: req.cmsUser?.id,
+      status: error.status || 500,
+      code: error.code || null,
+      message: error.message || "Unknown CMS blog update error",
+    });
     next(error);
   }
 };

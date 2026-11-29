@@ -11,6 +11,8 @@ const {
 
 const controller = require("../controllers/blog.controller");
 
+router.get("/published", controller.getPublishedBlogs);
+
 // POST: Create a blog.
 router.post(
   "/",

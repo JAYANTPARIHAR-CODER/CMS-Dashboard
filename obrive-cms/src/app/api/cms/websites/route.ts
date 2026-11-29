@@ -1,12 +1,15 @@
 
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
 import { getBackendApiUrl } from "@/lib/backend-api";
 
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("obrive_session")?.value;
+    const token =
+      request.cookies.get("obrive_session")?.value ||
+      request.cookies.get("accessToken")?.value;
 
     if (!token) {
       return NextResponse.json(
@@ -26,10 +29,19 @@ export async function GET() {
       }
     );
 
-    const data = await response.json();
+    const body = await response.text();
 
-    return NextResponse.json(data, {
+    return new NextResponse(body || JSON.stringify({
+      success: response.ok,
+      message: response.ok
+        ? "CMS publishing websites fetched successfully."
+        : "Unable to fetch CMS publishing websites.",
+    }), {
       status: response.status,
+      headers: {
+        "Content-Type":
+          response.headers.get("content-type") || "application/json",
+      },
     });
   } catch (error) {
     console.error("Websites API proxy error:", error);

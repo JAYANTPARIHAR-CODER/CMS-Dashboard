@@ -6,6 +6,20 @@ const createError = (message, statusCode) => {
   return error;
 };
 
+const normalizeDomain = (value) =>
+  String(value || "")
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split(/[/?#]/, 1)[0]
+    .replace(/^www\./i, "")
+    .toLowerCase();
+
+const assertObriveWebsite = (website) => {
+  if (normalizeDomain(website?.domain) !== "obrive.com") {
+    throw createError("CMS publishing is restricted to Obrive.com", 403);
+  }
+};
+
 // Generate a URL-friendly slug.
 const generateSlug = (value) => {
   return String(value || "")
@@ -74,6 +88,7 @@ exports.createDestination = async (data) => {
       select: {
         id: true,
         name: true,
+        domain: true,
         isActive: true,
       },
     });
@@ -81,6 +96,8 @@ exports.createDestination = async (data) => {
     if (!website) {
       throw createError("Website not found", 404);
     }
+
+    assertObriveWebsite(website);
 
     if (!website.isActive) {
       throw createError("Selected website is inactive", 409);
@@ -130,5 +147,105 @@ exports.createDestination = async (data) => {
         },
       },
     });
+  });
+};
+
+exports.publishDestination = async (destinationId, actorId) => {
+  const destination = await prisma.cmsBlogDestination.findUnique({
+    where: { id: destinationId },
+    include: { website: true, blog: true },
+  });
+
+  if (!destination) throw createError("Destination not found", 404);
+  assertObriveWebsite(destination.website);
+  if (destination.blog.status === "ARCHIVED") {
+    throw createError("Cannot publish an archived blog", 409);
+  }
+  if (!destination.website.isActive) {
+    throw createError("This website destination is inactive", 409);
+  }
+  if (destination.status === "PUBLISHED") return destination;
+  if (!["DRAFT", "FAILED", "SCHEDULED"].includes(destination.status)) {
+    throw createError(
+      `Destination cannot be published from ${destination.status} status`,
+      409
+    );
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const published = await tx.cmsBlogDestination.update({
+      where: { id: destinationId },
+      data: {
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+        scheduledAt: null,
+        lastError: null,
+      },
+      include: { website: true, blog: true },
+    });
+
+    await tx.cmsBlog.update({
+      where: { id: published.blogId },
+      data: { status: "ACTIVE", updatedBy: actorId },
+    });
+
+    await tx.cmsPublishLog.create({
+      data: {
+        destinationId,
+        eventType: "PUBLISH_SUCCEEDED",
+        attemptNumber: (destination.retryCount || 0) + 1,
+        message: "CMS destination publishing completed",
+        publishedUrl: published.canonicalUrl || `${destination.website.baseUrl}/blog/${published.slug}`,
+        triggeredBy: actorId,
+      },
+    });
+
+    return published;
+  });
+};
+
+exports.scheduleDestination = async (destinationId, scheduledAt, actorId) => {
+  if (!scheduledAt || Number.isNaN(new Date(scheduledAt).getTime())) {
+    throw createError("A valid scheduledAt date is required", 400);
+  }
+
+  const date = new Date(scheduledAt);
+  if (date <= new Date()) throw createError("Scheduled time must be in the future", 400);
+
+  const destination = await prisma.cmsBlogDestination.findUnique({
+    where: { id: destinationId },
+    include: { website: true },
+  });
+  if (!destination) throw createError("Destination not found", 404);
+  assertObriveWebsite(destination.website);
+  if (!destination.website.isActive) {
+    throw createError("This website destination is inactive", 409);
+  }
+  if (!["DRAFT", "FAILED", "SCHEDULED"].includes(destination.status)) {
+    throw createError("Only draft or scheduled destinations can be scheduled", 409);
+  }
+
+  return prisma.cmsBlogDestination.update({
+    where: { id: destinationId },
+    data: { status: "SCHEDULED", scheduledAt: date, lastError: null },
+    include: { website: true, blog: true },
+  });
+};
+
+exports.cancelDestination = async (destinationId) => {
+  const destination = await prisma.cmsBlogDestination.findUnique({
+    where: { id: destinationId },
+    include: { website: true },
+  });
+  if (!destination) throw createError("Destination not found", 404);
+  assertObriveWebsite(destination.website);
+  if (destination.status !== "SCHEDULED") {
+    throw createError("Only scheduled destinations can be cancelled", 409);
+  }
+
+  return prisma.cmsBlogDestination.update({
+    where: { id: destinationId },
+    data: { status: "DRAFT", scheduledAt: null, lastError: null },
+    include: { website: true, blog: true },
   });
 };

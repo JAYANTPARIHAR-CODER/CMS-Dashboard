@@ -1,162 +1,206 @@
-import { 
-  Plus, Search, Globe, ChevronDown, MoreHorizontal, 
-  RefreshCw, Settings2, ArrowUpRight, Shield 
-} from "lucide-react";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Globe, Shield } from "lucide-react";
+
+type WebsiteRecord = {
+  id: string;
+  name: string;
+  domain: string;
+  baseUrl: string;
+  platform: string;
+  isActive: boolean;
+  stats: {
+    live: number;
+    draft: number;
+    scheduled: number;
+  };
+};
+
+function isWebsiteRecord(value: unknown): value is WebsiteRecord {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  const stats = record.stats as Record<string, unknown> | undefined;
+  return (
+    typeof record.id === "string" &&
+    typeof record.name === "string" &&
+    typeof record.domain === "string" &&
+    typeof record.baseUrl === "string" &&
+    typeof record.isActive === "boolean" &&
+    Boolean(stats) &&
+    typeof stats?.live === "number" &&
+    typeof stats.draft === "number" &&
+    typeof stats.scheduled === "number"
+  );
+}
+
+function isObriveDomain(value: string) {
+  return value
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split(/[/?#]/, 1)[0]
+    .replace(/^www\./i, "")
+    .toLowerCase() === "obrive.com";
+}
 
 export default function WebsitesPage() {
-  const websites = [
-    {
-      id: 1,
-      name: "Obrive.com",
-      type: "Corporate · Global",
-      logoText: "O",
-      connection: "API + webhook",
-      stats: { live: 22, draft: 7, scheduled: 3 },
-      syncTime: "09:58 UTC",
-    },
-    {
-      id: 2,
-      name: "Obrive.in",
-      type: "Corporate · India",
-      logoText: "O",
-      connection: "API + webhook",
-      stats: { live: 16, draft: 5, scheduled: 2 },
-      syncTime: "09:57 UTC",
-    },
-    {
-      id: 3,
-      name: "OBPARK.in",
-      type: "Smart parking · India",
-      logoText: "P",
-      connection: "API + webhook",
-      stats: { live: 11, draft: 2, scheduled: 2 },
-      syncTime: "09:56 UTC",
-    },
-    {
-      id: 4,
-      name: "JEF Techno",
-      type: "Industrial technology",
-      logoText: "J",
-      connection: "Private CMS connector",
-      stats: { live: 8, draft: 3, scheduled: 2 },
-      syncTime: "09:55 UTC",
-    },
-    {
-      id: 5,
-      name: "JEF UAE",
-      type: "Industrial technology · UAE",
-      logoText: "J",
-      connection: "Private CMS connector",
-      stats: { live: 4, draft: 2, scheduled: 1 },
-      syncTime: "09:52 UTC",
-    },
-  ];
+  const [websites, setWebsites] = useState<WebsiteRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadWebsites() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch("/api/cms/websites", {
+          credentials: "include",
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const result: unknown = await response.json();
+        if (!result || typeof result !== "object") {
+          throw new Error("The CMS returned an invalid websites response.");
+        }
+        const payload = result as Record<string, unknown>;
+
+        if (!response.ok || payload.success === false) {
+          throw new Error(
+            typeof payload.message === "string"
+              ? payload.message
+              : "Unable to load websites."
+          );
+        }
+        if (
+          !Array.isArray(payload.data) ||
+          !payload.data.every(isWebsiteRecord)
+        ) {
+          throw new Error("The CMS returned an invalid websites response.");
+        }
+
+        const websiteRecords = payload.data.filter(isWebsiteRecord);
+        setWebsites(
+          websiteRecords.filter((website) => isObriveDomain(website.domain))
+        );
+      } catch (loadError) {
+        if (!controller.signal.aborted) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Unable to load websites."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadWebsites();
+    return () => controller.abort();
+  }, []);
+
+  const totals = useMemo(
+    () =>
+      websites.reduce(
+        (result, website) => ({
+          live: result.live + website.stats.live,
+          draft: result.draft + website.stats.draft,
+          scheduled: result.scheduled + website.stats.scheduled,
+        }),
+        { live: 0, draft: 0, scheduled: 0 }
+      ),
+    [websites]
+  );
 
   return (
     <>
-      {/* Page Header */}
       <div className="page-header">
         <div>
           <h1 className="microgramma">Websites</h1>
-          <p>Five connected destinations. One coordinated publishing workspace.</p>
-        </div>
-        <div className="welcome-actions">
-          <button className="btn btn-mint">
-            <Plus size={16} /> Add Website
-          </button>
+          <p>Obrive.com publishing destination and its current CMS status.</p>
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div className="websites-toolbar">
-        <div className="web-search">
-          <Search size={16} />
-          <input type="text" placeholder="Search destinations..." />
+      {loading ? (
+        <div className="panel p-6 text-gray-500">Loading website data...</div>
+      ) : error ? (
+        <div className="panel p-6 text-red-700" role="alert">{error}</div>
+      ) : websites.length === 0 ? (
+        <div className="panel p-6 text-gray-500">
+          No Obrive.com website record was returned by the CMS.
         </div>
-        
-        <div className="web-select">
-          All connections <ChevronDown size={14} />
-        </div>
-
-        <div className="summary-text">
-          5 destinations · 48 unique articles · 61 live records
-        </div>
-      </div>
-
-      {/* Grid */}
-      <div className="websites-grid">
-        
-        {websites.map((site) => (
-          <div key={site.id} className="website-card">
-            
-            {/* Header */}
-            <div className="web-card-header">
-              <div className="web-logo">{site.logoText}</div>
-              <div className="web-title-group">
-                <h3 className="microgramma">{site.name}</h3>
-                <p className="michroma">{site.type}</p>
-              </div>
-              <MoreHorizontal size={20} className="web-options" />
+      ) : (
+        <>
+          <div className="websites-toolbar">
+            <div className="summary-text">
+              {websites.length} destination · {totals.live} published · {totals.draft} draft · {totals.scheduled} scheduled
             </div>
-
-            {/* Connection Status */}
-            <div className="web-connection-row">
-              <div className="connected-badge">Connected</div>
-              <div className="connection-type">{site.connection}</div>
-            </div>
-
-            {/* Stats */}
-            <div className="web-stats">
-              <div className="web-stat-item">
-                <h4 className="michroma">{site.stats.live}</h4>
-                <p>Live</p>
-              </div>
-              <div className="web-stat-item">
-                <h4 className="michroma">{site.stats.draft}</h4>
-                <p>Draft assignments</p>
-              </div>
-              <div className="web-stat-item">
-                <h4 className="michroma">{site.stats.scheduled}</h4>
-                <p>Scheduled</p>
-              </div>
-            </div>
-
-            {/* Sync Status */}
-            <div className="web-sync">
-              <RefreshCw size={14} /> Last synced today, {site.syncTime} · Healthy
-            </div>
-
-            {/* Actions */}
-            <div className="web-actions">
-              <button className="manage-btn">
-                <Settings2 size={14} /> Manage destination
-              </button>
-              <a href="#" className="view-live-link michroma">
-                View live <ArrowUpRight size={14} />
-              </a>
-            </div>
-
           </div>
-        ))}
 
-        {/* Add New Website Card */}
-        <div className="add-website-card">
-          <div className="add-web-icon">
-            <Globe size={24} />
+          <div className="websites-grid">
+            {websites.map((site) => (
+              <div key={site.id} className="website-card">
+                <div className="web-card-header">
+                  <div className="web-logo">O</div>
+                  <div className="web-title-group">
+                    <h3 className="microgramma">{site.domain}</h3>
+                    <p className="michroma">{site.platform || "Platform not specified"}</p>
+                  </div>
+                </div>
+
+                <div className="web-connection-row">
+                  <div className="connected-badge">
+                    {site.isActive ? "Active" : "Inactive"}
+                  </div>
+                  <div className="connection-type">
+                    {site.isActive
+                      ? "Available for CMS publishing"
+                      : "Unavailable for CMS publishing"}
+                  </div>
+                </div>
+
+                <div className="web-stats">
+                  <div className="web-stat-item">
+                    <h4 className="michroma">{site.stats.live}</h4>
+                    <p>Published</p>
+                  </div>
+                  <div className="web-stat-item">
+                    <h4 className="michroma">{site.stats.draft}</h4>
+                    <p>Draft assignments</p>
+                  </div>
+                  <div className="web-stat-item">
+                    <h4 className="michroma">{site.stats.scheduled}</h4>
+                    <p>Scheduled</p>
+                  </div>
+                </div>
+
+                <div className="web-sync">
+                  <Shield size={14} />
+                  {site.isActive ? "Database status: Active" : "Database status: Inactive"}
+                </div>
+
+                <div className="web-actions">
+                  <a
+                    href={site.baseUrl}
+                    className="view-live-link michroma"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View live <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </div>
+            ))}
           </div>
-          <h3 className="microgramma">Ready for your next destination.</h3>
-          <p>Connect another website, map its taxonomy and choose who can publish. Your library grows with you.</p>
-          <button className="btn btn-outline">
-            <Plus size={16} /> Add Website
-          </button>
-        </div>
+        </>
+      )}
 
-      </div>
-
-      {/* Info Banner */}
       <div className="info-banner">
-        <Shield size={18} />
-        Destination counts include overlapping assignments. They do not add up to the 48 unique editorial articles. Connection credentials are managed securely, never displayed here.
+        <Globe size={18} />
+        Connection health and synchronization timestamps are not provided by the CMS backend. Website status and destination counts above come from the database.
       </div>
     </>
   );

@@ -6,6 +6,13 @@ const createError = (message, statusCode) => {
   return error;
 };
 
+const obriveComDomainFilter = {
+  OR: [
+    { domain: { equals: "obrive.com", mode: "insensitive" } },
+    { domain: { equals: "www.obrive.com", mode: "insensitive" } },
+  ],
+};
+
 // Generate a URL-friendly slug.
 const generateSlug = (value) => {
   return String(value || "")
@@ -422,6 +429,65 @@ exports.getBlogs = async ({
       page,
       limit,
       totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
+// Get blogs that have reached PUBLISHED on Obrive.com.
+exports.getPublishedBlogs = async ({ page = 1, limit = 10, search = "" } = {}) => {
+  const currentPage = Math.max(1, Number(page) || 1);
+  const currentLimit = Math.min(100, Math.max(1, Number(limit) || 10));
+  const skip = (currentPage - 1) * currentLimit;
+  const searchText = String(search || "").trim();
+
+  const where = {
+    destinations: {
+      some: {
+        status: "PUBLISHED",
+        website: obriveComDomainFilter,
+      },
+    },
+    ...(searchText
+      ? {
+          OR: [
+            { title: { contains: searchText, mode: "insensitive" } },
+            { excerpt: { contains: searchText, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  const [blogs, total] = await prisma.$transaction([
+    prisma.cmsBlog.findMany({
+      where,
+      skip,
+      take: currentLimit,
+      orderBy: { updatedAt: "desc" },
+      include: {
+        category: true,
+        featuredImage: true,
+        author: {
+          select: { id: true, name: true, email: true },
+        },
+        destinations: {
+          where: {
+            status: "PUBLISHED",
+            website: obriveComDomainFilter,
+          },
+          include: { website: true },
+        },
+      },
+    }),
+    prisma.cmsBlog.count({ where }),
+  ]);
+
+  return {
+    blogs,
+    pagination: {
+      total,
+      page: currentPage,
+      limit: currentLimit,
+      totalPages: Math.ceil(total / currentLimit),
     },
   };
 };

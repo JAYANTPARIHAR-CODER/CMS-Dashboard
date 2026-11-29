@@ -25,6 +25,7 @@ import {
   Image as ImageIcon,
   Loader2,
   X,
+  Trash2,
 } from "lucide-react";
 
 type MediaAsset = {
@@ -173,6 +174,7 @@ export default function MediaLibraryPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -400,6 +402,45 @@ export default function MediaLibraryPage() {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
+    }
+
+  }
+
+  async function handleDelete() {
+    if (!selectedAsset) return;
+    if (
+      !window.confirm(
+        `Delete "${selectedAsset.originalName || selectedAsset.fileName || "this media asset"}"? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+
+    setDeleting(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch(
+        `/api/cms/media/${encodeURIComponent(selectedAsset.id)}`,
+        { method: "DELETE", credentials: "include", cache: "no-store" }
+      );
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok || result?.success === false) {
+        throw new Error(result?.message || "Unable to delete media.");
+      }
+
+      setSelectedAssetId(null);
+      setAltText("");
+      setSuccess("Media deleted successfully.");
+      await fetchAssets(page);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to delete media."
+      );
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -883,6 +924,20 @@ export default function MediaLibraryPage() {
                 {saving
                   ? "Saving..."
                   : "Save asset details"}
+              </button>
+
+              <button
+                className="btn btn-outline btn-block mt-3"
+                type="button"
+                disabled={deleting}
+                onClick={handleDelete}
+              >
+                {deleting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
+                {deleting ? "Deleting..." : "Delete image"}
               </button>
             </>
           ) : (

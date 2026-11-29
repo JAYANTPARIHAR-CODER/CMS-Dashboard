@@ -24,5 +24,6 @@ router.use("/admins", require("./admin.routes"));
 router.use("/blogs", require("./blog.routes"));
 router.use("/media", require("./media.routes"));
 router.use("/destinations", require("./destination.routes"));
+router.use("/websites", require("./website.routes"));
 
 module.exports = router;

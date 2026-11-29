@@ -94,40 +94,47 @@ async function readJson<T>(response: Response): Promise<T> {
   }
 }
 
-function getLocalDateInputValue(): string {
+function getUtcDateInputValue(): string {
   const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
+  const year = now.getUTCFullYear();
+  const month = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(now.getUTCDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 }
 
-function getLocalDatePart(value: string | null): string {
+function getUtcDatePart(value: string | null): string {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 }
 
-function getLocalTimePart(value: string | null): string {
+function getUtcTimePart(value: string | null): string {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const hours = String(date.getUTCHours()).padStart(2, "0");
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
 
   return `${hours}:${minutes}`;
 }
 
 function supportsImmediatePublishing(website?: Website | null) {
-  return website?.domain.toLowerCase().replace(/^www\./, "") === "obrive.com";
+  if (!website) return false;
+  const domain = website.domain
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split(/[/?#]/, 1)[0]
+    .replace(/^www\./i, "")
+    .toLowerCase();
+  return domain === "obrive.com";
 }
 
 function destinationIsProcessing(destination: Destination) {
@@ -224,13 +231,11 @@ export default function CreateBlogPage() {
     destinationIsProcessing
   );
   const publishDisabled =
-    !blogId ||
     loadingBlog ||
     loadingWebsites ||
     saving ||
     publishing ||
     Boolean(schedulingId) ||
-    isDirty ||
     statusRefreshRequired ||
     !title.trim() ||
     !contentText.trim() ||
@@ -240,11 +245,7 @@ export default function CreateBlogPage() {
     allSelectedDestinationsPublished ||
     destinationProcessing;
 
-  const publishDisabledReason = !blogId
-    ? "Save the blog as a draft before publishing."
-    : isDirty
-      ? "Save your changes before publishing."
-      : selectedWebsiteIds.length === 0
+  const publishDisabledReason = selectedWebsiteIds.length === 0
         ? "Select at least one website destination."
         : unsupportedWebsiteSelected
           ? "Immediate publishing is currently available only for Obrive.com."
@@ -387,7 +388,13 @@ export default function CreateBlogPage() {
         }
 
         if (!cancelled) {
-          setWebsites(result.data.filter((website) => website.isActive));
+          setWebsites(
+            result.data.filter(
+              (website) =>
+                website.isActive &&
+                supportsImmediatePublishing(website)
+            )
+          );
         }
       } catch (err) {
         if (!cancelled) {
@@ -424,6 +431,32 @@ export default function CreateBlogPage() {
     setSaving(true);
 
     try {
+      if (selectedImage && altText !== (selectedImage.altText || "")) {
+        const altTextResponse = await fetch(
+          `/api/cms/media/${encodeURIComponent(selectedImage.id)}/alt-text`,
+          {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ altText }),
+          }
+        );
+        const altTextResult = await readJson<ApiResult<Media>>(altTextResponse);
+
+        if (!altTextResponse.ok || altTextResult.success === false) {
+          throw new Error(
+            altTextResult.message || "Unable to save the featured image alt text."
+          );
+        }
+
+        setSelectedImage({ ...selectedImage, altText });
+        setMedia((previous) =>
+          previous.map((item) =>
+            item.id === selectedImage.id ? { ...item, altText } : item
+          )
+        );
+      }
+
       const payload = {
         title: title.trim(),
         slug: slug.trim() || generatedSlug,
@@ -444,8 +477,10 @@ export default function CreateBlogPage() {
 
       const result = await readJson<ApiResult<Blog>>(response);
 
-      if (!response.ok) {
-        throw new Error(result.message || "Unable to save the blog.");
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          `${result.message || "Unable to save the blog."} (HTTP ${response.status})`
+        );
       }
 
       const savedId = result.data?.id || blogId;
@@ -457,8 +492,10 @@ export default function CreateBlogPage() {
       setBlogId(savedId);
 
       // Identify websites that do not already have a destination.
+      const latestDestinations = result.data?.destinations || destinations;
+      setDestinations(latestDestinations);
       const existingWebsiteIds = new Set(
-        destinations.map((destination) => destination.websiteId)
+        latestDestinations.map((destination) => destination.websiteId)
       );
 
       const newWebsiteIds = selectedWebsiteIds.filter(
@@ -487,11 +524,11 @@ export default function CreateBlogPage() {
 
         if (!destinationResponse.ok || !destinationResult.data) {
           throw new Error(
-            destinationResult.message ||
+            `${destinationResult.message ||
               `Unable to create destination for ${
                 websites.find((website) => website.id === websiteId)?.name ||
                 "selected website"
-              }.`
+              }.`} (HTTP ${destinationResponse.status})`
           );
         }
 
@@ -512,9 +549,12 @@ export default function CreateBlogPage() {
 
       return savedId;
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const message = err instanceof Error ? err.message : "Something went wrong.";
+      console.error("[CMS Blog Save] Request failed", {
+        blogId,
+        message,
+      });
+      setError(message);
       return null;
     } finally {
       setSaving(false);
@@ -556,8 +596,11 @@ export default function CreateBlogPage() {
     }
 
     try {
-      const savedId = blogId;
-      if (!savedId) throw new Error("Save the blog before publishing.");
+      const savedId = await saveDraft();
+      // saveDraft owns the validation and backend error shown to the editor.
+      // Returning here preserves that message instead of replacing it with a
+      // generic Publish Now error.
+      if (!savedId) return;
 
       let latestBlog = await fetchLatestBlog(savedId);
       let targetDestinations = latestBlog.destinations || [];
@@ -579,8 +622,8 @@ export default function CreateBlogPage() {
 
           if (!createResponse.ok || !createResult.data) {
             throw new Error(
-              createResult.message ||
-                `Unable to prepare the ${website.name} destination.`
+            `${createResult.message ||
+              `Unable to prepare the ${website.name} destination.`} (HTTP ${createResponse.status})`
             );
           }
 
@@ -620,8 +663,8 @@ export default function CreateBlogPage() {
 
         if (!publishResponse.ok || publishResult.success === false) {
           throw new Error(
-            publishResult.message ||
-              `Unable to submit ${website.name} for publishing.`
+            `${publishResult.message ||
+              `Unable to submit ${website.name} for publishing.`} (HTTP ${publishResponse.status})`
           );
         }
       }
@@ -676,6 +719,10 @@ export default function CreateBlogPage() {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Unable to publish this blog.";
+      console.error("[CMS Publish] Request failed", {
+        blogId,
+        message,
+      });
 
       try {
         const latestBlog = blogId ? await fetchLatestBlog(blogId) : null;
@@ -733,8 +780,8 @@ export default function CreateBlogPage() {
       return;
     }
 
-    // Interpret date and time in the browser's local timezone.
-    const scheduledDate = new Date(`${input.date}T${input.time}`);
+    // Scheduling fields use UTC, matching Scheduled Posts and the calendar.
+    const scheduledDate = new Date(`${input.date}T${input.time}:00Z`);
 
     if (Number.isNaN(scheduledDate.getTime())) {
       setError("Please enter a valid publishing date and time.");
@@ -808,15 +855,15 @@ export default function CreateBlogPage() {
     setSuccess("");
 
     const input = scheduleInputs[destination.id];
-    const date = input?.date || getLocalDatePart(destination.scheduledAt);
-    const time = input?.time || getLocalTimePart(destination.scheduledAt);
+    const date = input?.date || getUtcDatePart(destination.scheduledAt);
+    const time = input?.time || getUtcTimePart(destination.scheduledAt);
 
     if (!date || !time) {
       setError("Please select both a new publishing date and time.");
       return;
     }
 
-    const scheduledDate = new Date(`${date}T${time}`);
+    const scheduledDate = new Date(`${date}T${time}:00Z`);
 
     if (Number.isNaN(scheduledDate.getTime())) {
       setError("Please enter a valid publishing date and time.");
@@ -870,10 +917,10 @@ export default function CreateBlogPage() {
       setScheduleInputs((previous) => ({
         ...previous,
         [destination.id]: {
-          date: getLocalDatePart(
+          date: getUtcDatePart(
             result.data?.scheduledAt || scheduledDate.toISOString()
           ),
-          time: getLocalTimePart(
+          time: getUtcTimePart(
             result.data?.scheduledAt || scheduledDate.toISOString()
           ),
         },
@@ -972,15 +1019,26 @@ export default function CreateBlogPage() {
     }
   }
 
-  // Save the latest content before opening the real preview.
-  async function handlePreview() {
-    const id = await saveDraft();
-
-    if (id) {
-      router.push(
-        `/dashboard/create-blog/preview?blogId=${encodeURIComponent(id)}`
-      );
+  // Preview unsaved editor state; saving is never required.
+  function handlePreview() {
+    if (!title.trim()) {
+      setError("Please enter a blog title before previewing.");
+      return;
     }
+
+    sessionStorage.setItem(
+      "obrive-cms-blog-preview",
+      JSON.stringify({
+        id: blogId,
+        title,
+        slug: slug || generatedSlug,
+        excerpt,
+        content: contentDocument,
+        featuredImage: selectedImage,
+        altText,
+      })
+    );
+    router.push("/dashboard/create-blog/preview");
   }
 
   if (loadingBlog) {
@@ -1333,12 +1391,14 @@ export default function CreateBlogPage() {
 
                           <div>
                             <p className="text-sm font-medium">
-                              {website.name}
-                            </p>
-
-                            <p className="text-xs text-muted-foreground">
                               {website.domain}
                             </p>
+
+                            {website.name.toLowerCase() !== website.domain.toLowerCase() && (
+                              <p className="text-xs text-muted-foreground">
+                                {website.name}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -1364,9 +1424,9 @@ export default function CreateBlogPage() {
                               <p className="text-xs text-muted-foreground">
                                 Currently scheduled for:{" "}
                                 {existingDestination.scheduledAt
-                                  ? new Date(
+                                  ? `${new Date(
                                       existingDestination.scheduledAt
-                                    ).toLocaleString()
+                                    ).toLocaleString("en-IN", { timeZone: "UTC" })} UTC`
                                   : "Time not available"}
                               </p>
 
@@ -1387,10 +1447,10 @@ export default function CreateBlogPage() {
                                     id={`reschedule-date-${existingDestination.id}`}
                                     type="date"
                                     className="w-full rounded-lg border p-2 text-sm"
-                                    min={getLocalDateInputValue()}
+                                    min={getUtcDateInputValue()}
                                     value={
                                       input?.date ||
-                                      getLocalDatePart(existingDestination.scheduledAt)
+                                      getUtcDatePart(existingDestination.scheduledAt)
                                     }
                                     disabled={Boolean(schedulingId) || saving}
                                     onChange={(event) =>
@@ -1400,7 +1460,7 @@ export default function CreateBlogPage() {
                                           date: event.target.value,
                                           time:
                                             previous[existingDestination.id]?.time ||
-                                            getLocalTimePart(existingDestination.scheduledAt),
+                                            getUtcTimePart(existingDestination.scheduledAt),
                                         },
                                       }))
                                     }
@@ -1421,7 +1481,7 @@ export default function CreateBlogPage() {
                                     className="w-full rounded-lg border p-2 text-sm"
                                     value={
                                       input?.time ||
-                                      getLocalTimePart(existingDestination.scheduledAt)
+                                      getUtcTimePart(existingDestination.scheduledAt)
                                     }
                                     disabled={Boolean(schedulingId) || saving}
                                     onChange={(event) =>
@@ -1430,7 +1490,7 @@ export default function CreateBlogPage() {
                                         [existingDestination.id]: {
                                           date:
                                             previous[existingDestination.id]?.date ||
-                                            getLocalDatePart(existingDestination.scheduledAt),
+                                            getUtcDatePart(existingDestination.scheduledAt),
                                           time: event.target.value,
                                         },
                                       }))
@@ -1478,14 +1538,14 @@ export default function CreateBlogPage() {
                                     className="mb-1 block text-xs"
                                     htmlFor={`schedule-date-${existingDestination.id}`}
                                   >
-                                    Publishing date
+                                    Publishing date (UTC)
                                   </label>
 
                                   <input
                                     id={`schedule-date-${existingDestination.id}`}
                                     type="date"
                                     className="w-full rounded-lg border p-2 text-sm"
-                                    min={getLocalDateInputValue()}
+                                    min={getUtcDateInputValue()}
                                     value={input?.date || ""}
                                     disabled={Boolean(schedulingId) || saving}
                                     onChange={(event) =>
@@ -1507,7 +1567,7 @@ export default function CreateBlogPage() {
                                     className="mb-1 block text-xs"
                                     htmlFor={`schedule-time-${existingDestination.id}`}
                                   >
-                                    Publishing time
+                                    Publishing time (UTC)
                                   </label>
 
                                   <input

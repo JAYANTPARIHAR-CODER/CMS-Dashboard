@@ -18,4 +18,10 @@ router.post(
   controller.createDestination
 );
 
+router.post("/:destinationId/publish", controller.publishDestination);
+router.post("/:destinationId/schedule", controller.scheduleDestination);
+router.post("/:destinationId/reschedule", controller.rescheduleDestination);
+router.patch("/:destinationId/reschedule", controller.rescheduleDestination);
+router.post("/:destinationId/cancel", controller.cancelDestination);
+
 module.exports = router;

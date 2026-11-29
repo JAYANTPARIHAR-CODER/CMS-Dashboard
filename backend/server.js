@@ -182,6 +182,7 @@ app.use(
   require("./src/modules/oblink/routes/research"),
 );
 app.use("/api/public/research", require("./src/routes/publicResearch"));
+app.use("/api/public/blogs", require("./src/routes/publicBlogs"));
 
 // CMS ROUTES ──────────────────────────────────────────────────
 app.use("/api/cms", require("./src/modules/cms/routes"));

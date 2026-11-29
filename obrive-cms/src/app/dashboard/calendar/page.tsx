@@ -42,6 +42,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function isObriveDomain(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  return value
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split(/[/?#]/, 1)[0]
+    .replace(/^www\./i, "")
+    .toLowerCase() === "obrive.com";
+}
+
 function getTimestamp(value: unknown): number | null {
   if (typeof value !== "string" || value.trim() === "") return null;
 
@@ -99,6 +109,7 @@ function getCalendarEvents(value: unknown): CalendarEvent[] {
       const website = isRecord(destination.website)
         ? destination.website
         : null;
+      if (!isObriveDomain(website?.domain)) return [];
       const websiteId =
         typeof destination.websiteId === "string"
           ? destination.websiteId
@@ -106,8 +117,8 @@ function getCalendarEvents(value: unknown): CalendarEvent[] {
             ? website.id
             : "";
       const websiteName =
-        (typeof website?.name === "string" && website.name) ||
         (typeof website?.domain === "string" && website.domain) ||
+        (typeof website?.name === "string" && website.name) ||
         "Unknown website";
 
       let timestamp: number | null = null;
