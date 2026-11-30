@@ -2,8 +2,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendApiUrl } from "@/lib/backend-api";
 
-const ALLOWED_ROLES = ["supervisor", "admin", "super_admin"];
-
 export async function POST(request: NextRequest) {
   try {
     // Accept the token from a POST form, never from the URL.
@@ -11,11 +9,12 @@ export async function POST(request: NextRequest) {
     const accessToken = formData.get("token");
 
     if (typeof accessToken !== "string" || !accessToken.trim()) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      console.warn("CMS SSO rejected: POST did not include a token field");
+      return NextResponse.redirect(new URL("/login?error=sso-failed", request.url), 303);
     }
 
-    // Validate the token using the existing backend authentication.
-    const authResponse = await fetch(getBackendApiUrl("/auth/me"), {
+    // Validate both identity and current CMS authorization on the backend.
+    const authResponse = await fetch(getBackendApiUrl("/cms/me"), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -24,17 +23,23 @@ export async function POST(request: NextRequest) {
     });
 
     if (!authResponse.ok) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      console.warn("CMS SSO backend authorization rejected", {
+        status: authResponse.status,
+      });
+      const error = authResponse.status === 403 ? "access-denied" : "sso-failed";
+      return NextResponse.redirect(new URL(`/login?error=${error}`, request.url), 303);
     }
 
     const responseData = await authResponse.json();
     const user = responseData.data;
-
-    // Do not grant CMS access based only on a submitted role.
-    const role = String(user?.role || "").toLowerCase();
-
-    if (!user?.id || !ALLOWED_ROLES.includes(role)) {
-      return NextResponse.redirect(new URL("/login", request.url));
+    if (!user?.userId) {
+      console.warn("CMS SSO backend response missing authorized user id", {
+        dataFields:
+          responseData?.data && typeof responseData.data === "object"
+            ? Object.keys(responseData.data)
+            : [],
+      });
+      return NextResponse.redirect(new URL("/login?error=access-denied", request.url), 303);
     }
 
     // Create the CMS session only after backend validation.
@@ -52,12 +57,22 @@ export async function POST(request: NextRequest) {
     };
 
     response.cookies.set("obrive_session", accessToken, cookieOptions);
-    response.cookies.set("obrive_role", role, cookieOptions);
-    response.cookies.set("obrive_user_id", String(user.id), cookieOptions);
+    response.cookies.set("obrive_role", String(user.role || ""), cookieOptions);
+    response.cookies.set("obrive_user_id", String(user.userId), cookieOptions);
+    console.info("CMS SSO authorized and CMS session cookie issued", {
+      role: String(user.role || "unknown"),
+      httpOnly: cookieOptions.httpOnly,
+      secure: cookieOptions.secure,
+      sameSite: cookieOptions.sameSite,
+      path: cookieOptions.path,
+      maxAgeSeconds: cookieOptions.maxAge,
+    });
 
     return response;
   } catch (error) {
-    console.error("CMS SSO error:", error);
-    return NextResponse.redirect(new URL("/login", request.url));
+    console.error("CMS SSO failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
+    return NextResponse.redirect(new URL("/login?error=sso-failed", request.url), 303);
   }
 }

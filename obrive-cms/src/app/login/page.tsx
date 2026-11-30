@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle, AlertCircle, Loader2, User } from "lucide-react";
 
@@ -11,6 +11,11 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const [showCmsAccess, setShowCmsAccess] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAuthError(new URLSearchParams(window.location.search).get("error"));
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,25 +40,8 @@ export default function LoginPage() {
         return;
       }
 
-      // Check user role to determine redirection
-      const userRole = String(data.user?.role || "").toLowerCase();
-
-      // Determine redirect based on role
-      if (userRole === "super admin" || userRole === "admin") {
-        // Super Admins get full CMS access
-        router.push("/dashboard");
-      } else if (
-        userRole === "supervisor" ||
-        userRole === "content editor" ||
-        userRole === "editor" ||
-        userRole.includes("cms")
-      ) {
-        // Authorized supervisors and editors get CMS access
-        router.push("/dashboard");
-      } else {
-        // Regular employees stay in employee portal
-        router.push("/employee");
-      }
+      // The login API already verifies CMS authorization before setting a cookie.
+      router.push("/dashboard");
     } catch (err) {
       setError("Internal server error. Please try again.");
       setIsLoading(false);
@@ -70,6 +58,18 @@ export default function LoginPage() {
           {error && (
             <div className="mb-4 p-3 rounded bg-destructive/10 text-destructive text-sm">
               <AlertCircle className="mr-2 h-4 w-4" /> {error}
+            </div>
+          )}
+
+          {authError === "access-denied" && (
+            <div className="mb-4 p-3 rounded bg-destructive/10 text-destructive text-sm" role="alert">
+              Your account does not have permission to access the CMS.
+            </div>
+          )}
+
+          {authError === "sso-failed" && (
+            <div className="mb-4 p-3 rounded bg-destructive/10 text-destructive text-sm" role="alert">
+              We could not verify your employee session. Please sign in to the CMS.
             </div>
           )}
 

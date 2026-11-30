@@ -89,6 +89,20 @@ export async function POST(request: Request) {
       );
     }
 
+    // Keep the direct login fallback, but issue a CMS session only when the
+    // backend confirms the account currently has CMS permissions.
+    const cmsAccessResponse = await fetch(getBackendApiUrl("/cms/me"), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    if (!cmsAccessResponse.ok) {
+      return NextResponse.json(
+        { error: "Your account does not have CMS access" },
+        { status: 403 }
+      );
+    }
+
     const response = NextResponse.json({
       success: true,
       user,

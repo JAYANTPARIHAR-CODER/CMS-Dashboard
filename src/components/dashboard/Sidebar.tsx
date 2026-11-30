@@ -39,6 +39,13 @@ export default function Sidebar({
 
   const canSeeConferences =
     normalizedRole === "supervisor" || normalizedRole === "admin";
+  const canSeeCmsDashboard = [
+    "supervisor",
+    "admin",
+    "super_admin",
+    "editor",
+    "content editor",
+  ].includes(normalizedRole);
 
   // Main website to CMS Single Sign-On
   const openCmsDashboard = () => {
@@ -53,7 +60,8 @@ export default function Sidebar({
 
     const form = document.createElement("form");
     form.method = "POST";
-    form.action = "http://localhost:3001/api/auth/sso";
+    const cmsUrl = process.env.NEXT_PUBLIC_CMS_URL || "http://localhost:3001";
+    form.action = `${cmsUrl.replace(/\/$/, "")}/api/auth/sso`;
 
     const input = document.createElement("input");
     input.type = "hidden";
@@ -310,33 +318,38 @@ export default function Sidebar({
           })}
         </nav>
 
-        {!isCollapsed && canSeeConferences && (
+        {!isCollapsed && (canSeeConferences || canSeeCmsDashboard) && (
           <div className="px-4 pb-4 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={sendTo}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-none text-[#073933] font-bold transition-all duration-200 hover:bg-[#0a4a42] hover:text-white hover:border-[#38b4a6] border-b-3 border-[#073933] cursor-pointer"
-            >
-              <span className="text-sm">Community Rooms</span>
-            </button>
+            {canSeeConferences && (
+              <>
+                <button
+                  type="button"
+                  onClick={sendTo}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-none text-[#073933] font-bold transition-all duration-200 hover:bg-[#0a4a42] hover:text-white hover:border-[#38b4a6] border-b-3 border-[#073933] cursor-pointer"
+                >
+                  <span className="text-sm">Community Rooms</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => router.push("/dashboard/oblink")}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-emerald-700 bg-emerald-50 font-bold transition-all duration-200 hover:bg-emerald-100 cursor-pointer"
-            >
-              <span className="text-sm">OBLINK AI Dashboard</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard/oblink")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-emerald-700 bg-emerald-50 font-bold transition-all duration-200 hover:bg-emerald-100 cursor-pointer"
+                >
+                  <span className="text-sm">OBLINK AI Dashboard</span>
+                </button>
+              </>
+            )}
 
-            {/* DESKTOP CMS BUTTON */}
-            <button
-              type="button"
-              onClick={openCmsDashboard}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db] cursor-pointer"
-            >
-              <Monitor className="h-5 w-5 shrink-0" />
-              <span className="text-sm">Obrive CMS Dashboard</span>
-            </button>
+            {canSeeCmsDashboard && (
+              <button
+                type="button"
+                onClick={openCmsDashboard}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-[#074139] bg-[#CAEDE666] font-bold transition-all duration-200 hover:bg-[#b5e5db] cursor-pointer"
+              >
+                <Monitor className="h-5 w-5 shrink-0" />
+                <span className="text-sm">Obrive CMS Dashboard</span>
+              </button>
+            )}
           </div>
         )}
 

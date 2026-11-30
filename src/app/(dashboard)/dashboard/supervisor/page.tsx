@@ -13,7 +13,7 @@ import {
   TrendingUp,
   UserCheck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import supportImg from "@/assets/images/employee/illustration.png";
 import Messenger from "@/components/chat/Messenger";
 import AttendanceDashboard from "@/components/dashboard/attendance/AttendanceDashboard";
@@ -35,9 +35,14 @@ export const dynamic = "force-dynamic";
 
 export default function SupervisorDashboard() {
   const { user, me, refetch, loading, error } = useDashboardData("supervisor");
+  const [hasHydrated, setHasHydrated] = useState(false);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [supportOpen, setSupportOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
@@ -52,7 +57,7 @@ export default function SupervisorDashboard() {
     { label: "Messenger", icon: MessageSquare, key: "messenger" },
   ];
 
-  if (loading) {
+  if (!hasHydrated || loading) {
     return <SkeletonLoading />;
   }
 

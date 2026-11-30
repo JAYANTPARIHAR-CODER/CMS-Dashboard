@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Forward to backend to validate session
-    const validateResponse = await fetch(getBackendApiUrl("/auth/me"), {
+    // Verify CMS permission before returning the user's profile details.
+    const validateResponse = await fetch(getBackendApiUrl("/cms/me"), {
       method: "GET",
       headers: {
         Cookie: `accessToken=${sessionCookie}`,
@@ -30,7 +30,26 @@ export async function GET(request: NextRequest) {
       return response;
     }
 
-    const responseData = await validateResponse.json();
+    const profileResponse = await fetch(getBackendApiUrl("/auth/me"), {
+      method: "GET",
+      headers: {
+        Cookie: `accessToken=${sessionCookie}`,
+      },
+      cache: "no-store",
+    });
+
+    if (!profileResponse.ok) {
+      const response = NextResponse.json(
+        { user: null, role: null, authorized: false },
+        { status: 200 }
+      );
+      response.cookies.delete("obrive_session");
+      response.cookies.delete("obrive_role");
+      response.cookies.delete("obrive_user_id");
+      return response;
+    }
+
+    const responseData = await profileResponse.json();
     const userData = responseData.data;
 
     return NextResponse.json({

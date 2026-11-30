@@ -6,14 +6,6 @@ const PROTECTED_ROUTES = ["/dashboard", "/dashboard/(.*)"];
 const PUBLIC_ROUTES = ["/login", "/"];
 
 export async function middleware(request: NextRequest) {
-  // ==========================================
-  // DEVELOPMENT BYPASS: 
-  // If running locally, skip the login screen and let them through
-  if (process.env.NODE_ENV === "development") {
-    return NextResponse.next();
-  }
-  // ==========================================
-
   const path = request.nextUrl.pathname;
   const isProtected = PROTECTED_ROUTES.some((route) => new RegExp(`^${route}$`).test(path));
   const isPublic = PUBLIC_ROUTES.includes(path);
@@ -31,7 +23,7 @@ export async function middleware(request: NextRequest) {
 
     // Validate session with backend before allowing access
     try {
-      const validateResponse = await fetch(getBackendApiUrl("/auth/me"), {
+      const validateResponse = await fetch(getBackendApiUrl("/cms/me"), {
         method: "GET",
         headers: {
           Cookie: `accessToken=${sessionCookie}`,
@@ -54,9 +46,20 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isPublic) {
-    // If already logged in, redirect to dashboard
-    if (sessionCookie) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+    // Only redirect existing sessions after confirming current CMS access.
+    if (path === "/login" && sessionCookie) {
+      try {
+        const validateResponse = await fetch(getBackendApiUrl("/cms/me"), {
+          method: "GET",
+          headers: { Cookie: `accessToken=${sessionCookie}` },
+          cache: "no-store",
+        });
+        if (validateResponse.ok) {
+          return NextResponse.redirect(new URL("/dashboard", request.url));
+        }
+      } catch {
+        // Keep the login page available when validation cannot reach the backend.
+      }
     }
     // If there's a redirect param from login, include it
     const redirectPath = request.nextUrl.searchParams.get("redirect");
