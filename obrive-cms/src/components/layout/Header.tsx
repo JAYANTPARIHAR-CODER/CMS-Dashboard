@@ -8,6 +8,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { getEmployeePortalUrl } from "@/lib/employee-portal";
 
 type HeaderUser = {
   name?: string;
@@ -34,7 +35,7 @@ export default function Header() {
 
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
-            window.location.replace("/login");
+            window.location.replace(getEmployeePortalUrl());
             return;
           }
           throw new Error("Profile details are temporarily unavailable.");
@@ -42,7 +43,7 @@ export default function Header() {
 
         const result = await response.json();
         if (!result?.authorized || !result?.user) {
-          window.location.replace("/login");
+          window.location.replace(getEmployeePortalUrl());
           return;
         }
 
@@ -112,9 +113,7 @@ export default function Header() {
     .toUpperCase();
 
   function goToMainDashboard() {
-    const mainAppUrl =
-      process.env.NEXT_PUBLIC_MAIN_APP_URL || "http://localhost:3000";
-    window.location.href = `${mainAppUrl.replace(/\/$/, "")}/dashboard/supervisor`;
+    window.location.href = getEmployeePortalUrl("/dashboard/supervisor");
   }
 
   return (

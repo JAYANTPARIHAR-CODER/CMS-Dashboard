@@ -1,6 +1,15 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendApiUrl } from "@/lib/backend-api";
+import { getEmployeePortalUrl } from "@/lib/employee-portal";
+
+function redirectToEmployeePortal() {
+  const response = NextResponse.redirect(getEmployeePortalUrl(), 303);
+  response.cookies.delete("obrive_session");
+  response.cookies.delete("obrive_role");
+  response.cookies.delete("obrive_user_id");
+  return response;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,7 +19,7 @@ export async function POST(request: NextRequest) {
 
     if (typeof accessToken !== "string" || !accessToken.trim()) {
       console.warn("CMS SSO rejected: POST did not include a token field");
-      return NextResponse.redirect(new URL("/login?error=sso-failed", request.url), 303);
+      return redirectToEmployeePortal();
     }
 
     // Validate both identity and current CMS authorization on the backend.
@@ -26,8 +35,7 @@ export async function POST(request: NextRequest) {
       console.warn("CMS SSO backend authorization rejected", {
         status: authResponse.status,
       });
-      const error = authResponse.status === 403 ? "access-denied" : "sso-failed";
-      return NextResponse.redirect(new URL(`/login?error=${error}`, request.url), 303);
+      return redirectToEmployeePortal();
     }
 
     const responseData = await authResponse.json();
@@ -39,7 +47,7 @@ export async function POST(request: NextRequest) {
             ? Object.keys(responseData.data)
             : [],
       });
-      return NextResponse.redirect(new URL("/login?error=access-denied", request.url), 303);
+      return redirectToEmployeePortal();
     }
 
     // Create the CMS session only after backend validation.
@@ -73,6 +81,6 @@ export async function POST(request: NextRequest) {
     console.error("CMS SSO failed", {
       errorName: error instanceof Error ? error.name : "UnknownError",
     });
-    return NextResponse.redirect(new URL("/login?error=sso-failed", request.url), 303);
+    return redirectToEmployeePortal();
   }
 }

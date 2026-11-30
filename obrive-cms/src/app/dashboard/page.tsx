@@ -17,7 +17,7 @@ import {
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { getEmployeePortalUrl } from "@/lib/employee-portal";
 
 type Destination = {
   id?: string;
@@ -134,8 +134,6 @@ function getStatusClass(status: string) {
 }
 
 export default function DashboardPage() {
-  const router = useRouter();
-
   const [user, setUser] = useState<{
     name?: string;
     role?: string;
@@ -173,7 +171,7 @@ export default function DashboardPage() {
         });
 
         if (!response.ok) {
-          router.replace("/login");
+          window.location.replace(getEmployeePortalUrl());
           return;
         }
 
@@ -184,32 +182,18 @@ export default function DashboardPage() {
 
         const rawRole = data?.role || currentUser?.role || "";
 
-        const normalizedRole = String(rawRole)
-          .trim()
-          .toLowerCase()
-          .replace(/[\s-]+/g, "_");
-
-        const allowedRoles = [
-          "super_admin",
-          "admin",
-          "supervisor",
-          "content_editor",
-          "editor",
-        ];
-
         if (!mounted) return;
 
         setUser(currentUser);
         setRole(rawRole);
         setHasCmsAccess(
-          data?.authorized !== false &&
-          allowedRoles.includes(normalizedRole)
+          data?.authorized === true
         );
       } catch (err) {
         console.error("CMS authentication error:", err);
 
         if (mounted) {
-          router.replace("/login");
+          window.location.replace(getEmployeePortalUrl());
         }
       } finally {
         if (mounted) {
@@ -223,7 +207,7 @@ export default function DashboardPage() {
     return () => {
       mounted = false;
     };
-  }, [router]);
+  }, []);
 
   // Fetch actual CMS blog data
   useEffect(() => {

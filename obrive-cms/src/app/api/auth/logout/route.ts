@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { getEmployeePortalUrl } from "@/lib/employee-portal";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    // Clear authentication cookies and redirect to login
-    const response = NextResponse.redirect(new URL("/login", request.url));
+    // Clear the CMS session and return to the Employee Portal.
+    const response = NextResponse.redirect(getEmployeePortalUrl());
     response.cookies.delete("obrive_session");
     response.cookies.delete("obrive_role");
     response.cookies.delete("obrive_user_id");
